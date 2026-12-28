@@ -9,7 +9,7 @@ from pathlib import Path
 
 from safari_ui.app import App
 
-__all__ = ["AppInfo", "installed_apps"]
+__all__ = ["AppInfo", "Found", "find_apps", "installed_apps"]
 
 GROUP = "safari.apps"
 
@@ -31,14 +31,35 @@ class AppInfo:
     """File suffixes this app edits or shows, in lowercase, such as ".md"."""
 
 
-def installed_apps() -> list[AppInfo]:
-    """Every app listed by an installed package. One that cannot load is left out."""
+@dataclass(frozen=True)
+class Found:
+    """An entry point that claims to be an app."""
+
+    entry: str
+    package: str
+    info: AppInfo | None
+    problem: str = ""
+
+
+def find_apps() -> list[Found]:
+    """Look at every installed package. Loading an app imports its code."""
     found = []
     for entry in entry_points(group=GROUP):
+        package = entry.dist.name if entry.dist else "?"
         try:
             info = entry.load()
-        except Exception:  # noqa: BLE001, S112 - somebody else's broken app is not our crash
+        except Exception as error:  # noqa: BLE001 - somebody else's broken app
+            problem = f"{type(error).__name__}: {error}"
+            found.append(Found(entry.name, package, None, problem))
             continue
         if isinstance(info, AppInfo):
-            found.append(info)
-    return sorted(found, key=lambda info: info.name)
+            found.append(Found(entry.name, package, info))
+        else:
+            found.append(Found(entry.name, package, None, "is not an AppInfo"))
+    return found
+
+
+def installed_apps() -> list[AppInfo]:
+    """Every app that can be started, by name. Broken ones are left out."""
+    infos = [found.info for found in find_apps() if found.info]
+    return sorted(infos, key=lambda info: info.name)

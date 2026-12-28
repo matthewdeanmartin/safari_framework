@@ -40,6 +40,8 @@ Markdown marks stay visible and are drawn **in inverse**, the way AtariWriter sh
 `^K` hides the marks. Bold words are then simply bold and italic ones underlined. The paragraph you
 are in keeps its marks, so the cursor never moves through characters you cannot see.
 
+`^H` lists the headings, `F7` checks spelling, `^E` exports HTML.
+
 `^P` shows a **preview**: marks hidden, headings and lists laid out, reading only. That is the
 "barely WYSIWYG" part.
 
@@ -101,8 +103,8 @@ Each leaves a working app. Safari Notes becomes Safari Writer at the first step.
 
 1. **Write** (done 2026-12-28)**:** `.txt` and `.md`; inverse marks, `^B`, `^I`; replace; word count; alphabetize; recovery
    copy.
-2. **Verify:** spelling and the personal dictionary.
-3. **Finish:** preview, heading list, HTML export and "open in browser". Exporting must not let
+2. **Verify** (done 2026-12-28)**:** spelling and the personal dictionary.
+3. **Finish** (done 2026-12-28)**:** preview, heading list, HTML export and "open in browser". Exporting must not let
    scripts in a Markdown file run in the page.
 
 **Exit test:** write something real, check its spelling, and print it, without opening another
@@ -116,6 +118,8 @@ word processor.
 
 ## Known limits
 
-- Marks inside a fenced code block are treated as marks. The preview will use a real Markdown parser.
+- Marks inside a fenced code block are treated as marks in the editor. The preview and the export
+  use a real Markdown parser and get it right.
+- Spelling has English dictionaries only, unless others are installed for Enchant.
 - Closing a crashed window can lose the last two seconds of typing, or up to thirty if you never
   pause.

@@ -135,6 +135,7 @@ Letters act on lists and readers, where nobody is typing. `^` letters act where 
 | `^A` | Select all |
 | `^B` `^I` | Bold, Italic, where text can have them |
 | `^P` | Preview |
+| `F7` | Spelling |
 | `^RETURN` | send or publish, always with a question |
 | `N` `P` | next, previous, in a reader |
 | `C` | create or compose; in a directory, copy |
@@ -142,7 +143,7 @@ Letters act on lists and readers, where nobody is typing. `^` letters act where 
 | `D` | delete, always with a question |
 | `Q` | quit, in a hub menu only |
 
-`safari-ui check` enforces the `^` rows. A screen's own commands come before inherited ones in the
+`safari-ui check` enforces the `^` rows and `F7`. A screen's own commands come before inherited ones in the
 key bar; define the most useful first.
 
 ## Mouse

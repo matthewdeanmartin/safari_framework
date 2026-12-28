@@ -11,7 +11,7 @@ from safari_ui.grid import Area, Style, column, elide
 from safari_ui.keys import Key
 from safari_ui.kit import EditorScreen, Menu, Picker
 from safari_ui.mouse import Mouse
-from safari_ui.parts import LineEdit, LineFormat, ListBox, TextEdit, TextView
+from safari_ui.parts import LineEdit, LineFormat, ListBox, Paragraph, TextEdit, TextView
 
 __all__ = [
     "App",
@@ -25,6 +25,7 @@ __all__ = [
     "ListBox",
     "Menu",
     "Mouse",
+    "Paragraph",
     "Picker",
     "Reader",
     "Screen",

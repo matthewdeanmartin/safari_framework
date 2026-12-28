@@ -18,7 +18,7 @@ from safari_ui.grid import ROWS, Area, Grid, elide
 from safari_ui.keys import Key, key_label
 from safari_ui.mouse import Mouse, MouseHandler
 from safari_ui.palette import PALETTES, Palette
-from safari_ui.parts import LineEdit, TextView
+from safari_ui.parts import LineEdit, Paragraph, TextView
 from safari_ui.settings import Settings
 
 __all__ = ["App", "Choice", "Confirm", "Prompt", "Reader", "Screen", "command"]
@@ -202,9 +202,11 @@ class Question(LineScreen):
 class Reader(Screen):
     """Scrolling read-only text."""
 
-    def __init__(self, title: str, text: str) -> None:
+    def __init__(
+        self, title: str, text: str | Sequence[Paragraph], measure: int = 0
+    ) -> None:
         self.title = title
-        self.view = TextView(text)
+        self.view = TextView(text, measure)
 
     def draw(self, area: Area) -> None:
         self.view.draw(area)

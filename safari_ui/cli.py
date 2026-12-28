@@ -9,6 +9,7 @@ from importlib import resources
 from pathlib import Path
 
 from safari_ui.app import App
+from safari_ui.apps import find_apps
 from safari_ui.check import build_app, build_samples, check_app
 from safari_ui.testing import Robot
 
@@ -40,6 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="safari-ui", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("guide", help="print the guide to writing an app")
+    commands.add_parser("apps", help="list the installed apps, and broken ones")
     new = commands.add_parser("new", help="create an app from the template")
     new.add_argument("name")
     new.add_argument("--into", type=Path, default=Path("safari_apps"))
@@ -65,6 +67,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "guide":
         guide = resources.files("safari_ui") / "APP_GUIDE.md"
         print(guide.read_text(encoding="utf-8"))
+    elif args.command == "apps":
+        for found in find_apps():
+            state = found.info.name if found.info else f"BROKEN {found.problem}"
+            print(f"{found.entry:<12} {found.package:<20} {state}")
     elif args.command == "new":
         return _new(args.name, args.into)
     elif args.command == "check":

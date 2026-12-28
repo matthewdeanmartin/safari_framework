@@ -3,10 +3,20 @@
 from __future__ import annotations
 
 import sys
+import webbrowser
+from functools import partial
 from pathlib import Path
 
-from safari_apps.writer import markdown
-from safari_apps.writer.files import Document, Recovery, list_documents, load, save
+from safari_apps.writer import markdown, render
+from safari_apps.writer.files import (
+    Document,
+    Recovery,
+    list_documents,
+    load,
+    save,
+    write_safely,
+)
+from safari_apps.writer.spelling import Speller, Word, make_speller, next_unknown
 from safari_ui import (
     App,
     AppInfo,
@@ -14,9 +24,11 @@ from safari_ui import (
     EditorScreen,
     Menu,
     Picker,
+    Reader,
     Screen,
     command,
     data_folder,
+    elide,
     run,
 )
 
@@ -25,6 +37,23 @@ __all__ = ["APP", "build", "main", "samples"]
 
 def recovery_folder() -> Path:
     return data_folder("writer") / "recovery"
+
+
+MEASURE = 66  # letters in a comfortable line, for the preview
+
+
+def dictionary_path() -> Path:
+    return data_folder("writer") / "dictionary.txt"
+
+
+class Preview(Reader):
+    help_text = (
+        "The document as it will read, without marks. Numbers in brackets are links, "
+        "listed at the end. Export it from the editor with ^E to print it."
+    )
+
+    def __init__(self, title: str, text: str) -> None:
+        super().__init__(f"Preview: {title}", render.preview(text), MEASURE)
 
 
 class Writer(EditorScreen):
@@ -39,6 +68,7 @@ class Writer(EditorScreen):
         self.document = document
         self.recovery = recovery or Recovery(recovery_folder())
         self.editor.modified = recovery is not None
+        self.speller: Speller | None = None
         self._name()
 
     def _name(self) -> None:
@@ -102,6 +132,127 @@ class Writer(EditorScreen):
             self.recovery.discard()
         except OSError as error:
             self.say(f"Recovery copy remains: {error.strerror}")
+
+    # -- the finished document -------------------------------------------
+
+    @command("ctrl+p", "Preview")
+    def preview(self) -> None:
+        if self.document.markdown:
+            self.open(Preview(self.title, self.editor.text))
+        else:
+            self.say("Only .md files have formatting to preview")
+
+    @command("ctrl+e", "Export HTML")
+    def export(self) -> None:
+        path = self.document.path or Path("untitled.md")
+        self.ask("Export as?", self._export, str(path.with_suffix(".html")))
+
+    def _export(self, name: str) -> None:
+        if not name.strip():
+            self.say("Not exported: no file name")
+            return
+        path = Path(name.strip()).expanduser()
+        if path.suffix.lower() not in (".html", ".htm"):
+            path = path.with_name(path.name + ".html")
+        if path.exists():
+            self.confirm(f"Replace {path.name}?", partial(self._write_html, path))
+        else:
+            self._write_html(path)
+
+    def _write_html(self, path: Path) -> None:
+        page = render.html_page(
+            self.editor.text, Path(self.title).stem, self.document.markdown
+        )
+        try:
+            write_safely(path, page.encode("utf-8"))
+        except OSError as error:
+            self.say(f"Not exported: {error.strerror}")
+            return
+        self.confirm(
+            f"Exported {path.name}. Open in the browser, to print?",
+            partial(self._browse, path),
+        )
+
+    def _browse(self, path: Path) -> None:
+        if not webbrowser.open(path.resolve().as_uri()):
+            self.say("No browser could be started")
+
+    @command("ctrl+h", "Headings")
+    def headings(self) -> None:
+        found = render.headings(self.editor.text) if self.document.markdown else []
+        if not found:
+            self.say("No headings. Start a line with # to make one")
+            return
+
+        def row(heading: render.Heading, width: int) -> str:
+            return elide("  " * (heading.level - 1) + heading.text, width)
+
+        self.open(
+            Picker("Headings", found, row),
+            lambda heading: self.editor.move(heading.row, 0),
+        )
+
+    # -- spelling --------------------------------------------------------
+
+    @command("f7", "Spelling")
+    def spelling(self) -> None:
+        """Go through the words the dictionary does not know, one at a time."""
+        if self.speller is None:
+            self.speller = make_speller(dictionary_path())
+        if self.speller is None:
+            self.say("No spelling dictionary was found")
+            return
+        self.editor.move(0, 0)
+        self._next_word(self.speller, 0)
+
+    def _next_word(self, speller: Speller, changed: int) -> None:
+        editor = self.editor
+        code = self.document.markdown
+        word = next_unknown(editor.lines, editor.cursor, speller, code)
+        if word is None:
+            editor.move(*editor.cursor)
+            self.say(f"Spelling checked. Words changed: {changed}")
+            return
+        editor.move(word.row, word.end, anchor=(word.row, word.start))
+        go_on = partial(self._next_word, speller, changed)
+
+        def change(new: str) -> None:
+            editor.insert(new)
+            self._next_word(speller, changed + 1)
+
+        def accept() -> None:
+            speller.accept(word.text)
+            go_on()
+
+        def learn() -> None:
+            try:
+                speller.learn(word.text)
+            except OSError as error:
+                self.say(f"Not added: {error.strerror}")
+                return
+            go_on()
+
+        guesses = speller.suggest(word.text)[:5]
+        self.choose(
+            self._question(word, guesses),
+            [
+                Choice("S", "Skip", go_on),
+                Choice(
+                    "C", "Change", lambda: self.ask("Change to?", change, word.text)
+                ),
+                Choice("A", "Accept all", accept),
+                Choice("D", "Add word", learn),
+                *(
+                    Choice(str(n), guess, partial(change, guess))
+                    for n, guess in enumerate(guesses, start=1)
+                ),
+            ],
+        )
+
+    @staticmethod
+    def _question(word: Word, guesses: list[str]) -> str:
+        numbered = [f"{n} {guess}" for n, guess in enumerate(guesses, start=1)]
+        return "  ".join([f"{word.text}?", *numbered])
 
     # -- writing ---------------------------------------------------------
 
@@ -255,7 +406,12 @@ def samples() -> list[Screen]:
     clean = Writer(Document(Path("letter.md"), SAMPLE))
     clean.editor.hide_marks = True
     clean.editor.move(1, 0)
-    return [Writer(Document(Path("letter.md"), SAMPLE)), clean, Writer(plain)]
+    return [
+        Writer(Document(Path("letter.md"), SAMPLE)),
+        clean,
+        Writer(plain),
+        Preview("letter.md", SAMPLE),
+    ]
 
 
 def build(path: Path | None = None) -> App:

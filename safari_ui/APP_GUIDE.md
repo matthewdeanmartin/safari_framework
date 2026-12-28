@@ -161,6 +161,15 @@ columns and the clipboard carry over, and quitting returns to DOS. You write not
 recipes = "safari_apps.recipes.app:APP"
 ```
 
+That entry point is the whole plugin system. It works for an app in any package, so to publish one:
+
+- Name the package `safari-app-recipes`, give it the keyword `safari-app`, and depend on
+  `safari-framework`. Name your import package after the app, not `safari_apps`.
+- People install it next to Safari: `uv tool install safari-framework --with safari-app-recipes`.
+- `safari-ui apps` lists what was found, and says why an app that is missing from DOS did not load.
+
+An installed app is ordinary Python with all of the user's permissions. Say so in your README.
+
 `AppInfo(name, summary, build, opens=(".rcp",))` also makes DOS open those files in your app. If your
 app crashes, DOS stays up and the details go to `crash.txt`; `idle()` is called first, so keep
 recovery copies there.

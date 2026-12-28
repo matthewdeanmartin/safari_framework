@@ -14,6 +14,8 @@ from safari_ui.testing import Robot
 __all__ = ["build_app", "build_samples", "check_app"]
 
 SHARED_KEYS = {
+    "f7": "Spelling",
+    "ctrl+p": "Preview",
     "ctrl+a": "Select all",
     "ctrl+c": "Copy",
     "ctrl+f": "Find",

@@ -192,3 +192,25 @@ def test_a_damaged_recovery_copy_is_skipped(private_home):
 def test_nothing_is_kept_when_nothing_changed(private_home):
     Robot(build()).press("c").app.idle()
     assert not list(private_home.rglob("*.json"))
+
+
+def test_preview_and_headings(tmp_path):
+    robot = write(Robot(build()).press("c"), "# One\n\ntext **bold**\n\n## Two")
+    robot.press("ctrl+p")
+    assert robot.lines[0].startswith(" Preview")
+    assert "text bold" in robot.text
+    robot.press("esc", "ctrl+h", "down", "enter")
+    assert robot.app.screen.editor.cursor == (4, 0)
+
+
+def test_export_asks_before_replacing_and_offers_the_browser(tmp_path, monkeypatch):
+    opened = []
+    monkeypatch.setattr("webbrowser.open", lambda url: opened.append(url) or True)
+    (tmp_path / "a.md").write_text("**hi**")
+    robot = Robot(build(tmp_path / "a.md")).press("ctrl+e", "enter")
+    assert robot.lines[22].startswith("Exported a.html. Open")
+    assert "<strong>hi</strong>" in (tmp_path / "a.html").read_text("utf-8")
+    robot.press("y")
+    assert opened == [(tmp_path / "a.html").as_uri()]
+    robot.press("ctrl+e", "enter")
+    assert robot.lines[22] == "Replace a.html?"

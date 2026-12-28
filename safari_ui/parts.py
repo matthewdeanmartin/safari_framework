@@ -17,7 +17,15 @@ from safari_ui.grid import Area, Style, elide
 from safari_ui.keys import Key
 from safari_ui.mouse import Mouse
 
-__all__ = ["LineEdit", "LineFormat", "ListBox", "TextEdit", "TextView", "wrap"]
+__all__ = [
+    "LineEdit",
+    "LineFormat",
+    "ListBox",
+    "Paragraph",
+    "TextEdit",
+    "TextView",
+    "wrap",
+]
 
 Pos = tuple[int, int]
 Span = tuple[int, int]
@@ -138,25 +146,52 @@ class ListBox[T]:
         return True
 
 
-class TextView:
-    """Read-only, word-wrapped, scrolling text."""
+@dataclass(frozen=True)
+class Paragraph:
+    """A stretch of text to wrap, with optional styles and hanging indent."""
 
-    def __init__(self, text: str = "") -> None:
-        self.text = text
+    text: str = ""
+    styles: tuple[tuple[int, int, Style], ...] = ()
+    first: str = ""
+    """Goes before the first row, such as a list bullet."""
+    rest: str = ""
+    """Goes before every other row."""
+
+
+class TextView:
+    """Read-only, word-wrapped, scrolling text.
+
+    ``measure`` limits how wide the lines get, and centers them, for long reading.
+    """
+
+    def __init__(self, text: str | Sequence[Paragraph] = "", measure: int = 0) -> None:
+        if isinstance(text, str):
+            text = [Paragraph(line) for line in text.split("\n")]
+        self.paragraphs = list(text)
+        self.measure = measure
         self._top = 0
         self._page = 10
 
     def draw(self, area: Area) -> None:
         self._page = max(area.height, 1)
         area.mouse(self._on_mouse)
-        rows: list[str] = []
-        for line in self.text.split("\n"):
-            starts = wrap(line, area.width + 1)
-            ends = (*starts[1:], len(line))
-            rows += [line[a:b].rstrip() for a, b in zip(starts, ends, strict=True)]
+        width = min(area.width, self.measure or area.width)
+        page = area.sub((area.width - width) // 2, 0, width, area.height)
+        rows: list[tuple[Paragraph, str, int, int]] = []
+        for paragraph in self.paragraphs:
+            indent = max(len(paragraph.first), len(paragraph.rest))
+            starts = wrap(paragraph.text, max(width - indent, 1) + 1)
+            ends = (*starts[1:], len(paragraph.text))
+            for start, end in zip(starts, ends, strict=True):
+                lead = paragraph.rest if start else paragraph.first
+                rows.append((paragraph, lead, start, end))
         self._top = max(0, min(self._top, len(rows) - self._page))
-        for y, row in enumerate(rows[self._top : self._top + area.height]):
-            area.text(0, y, row)
+        shown = rows[self._top : self._top + area.height]
+        for y, (paragraph, lead, start, end) in enumerate(shown):
+            page.text(0, y, lead + paragraph.text[start:end].rstrip())
+            for left, right, style in paragraph.styles:
+                left, right = max(left, start), min(right, end)
+                page.style(len(lead) + left - start, y, right - left, style)
 
     def _on_mouse(self, event: Mouse) -> bool:
         self._top = max(0, self._top + event.lines)
@@ -170,7 +205,7 @@ class TextView:
             "pagedown": self._top + self._page,
             "space": self._top + self._page,
             "home": 0,
-            "end": self.text.count("\n") + len(self.text),
+            "end": sum(len(p.text) + 1 for p in self.paragraphs),
         }
         if key.name not in moves:
             return False

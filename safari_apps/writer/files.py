@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-__all__ = ["Document", "Recovery", "list_documents", "load", "save"]
+__all__ = ["Document", "Recovery", "list_documents", "load", "save", "write_safely"]
 
 SUFFIXES = {".txt", ".md"}
 
@@ -52,10 +52,10 @@ def save(document: Document) -> None:
         raise ValueError("the document has no path")
     text = document.text.replace("\n", document.newline)
     encoding = "utf-8-sig" if document.bom else "utf-8"
-    _write(document.path, text.encode(encoding))
+    write_safely(document.path, text.encode(encoding))
 
 
-def _write(path: Path, data: bytes) -> None:
+def write_safely(path: Path, data: bytes) -> None:
     """Write through a temporary file, so a failure cannot truncate the old one."""
     target = path.resolve()  # keep a symlink; replace what it points to
     handle, name = tempfile.mkstemp(dir=target.parent, prefix=".safari-")
@@ -92,7 +92,7 @@ class Recovery:
             "newline": document.newline,
             "bom": document.bom,
         }
-        _write(self.path, json.dumps(content).encode("utf-8"))
+        write_safely(self.path, json.dumps(content).encode("utf-8"))
 
     def read(self) -> Document:
         """Raises OSError, or ValueError if the copy is damaged."""

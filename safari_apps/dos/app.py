@@ -16,6 +16,7 @@ from safari_ui import (
     Key,
     ListBox,
     Menu,
+    Picker,
     Reader,
     Screen,
     column,
@@ -211,12 +212,19 @@ class MainMenu(Menu):
                     )
                     for number, info in enumerate(apps[:9], start=1)
                 ),
+                *([Choice("M", "More apps", self.more)] if len(apps) > 9 else []),
                 Choice("D", "Disk directory", self.directory),
                 Choice("H", "Home folder", self.home),
                 Choice("F11", "Full screen", self.full_screen),
                 Choice("Q", "Quit", self.leave),
             ],
         )
+
+    def more(self) -> None:
+        def row(info: AppInfo, width: int) -> str:
+            return column(f"{info.name:<20} {info.summary}", width)
+
+        self.open(Picker("Apps", self.apps, row), partial(start, self))
 
     def directory(self) -> None:
         self.open(Directory(self.folder, self.apps))

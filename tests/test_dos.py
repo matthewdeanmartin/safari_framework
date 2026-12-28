@@ -112,3 +112,13 @@ def test_an_app_that_cannot_start_leaves_dos_running(monkeypatch, disk):
     robot = Robot(dos.build(disk)).press("1")
     assert "Bad did not start: no disk in drive 1" in robot.lines[22]
     assert isinstance(robot.app, App)
+
+
+def test_a_tenth_app_goes_under_more(monkeypatch, disk):
+    def make(name):
+        return AppInfo(name, "x", lambda path: App(name, dos.build(disk).screen))
+
+    apps = [make(f"App {n:02}") for n in range(12)]
+    monkeypatch.setattr(dos, "installed_apps", lambda: apps)
+    robot = Robot(dos.build(disk)).press("m", "end", "enter")
+    assert robot.app.front.name == "App 11"

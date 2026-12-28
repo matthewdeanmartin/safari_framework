@@ -72,11 +72,10 @@ Plan, formats and the keep/change/drop list: [WRITER.md](WRITER.md). Grows out o
   bin. Nothing is overwritten.
 - [ ] Later, if missed: select several files, find a file, other drives, recent files.
 
-### 4. Safari Writer: verify and finish
+### 4. Safari Writer: verify and finish (built 2026-12-28)
 
-- [ ] Spelling, with a personal dictionary.
-- [ ] Idea: keep a dated copy at every save, to bring back an older version.
-- [ ] Preview, heading list, HTML export opened in the browser, which does the printing.
+- [x] Spelling, with a personal dictionary.
+- [x] Preview, heading list, HTML export opened in the browser, which does the printing.
 - [ ] Exit test: something real written, checked and printed.
 
 ### 5. Background work
@@ -114,6 +113,8 @@ For long reading, in the manner of a Kindle: one page at a time, and it remember
 ### 8. Sharing apps
 
 - [x] Safari DOS starts every installed app (see 3b); an app from another package shows up too.
+- [x] Plugins: any installed package can add an app through the `safari.apps` entry point. Convention
+  for PyPI: `safari-app-NAME`. Proven with a package outside this repository.
 - [ ] The framework published separately from the apps; a standard way to install someone's app.
   Installing one runs its code, so say so plainly.
 - [ ] Single-file executables.
@@ -128,6 +129,16 @@ For long reading, in the manner of a Kindle: one page at a time, and it remember
 
 A card file, Slides, BASIC and the REPL. Each gets the
 same keep/change/drop review before any code moves.
+
+## Wish list
+
+- **Syntax highlighting** in the editor. With one ink color it can only mean bold, underline and
+  plain, so: keywords bold, comments underlined. Pygments is the likely tool, as an optional extra. It
+  is a tokenizer and not a parser, is pure Python, and knows hundreds of languages. A plain keyword
+  list looks simpler but marks the "if" inside every comment and string. The hard part is ours:
+  the editor formats one line at a time, and strings and comments run over several.
+- **Dated copies** at every save, to bring back an older version.
+- **Lost UI patterns** worth reviving. The maintainer is digging through old software.
 
 ## Open questions
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from safari_ui.app import Choice, Screen, command
 from safari_ui.grid import Area
@@ -51,12 +51,20 @@ class Menu(Screen):
         self.list.on_key(key)
 
 
-class Picker(Screen):
-    """Choose one string from a list. The result is that string."""
+class Picker[T](Screen):
+    """Choose one item from a list. The result is that item.
 
-    def __init__(self, title: str, items: Sequence[str]) -> None:
+    Items are shown with ``str``, or with ``row(item, width)`` as in ListBox.
+    """
+
+    def __init__(
+        self,
+        title: str,
+        items: Sequence[T],
+        row: Callable[[T, int], str] | None = None,
+    ) -> None:
         self.title = title
-        self.list = ListBox(items)
+        self.list = ListBox(items, row) if row else ListBox(items)
 
     def draw(self, area: Area) -> None:
         if self.list.items:
