@@ -17,7 +17,7 @@ from mastodon.errors import (
     MastodonUnauthorizedError,
 )
 
-from safari_apps.fed.posts import FedProblem, Page, Post, read_html
+from safari_apps.fed.posts import FedProblem, Found, Page, Post, Profile, read_html
 from safari_ui import plain
 
 __all__ = ["TIMEOUT", "ServerSource", "to_post", "told_plainly"]
@@ -57,6 +57,7 @@ class ServerSource:
         self._host = base_url.partition("://")[2]
         self._token = token
         self._made: Mastodon | None = None
+        self._limit = 0
 
     def _client(self) -> Mastodon:
         """Made at first use, in the background: finding the token may be slow."""
@@ -79,6 +80,11 @@ class ServerSource:
                 rows = client.timeline_home(limit=PAGE)
             elif box == "Mentions":
                 rows = client.notifications(limit=PAGE, types=["mention"])
+            elif box.startswith("#"):
+                rows = client.timeline_hashtag(box[1:], limit=PAGE)
+            elif box.startswith("@"):
+                person = client.account_lookup(box[1:])
+                rows = client.account_statuses(person["id"], limit=PAGE)
             else:
                 rows = client.bookmarks(limit=PAGE)
         return Page(list(_posts(rows or [])), rows or None)
@@ -94,6 +100,35 @@ class ServerSource:
             each.depth = depths.get(each.reply_to, -1) + 1
             depths[each.id] = each.depth
         return posts
+
+    def profile(self, person: str) -> Profile:
+        with told_plainly(self._host):
+            client = self._client()
+            found = client.account_lookup(person)
+            (relation,) = client.account_relationships(found["id"])
+        about, links = read_html(str(found.get("note") or ""))
+        return Profile(
+            id=str(found["id"]),
+            author=str(found["acct"]),
+            name=plain(str(found.get("display_name") or "")),
+            about=about,
+            url=str(found.get("url") or ""),
+            links=links,
+            facts=tuple(
+                (plain(str(fact.get("name") or "")), read_html(str(fact["value"]))[0])
+                for fact in found.get("fields") or []
+            ),
+            posts=int(found.get("statuses_count") or 0),
+            following=int(found.get("following_count") or 0),
+            followers=int(found.get("followers_count") or 0),
+            followed=bool(relation.get("following")),
+        )
+
+    def search(self, words: str) -> Found:
+        with told_plainly(self._host):
+            found = self._client().search_v2(words, resolve=True, limit=20)
+        people = [f"@{account['acct']}" for account in found["accounts"]]
+        return Found(people, [f"#{tag['name']}" for tag in found["hashtags"]])
 
 
 def _posts(rows: Iterable[Mapping[str, Any]]) -> Iterator[Post]:
@@ -138,11 +173,12 @@ def to_post(row: Mapping[str, Any]) -> Post | None:
         poll=_poll(status.get("poll")),
         warning=warning,
         boosted_by=str(row["account"].get("acct") or "") if row.get("reblog") else "",
-        private=status.get("visibility") in ("private", "direct"),
+        visibility=str(status.get("visibility") or "public"),
         replies=int(status.get("replies_count") or 0),
         boosts=int(status.get("reblogs_count") or 0),
         favorites=int(status.get("favourites_count") or 0),
         reply_to=str(status.get("in_reply_to_id") or ""),
+        mentions=tuple(str(p["acct"]) for p in status.get("mentions") or []),
         saved=bool(status.get("bookmarked")),
         boosted=bool(status.get("reblogged")),
         favorite=bool(status.get("favourited")),

@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import json
-import os
-import shutil
-import tempfile
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-__all__ = ["Document", "Recovery", "list_documents", "load", "save", "write_safely"]
+from safari_ui import write_safely
+
+__all__ = ["Document", "Recovery", "list_documents", "load", "save"]
 
 SUFFIXES = {".txt", ".md"}
 
@@ -53,24 +52,6 @@ def save(document: Document) -> None:
     text = document.text.replace("\n", document.newline)
     encoding = "utf-8-sig" if document.bom else "utf-8"
     write_safely(document.path, text.encode(encoding))
-
-
-def write_safely(path: Path, data: bytes) -> None:
-    """Write through a temporary file, so a failure cannot truncate the old one."""
-    target = path.resolve()  # keep a symlink; replace what it points to
-    handle, name = tempfile.mkstemp(dir=target.parent, prefix=".safari-")
-    temporary = Path(name)
-    try:
-        with os.fdopen(handle, "wb") as stream:
-            stream.write(data)
-        if target.exists():
-            shutil.copymode(target, temporary)
-        else:
-            temporary.chmod(0o644)
-        temporary.replace(target)
-    except BaseException:
-        temporary.unlink(missing_ok=True)
-        raise
 
 
 @dataclass

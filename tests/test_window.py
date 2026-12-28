@@ -5,7 +5,7 @@ import pytest
 
 from safari_ui import App, EditorScreen, Reader, window
 from safari_ui.font import glyph, has_glyph
-from safari_ui.palette import PALETTES
+from safari_ui.palette import PALETTES, attract
 from safari_ui.settings import Settings
 from safari_ui.window import _to_key, paint, save_png
 
@@ -208,3 +208,33 @@ def test_pixels_become_characters_and_double_clicks_are_counted(monkeypatch):
     first, second, third = [pointer.read(press, view) for _ in range(3)]
     assert (first.x, first.y) == (5, 1)
     assert [first.clicks, second.clicks, third.clicks] == [1, 2, 1]
+
+
+def test_attract_mode_comes_and_goes(monkeypatch):
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    pygame.display.quit()
+    pygame.display.init()
+    monkeypatch.setattr(window, "ATTRACT_AFTER", 0.05)
+    monkeypatch.setattr(window, "ATTRACT_STEP", 0.02)
+    session = window._Session(App("T", Reader("T", "x")))
+    pygame.event.clear()
+
+    def paper():
+        return session.window.get_at((5, session.window.height // 2))[:3]
+
+    usual = paper()
+    while session.attracting < 2:
+        session.step()
+    dimmed = paper()
+    assert dimmed != usual
+    assert max(dimmed) <= 128
+    pygame.event.post(pygame.Event(pygame.KEYDOWN, key=pygame.K_LEFT, mod=0))
+    session.step()
+    assert paper() == usual
+
+
+def test_attract_colors_are_never_bright():
+    for palette in PALETTES:
+        for step in range(1, 40):
+            colors = attract(palette, step)
+            assert max(*colors.paper, *colors.ink) <= 128

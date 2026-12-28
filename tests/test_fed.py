@@ -7,8 +7,18 @@ import pytest
 from safari_apps.fed import accounts as accounts_module
 from safari_apps.fed import app as fed
 from safari_apps.fed.accounts import Account, SignIn, accounts, clean_server, sign_out
-from safari_apps.fed.posts import FedProblem, Page, Post, ReadMarks, Session, read_html
+from safari_apps.fed.drafts import Drafts
+from safari_apps.fed.posts import (
+    FedProblem,
+    NewPost,
+    Page,
+    Post,
+    ReadMarks,
+    letters_used,
+    read_html,
+)
 from safari_apps.fed.server import to_post
+from safari_apps.fed.session import Session
 from safari_ui.testing import Robot
 
 
@@ -56,21 +66,113 @@ def test_thread_opens_at_the_post():
     assert "   @bram" in robot.lines[2]
 
 
-def test_demo_publishing_asks_first():
-    robot = demo().press("enter").wait().press("c").type("Hello").press("ctrl+enter")
-    assert robot.lines[22] == "Publish this post?"
+def test_publishing_asks_first():
+    robot = demo().press("c").wait().type("Hello").press("ctrl+enter")
+    assert robot.lines[22] == "Publish this to everyone?"
     robot.press("n")
     assert robot.lines[1] == "Hello"
     robot.press("ctrl+enter", "y").wait()
-    assert "Hello" in robot.text
+    assert robot.lines[22] == "Published"
+    robot.press("enter").wait()
+    assert "Hello" in robot.lines[1]
 
 
 def test_too_long_is_refused():
-    robot = home().press("c")
-    robot.app.screen.editor.insert("x" * (fed.LIMIT + 3))
+    robot = demo().press("c").wait()
+    robot.app.screen.editor.insert("x" * 503)
     robot.press("ctrl+enter")
     assert robot.lines[0].endswith("3 too many")
     assert robot.lines[22] == "Too long by 3"
+
+
+def test_letters_are_counted_as_mastodon_does():
+    assert letters_used("see https://example.com/" + "x" * 80) == 27
+    assert letters_used("@me@a.very.long.server.example hi") == 6
+    assert letters_used("a@b.example", "cw") == 13
+
+
+def test_a_draft_is_kept_once_and_goes_when_published():
+    robot = demo().press("c").wait().type("One").press("ctrl+s").type("!")
+    robot.press("ctrl+s", "esc", "d")
+    assert robot.lines[1:3] == ["One!", ""]
+    robot.press("enter").wait().press("ctrl+enter", "y").wait().press("d")
+    assert robot.lines[22] == "No drafts"
+
+
+def test_drafts_survive_a_restart_and_damage(tmp_path):
+    path = tmp_path / "d.json"
+    Drafts(path).keep(NewPost("words", "7", "private", "cw"))
+    (kept,) = Drafts(path).posts
+    assert (kept.text, kept.reply_to, kept.visibility) == ("words", "7", "private")
+    path.write_text('[{"odd": 1}]')
+    assert Drafts(path).posts == []
+
+
+def test_audience_and_warning():
+    robot = demo().press("c").wait().press("ctrl+t", "f", "ctrl+n")
+    robot.type("Cats").press("enter").type("x")
+    assert "warned, to followers" in robot.lines[0]
+    robot.press("ctrl+enter")
+    assert robot.lines[22] == "Publish this to followers?"
+
+
+def test_a_reply_keeps_audience_and_warning_and_names_everyone():
+    robot = home()
+    post = robot.app.screen.list.items[0]
+    post.visibility, post.warning, post.mentions = "private", "Sea", ("you", "bram@b.c")
+    robot.press("enter", "r").wait()
+    assert robot.lines[1] == "@marguerite@tidepool.example @bram@b.c"
+    assert "warned, to followers" in robot.lines[0]
+
+
+def test_a_retry_is_recognized_but_an_edit_is_new():
+    post = NewPost("a")
+    first = post.fingerprint
+    assert post.fingerprint == first
+    post.text = "b"
+    assert post.fingerprint != first != NewPost("a").fingerprint
+
+
+def test_a_failed_publish_keeps_the_text(monkeypatch):
+    def fail(self, post):
+        raise FedProblem("Cannot reach example.social")
+
+    monkeypatch.setattr("safari_apps.fed.demo.DemoSource.publish", fail)
+    robot = demo().press("c").wait().type("Hello").press("ctrl+enter", "y").wait()
+    assert robot.lines[22] == "Cannot reach example.social"
+    assert robot.lines[1] == "Hello"
+    assert robot.app.screen.unsaved()
+
+
+def test_favorite_can_be_taken_back_and_private_posts_are_not_boosted():
+    robot = home().press("enter", "f").wait()
+    assert "42 favorites (you)" in robot.text
+    robot.press("f").wait()
+    assert "41 favorites" in robot.text
+    robot.app.screen.post.visibility = "private"
+    robot.press("b")
+    assert "cannot be boosted" in robot.lines[22]
+
+
+def test_profile_posts_and_follow():
+    robot = home().press("down", "enter", "w").wait()
+    assert "You follow them" in robot.text
+    robot.press("f", "y").wait()
+    assert "You follow them" not in robot.text
+    robot.press("enter").wait()
+    assert robot.lines[0].startswith(" @bram@sectors.example")
+    assert len([line for line in robot.lines[1:22] if "bram" in line]) == 2
+
+
+def test_find_people_and_tags():
+    robot = demo().press("f").type("kest").press("enter").wait()
+    assert robot.lines[1] == "@kestrel@birds.example"
+    robot.press("enter").wait()
+    assert robot.lines[0].startswith(" kestrel@birds.example")
+    robot.press("esc", "f").type("#atari").press("enter").wait()
+    assert "1050 drive" in robot.lines[1]
+    robot.press("esc", "f").type("zzz").press("enter").wait()
+    assert robot.lines[22] == "Nobody and nothing by that name"
 
 
 # -- reading posts -----------------------------------------------------------
@@ -124,7 +226,7 @@ def posts(*numbers):
 
 
 def test_pages_join_up_or_start_again():
-    session = Session(None, ReadMarks())
+    session = Session(None, ReadMarks(), Drafts())
     session.add_newest("Home", Page(posts(5, 4), "older than 4"))
     assert session.add_newest("Home", Page(posts(7, 6, 5), "older than 5")) == 2
     assert [p.id for p in session.posts("Home")] == ["7", "6", "5", "4"]
@@ -226,17 +328,24 @@ class FakeMastodon:
         self.asked.append(["revoked", self.how["access_token"]])
 
 
-def test_signing_in_and_out(monkeypatch, fake_keyring, private_home):
+WRITING = "read write:statuses write:favourites write:bookmarks write:follows"
+
+
+@pytest.mark.parametrize(("key", "scopes"), [("s", "read"), ("p", WRITING)])
+def test_signing_in_and_out(monkeypatch, fake_keyring, private_home, key, scopes):
     opened = []
     monkeypatch.setattr("webbrowser.open", lambda url: opened.append(url) or True)
     monkeypatch.setattr(accounts_module, "Mastodon", FakeMastodon)
     FakeMastodon.asked.clear()
-    robot = Robot(fed.build()).press("s", *["backspace"] * 20)
+    robot = Robot(fed.build()).press(key, *["backspace"] * 20)
     robot.type("example.social").press("enter").wait()
     assert opened == ["https://example.social/oauth"]
     robot.type("abc").press("enter").wait()
     assert "me@example.social" in robot.lines[0]
-    assert FakeMastodon.asked == [["read"]] * 3  # never more than reading
+    assert FakeMastodon.asked == [scopes.split()] * 3
+    assert ("Compose" in robot.lines[23]) == (key == "p")
+    (account,) = accounts()  # and it is still so after a restart
+    assert account.writes == account.source().writes == (key == "p")
 
     kept = json.loads(fake_keyring.get_password("safari-fed", "me@example.social"))
     assert kept["token"] == "token-for-abc"

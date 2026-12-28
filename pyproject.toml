@@ -28,11 +28,15 @@ safari-ui = "safari_ui.cli:main"
 safari = "safari_apps.dos.app:main"
 safari-write = "safari_apps.writer.app:main"
 safari-fed = "safari_apps.fed.app:main"
+safari-memo = "safari_apps.memo.app:main"
+safari-reader = "safari_apps.reader.app:main"
 safari-specimen = "safari_apps.specimen.app:main"
 
 [project.entry-points."safari.apps"]
 dos = "safari_apps.dos.app:APP"
 fed = "safari_apps.fed.app:APP"
+memo = "safari_apps.memo.app:APP"
+reader = "safari_apps.reader.app:APP"
 specimen = "safari_apps.specimen.app:APP"
 writer = "safari_apps.writer.app:APP"
 

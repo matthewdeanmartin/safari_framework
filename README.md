@@ -10,7 +10,9 @@ This is a proof of concept.
 make install
 make run            # Safari DOS: launches the other apps, looks after files
 make run-writer     # Safari Writer, for .txt and .md files
-make run-fed        # Safari Fed, a read-only Mastodon client, with a demo
+make run-memo       # Memo Pad: one memo, never lost
+make run-reader     # Safari Reader, for EPUB and other books
+make run-fed        # Safari Fed, a calm Mastodon client, with a demo
 make run-specimen   # the font and block graphics
 ```
 

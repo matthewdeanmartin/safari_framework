@@ -4,7 +4,7 @@
 
 ##@ Start here
 
-.PHONY: help install run run-writer run-fed run-specimen new-app guide test lint mypy format check
+.PHONY: help install run run-writer run-memo run-reader run-fed run-specimen new-app guide test lint mypy format check
 help: ## List the jobs (this screen)
 	@echo "Usage: make <job>"
 	@awk 'BEGIN {FS = ":.*## "} /^##@ / {printf "\n%s\n", substr($$0, 5)} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -20,7 +20,13 @@ run: ## Start Safari DOS, which launches everything else
 run-writer: ## Word processor
 	@uv run safari-write
 
-run-fed: ## Mastodon reader, with a demo that needs no account
+run-memo: ## One memo, always saved
+	@uv run safari-memo
+
+run-reader: ## Books, page by page
+	@uv run safari-reader
+
+run-fed: ## Mastodon, with a demo that needs no account
 	@uv run safari-fed
 
 run-specimen: ## Font, inverse video and block graphics

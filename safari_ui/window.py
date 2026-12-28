@@ -21,7 +21,7 @@ from safari_ui.font import glyph
 from safari_ui.grid import Grid, Style
 from safari_ui.keys import Key
 from safari_ui.mouse import Mouse
-from safari_ui.palette import Palette, Rgb
+from safari_ui.palette import Palette, Rgb, attract
 from safari_ui.settings import Settings
 
 __all__ = ["fit", "paint", "run", "save_png"]
@@ -32,6 +32,8 @@ PAUSE = 2.0  # seconds without a key before the app is told of a pause
 DOUBLE_CLICK = 400  # milliseconds
 WHEEL_LINES = 3
 _WAKE = pygame.event.custom_type()
+ATTRACT_AFTER = 8 * 60.0  # seconds, close to what the Atari took
+ATTRACT_STEP = 8.0  # seconds between color changes
 LONGEST = 30.0  # tell it anyway after this long, for people who never pause
 
 _NAMES = {
@@ -126,12 +128,13 @@ def _enlarge(picture: pygame.Surface, size: tuple[int, int]) -> pygame.Surface:
     return big if whole == size else pygame.transform.smoothscale(big, size)
 
 
-def _present(window: pygame.Surface, app: App) -> _View:
+def _present(window: pygame.Surface, app: App, palette: Palette | None = None) -> _View:
+    palette = palette or app.palette
     letters, size = fit(app.columns, window.width, window.height)
-    picture = _enlarge(paint(app.render(), app.palette, letters), size)
+    picture = _enlarge(paint(app.render(), palette, letters), size)
     place = pygame.Rect((0, 0), size)
     place.center = window.get_rect().center
-    window.fill(app.palette.border)
+    window.fill(palette.border)
     window.blit(picture, place)
     pygame.display.flip()
     return _View(place, app.columns)
@@ -229,6 +232,8 @@ class _Session:
         self.caption = ""
         self.view = _present(self.window, app)
         self.pointer = _Pointer()
+        self.touched = time.monotonic()  # when someone last did something
+        self.attracting = 0  # how many color changes since attract mode began
         self.first = self.last = 0.0  # when typing started, and the latest key
 
     def _follow(self) -> None:
@@ -249,17 +254,32 @@ class _Session:
 
     def step(self) -> None:
         """Sleep until something happens, so an idle app uses no CPU."""
-        due = min(self.last + PAUSE, self.first + LONGEST) - time.monotonic()
-        if self.first and due <= 0:
+        now = time.monotonic()
+        pause = min(self.last + PAUSE, self.first + LONGEST) if self.first else None
+        shift = None
+        if self.app.display.attract:
+            shift = self.touched + ATTRACT_AFTER + self.attracting * ATTRACT_STEP
+        due = [moment for moment in (pause, shift) if moment is not None]
+        if pause is not None and pause <= now:
             self.first = 0.0
             self.app.idle()
+        elif shift is not None and shift <= now:
+            self.attracting += 1
         else:
-            waited = pygame.event.wait(int(due * 1000) + 1 if self.first else 0)
+            wait = int((min(due) - now) * 1000) + 1 if due else 0
+            waited = pygame.event.wait(wait)
             handled = [self._handle(e) for e in [waited, *pygame.event.get()]]
             if not any(handled):
                 return
         self._follow()
-        self.view = _present(self.window, self.app)
+        dim = attract(self.app.palette, self.attracting) if self.attracting else None
+        self.view = _present(self.window, self.app, dim)
+
+    def _awake(self) -> bool:
+        """Someone is here. Returns whether that changes the screen."""
+        self.touched = time.monotonic()
+        was, self.attracting = self.attracting, 0
+        return bool(was)
 
     def _handle(self, event: pygame.Event) -> bool:
         """Returns whether the screen may have changed."""
@@ -281,10 +301,12 @@ class _Session:
         else:
             if event.type == pygame.MOUSEMOTION:
                 pygame.mouse.set_visible(True)
+                return self._awake()
             return False
         return True
 
     def _acted(self) -> None:
+        self._awake()
         self.last = time.monotonic()
         self.first = self.first or self.last
 

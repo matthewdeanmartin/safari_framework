@@ -215,6 +215,7 @@ class MainMenu(Menu):
                 *([Choice("M", "More apps", self.more)] if len(apps) > 9 else []),
                 Choice("D", "Disk directory", self.directory),
                 Choice("H", "Home folder", self.home),
+                Choice("A", "Attract mode on or off", self.attract),
                 Choice("F11", "Full screen", self.full_screen),
                 Choice("Q", "Quit", self.leave),
             ],
@@ -231,6 +232,12 @@ class MainMenu(Menu):
 
     def home(self) -> None:
         self.open(Directory(Path.home(), self.apps))
+
+    def attract(self) -> None:
+        display = self.app.display
+        display.attract = not display.attract
+        now = "colors drift after 8 quiet minutes" if display.attract else "off"
+        self.say(f"Attract mode: {now}")
 
     def leave(self) -> None:
         self.app.quit()

@@ -111,7 +111,9 @@ def main() -> None:
 | Do something slow | `self.work("Fetching", job, then)`: `job()` runs in a thread and only returns a result; `then(result)` runs on the screen |
 | Show text from the internet | `plain(text)`: names for emoji, notes for scripts the font lacks |
 | Keep a recovery copy | override `idle()` (the user paused) and `closed()` (they left on purpose) |
-| Find a place for the app's own files | `data_folder("recipes")` |
+| Find a place for the app's own files | `data_folder("recipes")`, and `write_safely(path, data)` so that a power cut cannot leave half a file |
+| Leave without a question on ESC | `ask_to_quit = False`, when nothing can be lost |
+| Lay out long text yourself | `lay_out(paragraphs, width)` gives `Row`s; Safari Reader builds its pages on it |
 | Protect unsaved work | override `unsaved()`; the framework does the asking |
 
 **Parts**, for your own screens: `ListBox`, `TextView`, `TextEdit`, `LineEdit`. Each has

@@ -114,6 +114,16 @@ Writer, characters left in Fed.
 _Not built yet._ One field per line, label on the left, value on the right: global format, account
 settings, a card in Safari File. The first app to need one designs it.
 
+### Page
+
+For long reading: one page at a time, never scrolling. SPACE and the right arrow go on, the left arrow
+goes back, and the reader's place is kept without asking. Lines are at most about 65 letters.
+
+### Pad
+
+One document, always there, saved at every key. No files, no names, no "save". See Memo Pad. Use it
+when the user would be surprised that anything could be lost.
+
 ### Questions
 
 Never a screen and never a box. They use the message line, so you can still see what you are being
@@ -140,6 +150,9 @@ Letters act on lists and readers, where nobody is typing. `^` letters act where 
 | `N` `P` | next, previous, in a reader |
 | `C` | create or compose; in a directory, copy |
 | `V` | view: show without changing |
+| `F` `G` | find, again, where nobody is typing (in a post, `F` is favorite) |
+| `T` | contents, or a thread |
+| `^L` | clear, in Memo Pad; alphabetize, in Writer |
 | `D` | delete, always with a question |
 | `Q` | quit, in a hub menu only |
 
@@ -173,6 +186,11 @@ Never for labels, titles, messages or lists of things.
 
 One symbol may carry meaning in a list, such as `●` for unread. Explain it in F1. Block graphics are
 for pictures and charts, where the picture is the content. Never draw frames, dividers or logos.
+
+## When nobody is there
+
+After about eight quiet minutes the colors dim and drift, as on the Atari, until a key or the mouse
+moves. It spares the screen. Safari DOS can switch it off. Apps do nothing for it.
 
 ## Words
 

@@ -22,8 +22,10 @@ __all__ = [
     "LineFormat",
     "ListBox",
     "Paragraph",
+    "Row",
     "TextEdit",
     "TextView",
+    "lay_out",
     "wrap",
 ]
 
@@ -158,6 +160,38 @@ class Paragraph:
     """Goes before every other row."""
 
 
+@dataclass(frozen=True)
+class Row:
+    """One screen row of a laid out text."""
+
+    paragraph: Paragraph
+    number: int
+    """Which paragraph this is."""
+    start: int
+    end: int
+
+    def draw(self, area: Area, y: int) -> None:
+        text, lead = self.paragraph.text, self.paragraph.first
+        if self.start:
+            lead = self.paragraph.rest
+        area.text(0, y, lead + text[self.start : self.end].rstrip())
+        for left, right, style in self.paragraph.styles:
+            left, right = max(left, self.start), min(right, self.end)
+            area.style(len(lead) + left - self.start, y, right - left, style)
+
+
+def lay_out(paragraphs: Sequence[Paragraph], width: int) -> list[Row]:
+    """Wrap paragraphs into rows."""
+    rows = []
+    for number, paragraph in enumerate(paragraphs):
+        indent = max(len(paragraph.first), len(paragraph.rest))
+        starts = wrap(paragraph.text, max(width - indent, 1) + 1)
+        ends = (*starts[1:], len(paragraph.text))
+        spans = zip(starts, ends, strict=True)
+        rows += [Row(paragraph, number, start, end) for start, end in spans]
+    return rows
+
+
 class TextView:
     """Read-only, word-wrapped, scrolling text.
 
@@ -177,21 +211,10 @@ class TextView:
         area.mouse(self._on_mouse)
         width = min(area.width, self.measure or area.width)
         page = area.sub((area.width - width) // 2, 0, width, area.height)
-        rows: list[tuple[Paragraph, str, int, int]] = []
-        for paragraph in self.paragraphs:
-            indent = max(len(paragraph.first), len(paragraph.rest))
-            starts = wrap(paragraph.text, max(width - indent, 1) + 1)
-            ends = (*starts[1:], len(paragraph.text))
-            for start, end in zip(starts, ends, strict=True):
-                lead = paragraph.rest if start else paragraph.first
-                rows.append((paragraph, lead, start, end))
+        rows = lay_out(self.paragraphs, width)
         self._top = max(0, min(self._top, len(rows) - self._page))
-        shown = rows[self._top : self._top + area.height]
-        for y, (paragraph, lead, start, end) in enumerate(shown):
-            page.text(0, y, lead + paragraph.text[start:end].rstrip())
-            for left, right, style in paragraph.styles:
-                left, right = max(left, start), min(right, end)
-                page.style(len(lead) + left - start, y, right - left, style)
+        for y, row in enumerate(rows[self._top : self._top + area.height]):
+            row.draw(page, y)
 
     def _on_mouse(self, event: Mouse) -> bool:
         self._top = max(0, self._top + event.lines)

@@ -1,15 +1,27 @@
-"""Safari Fed: read Mastodon, calmly. Nothing is fetched until you ask."""
+"""Safari Fed: Mastodon, calmly. Nothing is fetched until you ask."""
 
 from __future__ import annotations
 
 import webbrowser
 from collections.abc import Callable
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 
 from safari_apps.fed.accounts import Account, SignIn, accounts, sign_out
 from safari_apps.fed.demo import DemoSource
-from safari_apps.fed.posts import Page, Post, ReadMarks, Session, Source
+from safari_apps.fed.drafts import Drafts
+from safari_apps.fed.posts import (
+    Found,
+    NewPost,
+    Page,
+    Post,
+    Profile,
+    ReadMarks,
+    Source,
+    letters_used,
+)
+from safari_apps.fed.session import Session
 from safari_ui import (
     App,
     AppInfo,
@@ -32,7 +44,6 @@ from safari_ui import (
 
 __all__ = ["APP", "build", "main", "samples"]
 
-LIMIT = 500
 MEASURE = 66
 
 
@@ -44,45 +55,107 @@ def _browse(screen: Screen, address: str) -> None:
         screen.say("No browser could be started")
 
 
-class Compose(EditorScreen):
-    """Only the demo can write, for now."""
+VISIBLE = {
+    "public": "everyone",
+    "unlisted": "everyone, quietly",
+    "private": "followers",
+    "direct": "only people named",
+}
 
-    help_text = "Write a post, then ^RETURN to publish it. ^S keeps it as a draft."
+
+class Compose(EditorScreen):
+    help_text = (
+        "Write a post, then ^RETURN to publish it. ^S keeps it as a draft on this "
+        "computer. ^T chooses who sees it, and ^N adds a content warning."
+    )
 
     def __init__(
-        self, demo: DemoSource, draft: Post | None = None, reply_to: str = ""
+        self, session: Session, post: NewPost, title: str = "New post"
     ) -> None:
-        text = draft.text if draft else f"@{reply_to} " if reply_to else ""
-        super().__init__(f"Reply to {reply_to}" if reply_to else "New post", text)
+        super().__init__(title, post.text)
         self.editor.move(len(self.editor.lines) - 1, len(self.editor.lines[-1]))
-        self.demo = demo
-        self.post = draft
+        self.session = session
+        self.post = post
+        self.limit = 500
+
+    def ask_limit(self) -> None:
+        if writer := self.session.writer:
+            self.work("Asking how long a post may be", writer.limit, self._limited)
+
+    def _limited(self, limit: int) -> None:
+        self.limit = limit
+
+    def _left(self) -> int:
+        return self.limit - letters_used(self.editor.text, self.post.warning)
 
     def status(self) -> str:
-        left = LIMIT - len(self.editor.text)
-        return f"{left} left" if left >= 0 else f"{-left} too many"
+        left = self._left()
+        count = f"{left} left" if left >= 0 else f"{-left} too many"
+        warned = "warned, " if self.post.warning else ""
+        return f"{warned}to {VISIBLE[self.post.visibility]}  {count}"
 
     @command("ctrl+enter", "Publish")
     def publish(self) -> None:
-        length = len(self.editor.text)
         if not self.editor.text.strip():
             self.say("Nothing to publish")
-        elif length > LIMIT:
-            self.say(f"Too long by {length - LIMIT}")
+        elif self._left() < 0:
+            self.say(f"Too long by {-self._left()}")
         else:
-            self.confirm("Publish this post?", self._published)
+            who = VISIBLE[self.post.visibility]
+            self.confirm(f"Publish this to {who}?", self._publish)
 
-    def _published(self) -> None:
-        self.post = self.demo.keep(self.post, self.editor.text, draft=False)
+    def _publish(self) -> None:
+        writer = self.session.writer
+        if writer is None:
+            return
+        self.post.text = self.editor.text
+        self.work("Publishing", partial(writer.publish, self.post), self._published)
+
+    def _published(self, made: Post) -> None:
         self.editor.modified = False
-        self.say("Published (demo: nothing was sent)")
-        self.close(self.post)
+        try:
+            self.session.drafts.drop(self.post)
+        except OSError as error:
+            self.say(f"Published, but the draft remains: {error.strerror}")
+        else:
+            self.say("Published")
+        self.close(made)
 
     @command("ctrl+s", "Save")
     def save(self) -> None:
-        self.post = self.demo.keep(self.post, self.editor.text, draft=True)
+        self.post.text = self.editor.text
+        try:
+            self.session.drafts.keep(self.post)
+        except OSError as error:
+            self.say(f"Not saved: {error.strerror}")
+            return
         self.editor.modified = False
         self.say("Saved in Drafts")
+
+    @command("ctrl+t", "Who sees")
+    def who_sees(self) -> None:
+        def choose(visibility: str) -> None:
+            self.post.visibility = visibility
+
+        keys = {"E": "public", "Q": "unlisted", "F": "private", "N": "direct"}
+        labels = {"E": "Everyone", "Q": "Quietly", "F": "Followers", "N": "Named only"}
+        self.choose(
+            "Who may see it?",
+            [Choice(k, labels[k], partial(choose, keys[k])) for k in keys],
+        )
+
+    @command("ctrl+n", "Warning")
+    def warn(self) -> None:
+        def set_warning(words: str) -> None:
+            self.post.warning = words.strip()
+
+        self.ask("Content warning?", set_warning, self.post.warning)
+
+
+def compose(screen: Screen, session: Session, post: NewPost, title: str) -> None:
+    page = Compose(session, post, title)
+    screen.open(page)
+    page.ask_limit()
 
 
 class PostList(Screen):
@@ -112,12 +185,7 @@ class PostList(Screen):
     @command("enter", "Read")
     def read(self) -> None:
         post = self.list.selected
-        if post is None:
-            return
-        demo = self.session.source
-        if post.draft and isinstance(demo, DemoSource):
-            self.open(Compose(demo, draft=post))
-        else:
+        if post is not None:
             self.open(PostReader(self.session, self.list))
 
 
@@ -181,16 +249,6 @@ class Mailbox(PostList):
     def all_read(self) -> None:
         self.session.marks.read_all(self.box, self.list.items)
         self.say("You are all caught up")
-
-    @command("c", "Compose")
-    def compose(self) -> None:
-        demo = self.session.source
-        if isinstance(demo, DemoSource):
-            self.open(Compose(demo), lambda _: self.get_new())
-
-    def bindings(self) -> list[Choice]:
-        writes = self.session.source.writes
-        return [c for c in super().bindings() if writes or c.key != "c"]
 
     def closed(self) -> None:
         try:
@@ -300,6 +358,10 @@ class PostReader(Screen):
             lambda posts: self.open(Thread(self.session, posts, post)),
         )
 
+    @command("w", "Who")
+    def who(self) -> None:
+        show_profile(self, self.session, self.post.author)
+
     @command("o", "Open")
     def browse(self) -> None:
         post = self.post
@@ -322,27 +384,136 @@ class PostReader(Screen):
 
     @command("r", "Reply")
     def reply(self) -> None:
-        demo = self.session.source
-        if isinstance(demo, DemoSource):
-            self.open(Compose(demo, reply_to=self.post.author))
+        """Starts with the same audience and warning, and names everyone involved."""
+        post = self.post
+        name = self.session.source.name
+        me = {"you", name, name.partition("@")[0]}
+        people = dict.fromkeys([post.author, *post.mentions])
+        text = "".join(f"@{person} " for person in people if person not in me)
+        new = NewPost(text, post.id, post.visibility, post.warning)
+        compose(self, self.session, new, f"Reply to {post.author}")
+
+    def _change(
+        self, act: Callable[[Post, bool], None], on: bool, done: Callable[[], None]
+    ) -> None:
+        """Tell the server first, and show the change once it agrees."""
+        post = self.post
+
+        def agreed(_: None) -> None:
+            done()
+            if self.post is post:
+                self.show(reveal=True)
+
+        self.work("Telling the server", partial(act, post, on), agreed)
 
     @command("f", "Favorite")
     def favorite(self) -> None:
-        self.post.favorite = not self.post.favorite
-        self.post.favorites += 1 if self.post.favorite else -1
-        self.show(reveal=True)
+        post, on = self.post, not self.post.favorite
+
+        def done() -> None:
+            post.favorite = on
+            post.favorites += 1 if on else -1
+
+        if writer := self.session.writer:
+            self._change(writer.set_favorite, on, done)
 
     @command("b", "Boost")
     def boost(self) -> None:
-        self.post.boosted = not self.post.boosted
-        self.post.boosts += 1 if self.post.boosted else -1
-        self.show(reveal=True)
+        post, on = self.post, not self.post.boosted
+        if post.private:
+            self.say("This post is not public, so it cannot be boosted")
+            return
+
+        def done() -> None:
+            post.boosted = on
+            post.boosts += 1 if on else -1
+
+        if writer := self.session.writer:
+            self._change(writer.set_boost, on, done)
 
     @command("s", "Save")
     def save(self) -> None:
-        self.post.saved = not self.post.saved
-        self.show(reveal=True)
-        self.say("Saved" if self.post.saved else "No longer saved")
+        post, on = self.post, not self.post.saved
+
+        def done() -> None:
+            post.saved = on
+            self.say("Saved" if on else "No longer saved")
+
+        if writer := self.session.writer:
+            self._change(writer.set_saved, on, done)
+
+
+class PersonScreen(Screen):
+    help_text = "Someone's profile. RETURN shows their posts."
+
+    def __init__(self, session: Session, person: Profile) -> None:
+        self.session = session
+        self.person = person
+        self.title = person.author
+        self.show()
+
+    def show(self) -> None:
+        person = self.person
+        name = person.name or person.author
+        page = [Paragraph(name, ((0, len(name), "bold"),)), Paragraph()]
+        page += [Paragraph(line) for line in person.about.split("\n")]
+        page += [Paragraph(), *(Paragraph(f"{k}: {v}") for k, v in person.facts)]
+        page += [Paragraph(f"[{n}] {link}") for n, link in enumerate(person.links, 1)]
+        counts = (
+            f"{person.posts} posts   {person.following} following   "
+            f"{person.followers} followers"
+        )
+        page += [Paragraph(), Paragraph(counts)]
+        if person.followed:
+            page.append(Paragraph("You follow them"))
+        self.view = TextView(page, MEASURE)
+
+    def draw(self, area: Area) -> None:
+        self.view.draw(area)
+
+    def on_key(self, key: Key) -> None:
+        self.view.on_key(key)
+
+    def bindings(self) -> list[Choice]:
+        writes = self.session.source.writes
+        return [c for c in super().bindings() if writes or c.key != "f"]
+
+    @command("enter", "Posts")
+    def posts(self) -> None:
+        open_mailbox(self, self.session, f"@{self.person.author}")
+
+    @command("f", "Follow")
+    def follow(self) -> None:
+        person, on = self.person, not self.person.followed
+
+        def done(_: None) -> None:
+            person.followed = on
+            self.show()
+
+        def tell() -> None:
+            if writer := self.session.writer:
+                act = partial(writer.set_follow, person, on)
+                self.work("Telling the server", act, done)
+
+        self.confirm(f"{'Follow' if on else 'Unfollow'} {person.author}?", tell)
+
+    @command("o", "Open")
+    def browse(self) -> None:
+        _browse(self, self.person.url)
+
+
+def show_profile(screen: Screen, session: Session, person: str) -> None:
+    screen.work(
+        "Looking them up",
+        partial(session.source.profile, person),
+        lambda found: screen.open(PersonScreen(session, found)),
+    )
+
+
+def open_mailbox(screen: Screen, session: Session, box: str) -> None:
+    mailbox = Mailbox(session, box)
+    screen.open(mailbox)
+    mailbox.begin()
 
 
 class Mailboxes(Screen):
@@ -372,15 +543,61 @@ class Mailboxes(Screen):
 
     @command("enter", "Open")
     def enter(self) -> None:
-        mailbox = Mailbox(self.session, self.session.source.boxes[self.list.index])
-        self.open(mailbox)
-        mailbox.begin()
+        open_mailbox(self, self.session, self.session.source.boxes[self.list.index])
+
+    @command("f", "Find")
+    def find(self) -> None:
+        self.ask("Find whom, or #what?", self._find)
+
+    def _find(self, words: str) -> None:
+        words = words.strip()
+        if words.startswith("#") and len(words) > 1:
+            open_mailbox(self, self.session, words)
+        elif words:
+            job = partial(self.session.source.search, words)
+            self.work("Searching", job, self._found)
+
+    def _found(self, found: Found) -> None:
+        if not (found.people or found.tags):
+            self.say("Nobody and nothing by that name")
+            return
+
+        def go(name: str) -> None:
+            if name.startswith("#"):
+                open_mailbox(self, self.session, name)
+            else:
+                show_profile(self, self.session, name[1:])
+
+        self.open(Picker("Found", [*found.people, *found.tags]), go)
+
+    @command("c", "Compose")
+    def compose(self) -> None:
+        compose(self, self.session, NewPost(""), "New post")
+
+    @command("d", "Drafts")
+    def drafts(self) -> None:
+        if not self.session.drafts.posts:
+            self.say("No drafts")
+            return
+
+        def row(post: NewPost, width: int) -> str:
+            return elide(" ".join(post.text.split()) or "(empty)", width)
+
+        self.open(
+            Picker("Drafts", self.session.drafts.posts, row),
+            lambda post: compose(self, self.session, replace(post), "Draft"),
+        )
+
+    def bindings(self) -> list[Choice]:
+        writes = self.session.source.writes
+        return [c for c in super().bindings() if writes or c.key not in "cd"]
 
 
 class Start(Menu):
     help_text = (
-        "Safari Fed only reads: when you sign in, the server is asked for permission to "
-        "read and nothing more. The sign-in is kept in your system's credential store."
+        "Sign in to read, and the server is asked for permission to read and nothing "
+        "more. Sign in to post, and Fed can also publish, favorite, boost, save and "
+        "follow. The sign-in is kept in your system's credential store."
     )
 
     def __init__(self) -> None:
@@ -390,7 +607,11 @@ class Start(Menu):
         """Make the menu again, with the accounts there are now."""
         self.accounts = accounts()
         choices = [
-            Choice(str(n), account.name, partial(self.enter, account))
+            Choice(
+                str(n),
+                account.name + ("" if account.writes else " (reading)"),
+                partial(self.enter, account),
+            )
             for n, account in enumerate(self.accounts[:9], start=1)
         ]
         if any(not account.variable for account in self.accounts):
@@ -399,7 +620,8 @@ class Start(Menu):
             "Safari Fed",
             [
                 *choices,
-                Choice("S", "Sign in to a server", self.sign_in),
+                Choice("S", "Sign in to read", partial(self.sign_in, False)),
+                Choice("P", "Sign in to read and post", partial(self.sign_in, True)),
                 Choice("D", "Demo, without an account", self.demo),
                 Choice("F11", "Full screen", self.full_screen),
                 Choice("Q", "Quit", self.leave),
@@ -409,16 +631,18 @@ class Start(Menu):
     def enter(self, account: Account) -> None:
         safe = "".join(c if c.isalnum() else "_" for c in account.name)
         marks = ReadMarks(data_folder("fed") / f"read_{safe}.json")
-        self.open(Mailboxes(Session(account.source(), marks)))
+        drafts = Drafts(data_folder("fed") / f"drafts_{safe}.json")
+        self.open(Mailboxes(Session(account.source(), marks, drafts)))
 
     def demo(self) -> None:
-        self.open(Mailboxes(Session(DemoSource(), ReadMarks())))
+        self.open(Mailboxes(Session(DemoSource(), ReadMarks(), Drafts())))
 
-    def sign_in(self) -> None:
-        self.ask("Which server?", self._server, "mastodon.social")
+    def sign_in(self, writes: bool) -> None:
+        self.ask("Which server?", partial(self._server, writes), "mastodon.social")
 
-    def _server(self, server: str) -> None:
-        self.work("Calling the server", partial(SignIn, server), self._ask_code)
+    def _server(self, writes: bool, server: str) -> None:
+        job = partial(SignIn, server, writes)
+        self.work("Calling the server", job, self._ask_code)
 
     def _ask_code(self, attempt: SignIn) -> None:
         _browse(self, attempt.page)
@@ -459,7 +683,7 @@ class Start(Menu):
 
 def _demo_screens(make: Callable[[Session], list[Screen]]) -> list[Screen]:
     source: Source = DemoSource()
-    session = Session(source, ReadMarks())
+    session = Session(source, ReadMarks(), Drafts())
     session.add_newest("Home", source.page("Home"))
     return make(session)
 
@@ -471,7 +695,8 @@ def samples() -> list[Screen]:
         return [
             home,
             PostReader(session, home.list),
-            Compose(DemoSource(), reply_to="bram@sectors.example"),
+            Compose(session, NewPost("@bram@sectors.example "), "Reply to bram"),
+            PersonScreen(session, session.source.profile("bram@sectors.example")),
             Thread(session, posts, posts[0]),
             Mailboxes(session),
         ]
@@ -487,7 +712,7 @@ def build(path: Path | None = None) -> App:
     return app
 
 
-APP = AppInfo("Safari Fed", "Read Mastodon", build)
+APP = AppInfo("Safari Fed", "Mastodon, calmly", build)
 
 
 def main() -> None:

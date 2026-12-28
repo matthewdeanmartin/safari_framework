@@ -16,6 +16,8 @@ class Settings:
     columns: int = 80
     colors: str = PALETTES[0].name
     fullscreen: bool = False
+    attract: bool = True
+    """Dim and shift the colors when nobody has been here for a while."""
 
     @property
     def palette(self) -> Palette:

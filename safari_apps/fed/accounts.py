@@ -20,12 +20,20 @@ from mastodon import Mastodon
 
 from safari_apps.fed.posts import FedProblem
 from safari_apps.fed.server import TIMEOUT, ServerSource, told_plainly
+from safari_apps.fed.writing import WritingServerSource
 from safari_ui import data_folder
 
 __all__ = ["Account", "SignIn", "accounts", "clean_server", "sign_out"]
 
 SERVICE = "safari-fed"
-SCOPES = ["read"]  # the server itself will refuse to let us post
+READING = ["read"]  # the server itself will refuse to let us post
+WRITING = [  # and no more than Safari Fed uses
+    "read",
+    "write:statuses",
+    "write:favourites",
+    "write:bookmarks",
+    "write:follows",
+]
 NO_REDIRECT = "urn:ietf:wg:oauth:2.0:oob"  # the browser shows a code to copy
 _HOST = re.compile(r"(?=.{4,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]{2,}")
 _VARIABLE = re.compile(r"MASTODON_ID_(.+)_BASE_URL")
@@ -38,9 +46,11 @@ class Account:
     base_url: str
     variable: str = ""
     """The environment variable that holds the token, if that is where it is."""
+    writes: bool = False
 
     def source(self) -> ServerSource:
-        return ServerSource(self.name, self.base_url, self._token)
+        kind = WritingServerSource if self.writes else ServerSource
+        return kind(self.name, self.base_url, self._token)
 
     def _token(self) -> str:
         if self.variable:
@@ -55,7 +65,10 @@ def _list_path() -> Path:
 def _signed_in() -> list[Account]:
     try:
         stored = json.loads(_list_path().read_text(encoding="utf-8"))
-        return [Account(str(a["name"]), str(a["base_url"])) for a in stored]
+        return [
+            Account(str(a["name"]), str(a["base_url"]), writes=a.get("writes") is True)
+            for a in stored
+        ]
     except OSError, ValueError, KeyError, TypeError:
         return []
 
@@ -63,7 +76,9 @@ def _signed_in() -> list[Account]:
 def _store(accounts: list[Account]) -> None:
     path = _list_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    stored = [{"name": a.name, "base_url": a.base_url} for a in accounts]
+    stored = [
+        {"name": a.name, "base_url": a.base_url, "writes": a.writes} for a in accounts
+    ]
     path.write_text(json.dumps(stored, indent=2), encoding="utf-8")
 
 
@@ -110,14 +125,16 @@ def clean_server(typed: str) -> str:
 class SignIn:
     """Two steps with a browser between them. Both are slow."""
 
-    def __init__(self, server: str) -> None:
+    def __init__(self, server: str, writes: bool = False) -> None:
         """Introduce ourselves to the server and get the page to open."""
         self.server = clean_server(server)
+        self.writes = writes
+        self._scopes = WRITING if writes else READING
         self.base_url = f"https://{self.server}"
         with told_plainly(self.server):
             self._id, self._secret = Mastodon.create_app(
                 "Safari Fed",
-                scopes=SCOPES,
+                scopes=self._scopes,
                 redirect_uris=NO_REDIRECT,
                 api_base_url=self.base_url,
                 request_timeout=TIMEOUT,
@@ -132,17 +149,21 @@ class SignIn:
                 user_agent="safari-fed",
             )
             self.page = str(
-                self._client.auth_request_url(scopes=SCOPES, redirect_uris=NO_REDIRECT)
+                self._client.auth_request_url(
+                    scopes=self._scopes, redirect_uris=NO_REDIRECT
+                )
             )
 
     def finish(self, code: str) -> Account:
         """Trade the code for a token, and keep it."""
         with told_plainly(self.server):
             token = self._client.log_in(
-                code=code.strip(), scopes=SCOPES, redirect_uri=NO_REDIRECT
+                code=code.strip(), scopes=self._scopes, redirect_uri=NO_REDIRECT
             )
             me = self._client.account_verify_credentials()
-        account = Account(f"{me['username']}@{self.server}", self.base_url)
+        account = Account(
+            f"{me['username']}@{self.server}", self.base_url, writes=self.writes
+        )
         secret = {"token": token, "id": self._id, "secret": self._secret}
         try:
             keyring.set_password(SERVICE, account.name, json.dumps(secret))

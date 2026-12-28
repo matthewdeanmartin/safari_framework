@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
+import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
@@ -12,7 +15,19 @@ from typing import Any, Protocol
 
 from safari_ui import plain
 
-__all__ = ["FedProblem", "Page", "Post", "ReadMarks", "Session", "Source", "read_html"]
+__all__ = [
+    "FedProblem",
+    "Found",
+    "NewPost",
+    "Page",
+    "Post",
+    "Profile",
+    "ReadMarks",
+    "Source",
+    "WritingSource",
+    "letters_used",
+    "read_html",
+]
 
 
 class FedProblem(Exception):
@@ -36,19 +51,24 @@ class Post:
     poll: tuple[str, ...] = ()
     warning: str = ""
     boosted_by: str = ""
-    private: bool = False
+    visibility: str = "public"
     replies: int = 0
     boosts: int = 0
     favorites: int = 0
     reply_to: str = ""
+    mentions: tuple[str, ...] = ()
+    """Addresses of the people named in it."""
     depth: int = 0
-    draft: bool = False
     saved: bool = False
     boosted: bool = False
     favorite: bool = False
 
     def __post_init__(self) -> None:
         self.entry = self.entry or self.id
+
+    @property
+    def private(self) -> bool:
+        return self.visibility in ("private", "direct")
 
     @property
     def summary(self) -> str:
@@ -78,6 +98,56 @@ class Page:
     more: Any = None
 
 
+@dataclass
+class Profile:
+    """A person."""
+
+    id: str
+    author: str
+    name: str
+    about: str
+    url: str = ""
+    links: tuple[str, ...] = ()
+    facts: tuple[tuple[str, str], ...] = ()
+    posts: int = 0
+    following: int = 0
+    followers: int = 0
+    followed: bool = False
+    """Whether you follow them."""
+
+
+@dataclass
+class Found:
+    """What a search turned up."""
+
+    people: list[str]
+    tags: list[str]
+
+
+@dataclass
+class NewPost:
+    text: str
+    reply_to: str = ""
+    visibility: str = "public"
+    warning: str = ""
+    key: str = field(default_factory=lambda: uuid.uuid4().hex)
+    """Tells one draft from another."""
+
+    @property
+    def fingerprint(self) -> str:
+        """The same for the same post, so that a server can drop a second copy when we
+        try again, and different once anything was edited."""
+        parts = (self.key, self.text, self.reply_to, self.visibility, self.warning)
+        return hashlib.sha256("\0".join(parts).encode("utf-8")).hexdigest()
+
+
+def letters_used(text: str, warning: str = "") -> int:
+    """How Mastodon counts: any address is 23, and a person's server is free."""
+    text = re.sub(r"https?://\S+", "x" * 23, text)
+    text = re.sub(r"(?<![\w/])@(\w+)@[\w.-]+\w", r"@\1", text)
+    return len(text) + len(warning)
+
+
 class Source(Protocol):
     """Where posts come from. Its methods are slow: call them with ``Screen.work``."""
 
@@ -86,10 +156,35 @@ class Source(Protocol):
     writes: bool
 
     def page(self, box: str, more: Any = None) -> Page:
-        """The newest page of a mailbox, or the next older one."""
+        """The newest page of a mailbox, or the next older one.
+
+        Besides ``boxes``, ``#tag`` and ``@person`` are mailboxes too.
+        """
 
     def thread(self, post: Post) -> list[Post]:
         """The whole conversation, with ``depth`` set."""
+
+    def profile(self, person: str) -> Profile:
+        """Look someone up by address."""
+
+    def search(self, words: str) -> Found: ...
+
+
+class WritingSource(Source, Protocol):
+    """A source that may also change things."""
+
+    def limit(self) -> int:
+        """How long a post may be."""
+
+    def publish(self, post: NewPost) -> Post: ...
+
+    def set_favorite(self, post: Post, on: bool) -> None: ...
+
+    def set_boost(self, post: Post, on: bool) -> None: ...
+
+    def set_saved(self, post: Post, on: bool) -> None: ...
+
+    def set_follow(self, person: Profile, on: bool) -> None: ...
 
 
 # -- reading a post's HTML ---------------------------------------------------
@@ -182,7 +277,7 @@ class ReadMarks:
             pass  # starting afresh only means that posts look new again
 
     def is_new(self, box: str, post: Post) -> bool:
-        if box not in ("Home", "Mentions") or post.draft or post.id in self._read:
+        if box not in ("Home", "Mentions") or post.id in self._read:
             return False
         return _order(post.entry) > _order(self._newest.get(box, ""))
 
@@ -201,38 +296,3 @@ class ReadMarks:
         self._path.parent.mkdir(parents=True, exist_ok=True)
         stored = {"newest": self._newest, "read": self._read}
         self._path.write_text(json.dumps(stored), encoding="utf-8")
-
-
-class Session:
-    """The posts fetched so far from one source."""
-
-    def __init__(self, source: Source, marks: ReadMarks) -> None:
-        self.source = source
-        self.marks = marks
-        self.pages: dict[str, Page] = {}
-
-    def posts(self, box: str) -> list[Post]:
-        return self.pages[box].posts if box in self.pages else []
-
-    def new(self, box: str) -> int:
-        return sum(self.marks.is_new(box, post) for post in self.posts(box))
-
-    def add_newest(self, box: str, page: Page) -> int:
-        """Merge a newest page. Returns how many posts were not there before."""
-        old = self.pages.get(box)
-        known = {post.entry for post in old.posts} if old else set()
-        fresh = [post for post in page.posts if (post.entry) not in known]
-        if old and len(fresh) < len(page.posts):  # it joins up with what we had
-            current = {post.entry: post for post in page.posts}
-            kept = [current.get(post.entry, post) for post in old.posts]
-            self.pages[box] = Page([*fresh, *kept], old.more)
-        else:
-            self.pages[box] = page
-        return len(fresh)
-
-    def add_older(self, box: str, page: Page) -> int:
-        old = self.pages[box]
-        known = {post.entry for post in old.posts}
-        fresh = [post for post in page.posts if (post.entry) not in known]
-        self.pages[box] = Page([*old.posts, *fresh], page.more)
-        return len(fresh)

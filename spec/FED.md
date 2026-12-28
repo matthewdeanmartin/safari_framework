@@ -1,6 +1,6 @@
 # Safari Fed: plan
 
-_Read-only version built 2026-12-28 (`make run-fed`). The list below is open to markup._
+_Reading and writing built 2026-12-28 (`make run-fed`). The list below is open to markup._
 
 A calm way to read Mastodon, and later to take part. You ask, it fetches, you finish.
 
@@ -17,8 +17,10 @@ From the old Safari Fed, including its unfinished sprints 10 (conversations) and
 | Content warnings, polls, image descriptions | keep | Built |
 | Your filters from the server | keep | Built: hidden posts are hidden, warned ones get a warning |
 | Several accounts | keep | Built, as a list in the first menu |
-| Reply, post, favorite, boost, save | keep, next | Needs its own sign-in permission; tested only against `mastodon_mock` |
-| Profiles, search, hashtags | keep, next | Reading first; following and muting with the writing step |
+| Reply, post, favorite, boost, save | keep | Built, for accounts signed in "to read and post". Drafts stay on this computer |
+| Audience and content warning | keep | Built. A reply starts with those of the post it answers |
+| Profiles, search, hashtags, follow | keep | Built. Search finds people and hashtags, not posts |
+| Mute, block, delete or edit a post | keep, next | |
 | Notices: who favorited, boosted, followed | keep, next | Grouped, as before |
 | Quiet rules: hide some boosts and replies | keep, later | |
 | Session budget | keep, later | "You wanted to stop after 50 posts" |
@@ -30,10 +32,16 @@ From the old Safari Fed, including its unfinished sprints 10 (conversations) and
 | Macros, OPML export, open in Writer | drop | Other apps, if ever |
 | RSS reader | drop here | Belongs with Safari Reader |
 
-## Reading only, for real
+## Safety
 
-- The sign-in asks the server for the `read` permission, so the server itself would refuse a post.
-- `server.py` contains no call that changes anything; a test checks.
+- Two ways to sign in. "To read" asks the server for the `read` permission alone, so the server itself
+  would refuse a post. "To read and post" adds posting, favorites, bookmarks and follows, no more.
+- Accounts from environment variables are always read-only here, whatever their token allows.
+- `server.py` contains no call that changes anything; a test checks. Those calls are in `writing.py`.
+- Publishing and following ask first. A post sent twice after a lost connection appears once.
+- Replies take people's addresses from the server's list, never from the text, where `@ann` may be a
+  different Ann.
+- Tests write only to `mastodon_mock`.
 - Fetching starts when you open a mailbox or ask for more, never by itself.
 - Links open in the browser only if they are web pages. Posts are strangers' text.
 

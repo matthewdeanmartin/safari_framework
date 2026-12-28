@@ -63,6 +63,9 @@ class Screen:
     help_text = ""
     """Shown by F1, above the automatic list of keys."""
 
+    ask_to_quit = True
+    """Whether ESC on an app's first screen asks before quitting."""
+
     _commands: ClassVar[dict[str, tuple[str, str]]] = {}
     _app: App | None = None
     _working = ""  # what a background job is doing, for the message line
@@ -440,7 +443,7 @@ class App:
 
     def _back(self, screen: Screen) -> None:
         if len(self._stack) == 1:
-            if screen.unsaved():
+            if screen.unsaved() or not screen.ask_to_quit:
                 self.quit()
             else:
                 screen.confirm(f"Quit {self.name}?", self._stop)

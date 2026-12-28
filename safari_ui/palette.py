@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import colorsys
 from dataclasses import dataclass
 
-__all__ = ["PALETTES", "Palette", "Rgb"]
+__all__ = ["PALETTES", "Palette", "Rgb", "attract"]
 
 Rgb = tuple[int, int, int]
 
@@ -25,3 +26,20 @@ PALETTES = (
     Palette("Paper", (232, 228, 212), (40, 40, 56), (184, 178, 160)),
 )
 """Approximations of the look, not measured from a real machine."""
+
+
+def attract(palette: Palette, step: int) -> Palette:
+    """The colors of attract mode: other hues at no more than half brightness.
+
+    The Atari did this so that a still picture would not burn into the television. It
+    still helps an OLED screen, and it still looks like someone left the Atari on.
+    """
+
+    def shift(color: Rgb, spread: float) -> Rgb:
+        hue, _, value = colorsys.rgb_to_hsv(*(part / 255 for part in color))
+        hue = (hue + step * 0.13 + spread) % 1
+        red, green, blue = colorsys.hsv_to_rgb(hue, 0.6, value / 2)
+        return round(red * 255), round(green * 255), round(blue * 255)
+
+    border = shift(palette.border, 0)
+    return Palette("Attract", shift(palette.paper, 0), shift(palette.ink, 0.08), border)

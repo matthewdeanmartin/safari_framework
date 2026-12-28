@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from safari_apps.fed.posts import Page, Post
+from safari_apps.fed.posts import FedProblem, Found, NewPost, Page, Post, Profile
 
 __all__ = ["DemoSource"]
 
@@ -15,20 +15,23 @@ class DemoSource:
     """Lets you write as well: nothing goes anywhere."""
 
     name = "demo"
-    boxes: Sequence[str] = ("Home", "Mentions", "Saved", "Drafts")
+    boxes: Sequence[str] = ("Home", "Mentions", "Saved")
     writes = True
 
     def __init__(self) -> None:
         self.all = _posts()
+        self.followed = {"bram@sectors.example"}
 
     def page(self, box: str, more: Any = None) -> Page:
-        keep = {
-            "Home": lambda post: not post.draft,
-            "Mentions": lambda post: "@you" in post.text,
-            "Saved": lambda post: post.saved,
-            "Drafts": lambda post: post.draft,
-        }[box]
-        return Page([post for post in self.all if keep(post)])
+        def fits(post: Post) -> bool:
+            if box.startswith("@"):
+                return post.author == box[1:]
+            if box.startswith("#"):
+                return box.lower() in post.text.lower()
+            wanted = {"Mentions": "@you" in post.text, "Saved": post.saved}
+            return wanted.get(box, True)
+
+        return Page([post for post in self.all if fits(post)])
 
     def thread(self, post: Post) -> list[Post]:
         family = {post.id, post.reply_to} - {""}
@@ -37,14 +40,52 @@ class DemoSource:
             each.depth = 1 if each.reply_to else 0
         return sorted(found, key=lambda each: int(each.id))
 
-    def keep(self, post: Post | None, text: str, draft: bool) -> Post:
-        """Save a draft or "publish" a post."""
-        if post is None:
-            newest = max(int(each.id) for each in self.all)
-            post = Post(str(newest + 1), "you", "")
-            self.all.insert(0, post)
-        post.text, post.draft, post.created = text, draft, datetime.now(UTC)
-        return post
+    def profile(self, person: str) -> Profile:
+        theirs = [post for post in self.all if post.author == person.lstrip("@")]
+        if not theirs:
+            raise FedProblem("Nobody here has that name")
+        about = "I am invented, but I have opinions."
+        name = theirs[0].name or theirs[0].author
+        followed = theirs[0].author in self.followed
+        return Profile(
+            "1", theirs[0].author, name, about, posts=len(theirs), followed=followed
+        )
+
+    def search(self, words: str) -> Found:
+        low = words.lower().lstrip("@#")
+        people = dict.fromkeys(f"@{p.author}" for p in self.all if low in p.author)
+        tags = {word for p in self.all for word in p.text.split() if word[0] == "#"}
+        return Found(list(people), sorted(t for t in tags if low in t.lower()))
+
+    def limit(self) -> int:
+        return 500
+
+    def publish(self, post: NewPost) -> Post:
+        newest = max(int(each.id) for each in self.all)
+        made = Post(
+            str(newest + 1),
+            "you",
+            post.text,
+            "You",
+            datetime.now(UTC),
+            warning=post.warning,
+            visibility=post.visibility,
+            reply_to=post.reply_to,
+        )
+        self.all.insert(0, made)
+        return made
+
+    def set_favorite(self, post: Post, on: bool) -> None:
+        pass
+
+    def set_boost(self, post: Post, on: bool) -> None:
+        pass
+
+    def set_saved(self, post: Post, on: bool) -> None:
+        pass
+
+    def set_follow(self, person: Profile, on: bool) -> None:
+        (self.followed.add if on else self.followed.discard)(person.author)
 
 
 def _posts() -> list[Post]:
@@ -70,7 +111,7 @@ def _posts() -> list[Post]:
         Post(
             "105",
             "bram@sectors.example",
-            "@you The 1050 drive lives! It was the belt. It is always the belt.",
+            "@you The 1050 drive lives! It was the belt. It is always the belt. #atari",
             "Bram",
             ago(25),
             favorites=6,
@@ -117,11 +158,5 @@ def _posts() -> list[Post]:
             boosts=88,
             favorites=140,
             saved=True,
-        ),
-        Post(
-            "100",
-            "you",
-            "Things I miss about floppy disks:\n\n1. The noise",
-            draft=True,
         ),
     ]

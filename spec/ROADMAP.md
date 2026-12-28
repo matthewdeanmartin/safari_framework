@@ -92,21 +92,32 @@ Plan, and what was kept or dropped from the old one: [FED.md](FED.md).
 - [x] Read-only (built 2026-12-28): sign in and out, home, mentions, saved, older posts, threads, read
   marks, server filters. Tested against `mastodon_mock`.
 - [ ] The maintainer reads with a real account and says what grates.
-- [ ] Profiles, search and hashtags; notices.
-- [ ] Writing: reply, post, favorite, boost, save, with a wider permission. Never tested by posting to a
-  real account.
+- [x] Profiles, search, hashtags, follow.
+- [x] Writing: reply, post, favorite, boost, save, drafts, audience, content warnings, with a wider
+  permission. Never tested by posting to a real account.
+- [ ] Notices; mute and block; delete and edit your own posts.
 - [ ] Calm: quiet rules, session budget.
 - [ ] Exit test: a week of using it instead of the web client.
 
-### 7. Safari Reader: books and documents
+### 7. Safari Reader (first version built 2026-12-28)
 
 For long reading, in the manner of a Kindle: one page at a time, and it remembers your place.
 
-- [ ] EPUB, Markdown, text and HTML. Look at the old `safari_reader` for what is reusable.
-- [ ] Turn pages instead of scrolling; contents; bookmarks; search; time left.
-- [ ] A comfortable line length. 80 columns of prose is too wide for long reading.
-- [ ] PDF only if its text comes out well enough; a fixed layout does not suit this screen.
-- [ ] No books with copy protection.
+- [x] EPUB, HTML, Markdown and text. A shelf of opened books; looking for books in a folder.
+- [x] Pages, contents, bookmarks, find, percentage, minutes left in the chapter. The place survives
+  restarts and a change of width.
+- [x] Copy protected books are refused politely.
+- [ ] Links and footnotes inside a book. They are plain text for now.
+- [ ] Finding free books at Project Gutenberg, which the old Safari Reader could do.
+- [ ] Looking up a word. PDF only if its text comes out well enough.
+
+### 7b. Memo Pad and attract mode (built 2026-12-28)
+
+- [x] The Atari 400/800 Memo Pad, with the one thing it lacked: nothing is ever lost. One memo, saved at
+  every key; no files, no second memo. Clear can be undone, even after a restart.
+- [x] Attract mode for every app: after eight quiet minutes the colors dim and drift.
+- [ ] Perhaps: the inverse key and the graphics characters, which Memo Pad had. Plain text cannot
+  hold inverse letters, so this needs an idea first.
 
 ### 8. Sharing apps
 

@@ -8,8 +8,11 @@ from mastodon_mock.testing import MockServer
 
 from safari_apps.fed import app as fed
 from safari_apps.fed import server as server_module
-from safari_apps.fed.posts import FedProblem, ReadMarks, Session
+from safari_apps.fed.drafts import Drafts
+from safari_apps.fed.posts import FedProblem, NewPost, ReadMarks
 from safari_apps.fed.server import ServerSource
+from safari_apps.fed.session import Session
+from safari_apps.fed.writing import WritingServerSource
 from safari_ui.testing import Robot
 
 SEED = SeedConfig(
@@ -73,7 +76,7 @@ def test_no_connection_is_explained():
 
 def test_the_whole_way_through_the_app(source):
     robot = Robot(fed.build())
-    robot.app.open(fed.Mailboxes(Session(source, ReadMarks())))
+    robot.app.open(fed.Mailboxes(Session(source, ReadMarks(), Drafts())))
     robot.press("enter").wait()
     assert robot.lines[22] == "40 more"
     robot.press("m").wait()
@@ -92,7 +95,48 @@ def test_the_server_code_cannot_write():
         "favourite(",
         "reblog(",
         "bookmark(",
-        "follow",
+        "account_follow",
         "_set(",
     ):
         assert word not in code
+
+
+def test_profile_search_and_a_persons_posts(source):
+    person = source.profile("friend")
+    assert (person.author, person.followed) == ("friend", True)
+    assert "@friend" in source.search("friend").people
+    assert source.page("@friend").posts[0].author == "friend"
+    with pytest.raises(FedProblem, match="no longer there"):
+        source.profile("nobody_at_all")
+
+
+def test_writing():
+    """Everything that can change something, on a mock server of its own."""
+    with MockServer(seed=SEED) as server:
+        write_everything(server.base_url)
+
+
+def write_everything(base_url):
+    writer = WritingServerSource("me", base_url, lambda: "mine")
+    assert writer.limit() >= 500
+    question = next(p for p in writer.page("Home").posts if p.text.startswith("a ques"))
+    new = NewPost("my answer", question.id, "unlisted", "Opinion")
+    made = writer.publish(new)
+    assert (made.text, made.reply_to) == ("my answer", question.id)
+    assert (made.visibility, made.warning) == ("unlisted", "Opinion")
+    for act, field in (
+        (writer.set_favorite, "favorite"),
+        (writer.set_boost, "boosted"),
+        (writer.set_saved, "saved"),
+    ):
+        for on in (True, False):
+            act(question, on)
+            again = next(p for p in writer.thread(question) if p.id == made.id)
+            assert again
+            fresh = [p for p in writer.page("@friend").posts if p.id == question.id]
+            assert getattr(fresh[0], field) is on
+    friend = writer.profile("friend")
+    writer.set_follow(friend, False)
+    assert not writer.profile("friend").followed
+    writer.set_follow(friend, True)
+    assert writer.profile("friend").followed

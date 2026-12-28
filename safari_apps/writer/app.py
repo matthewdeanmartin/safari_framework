@@ -14,7 +14,6 @@ from safari_apps.writer.files import (
     list_documents,
     load,
     save,
-    write_safely,
 )
 from safari_apps.writer.spelling import Speller, Word, make_speller, next_unknown
 from safari_ui import (
@@ -30,6 +29,7 @@ from safari_ui import (
     data_folder,
     elide,
     run,
+    write_safely,
 )
 
 __all__ = ["APP", "build", "main", "samples"]
