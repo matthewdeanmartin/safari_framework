@@ -40,7 +40,9 @@ uv run python -m safari_apps.recipes                               # use it
 ## A whole app
 
 ```python
-from safari_ui import App, Area, Key, ListBox, Screen, command, run
+from pathlib import Path
+
+from safari_ui import App, AppInfo, Area, Key, ListBox, Screen, command, run
 
 
 class Shopping(Screen):
@@ -74,8 +76,11 @@ class Shopping(Screen):
         self.list.set_items(self.list.items, self.list.index)
 
 
-def build() -> App:
+def build(path: Path | None = None) -> App:
     return App("Shopping", Shopping())
+
+
+APP = AppInfo("Shopping", "Keep a list", build)
 
 
 def main() -> None:
@@ -134,8 +139,9 @@ long, `area.style(x, y, width, "bold")` for the words of documents, and `column(
    error, such as a missing file, escape.
 9. **Keep logic out of screens.** Files, parsing and sums go in their own module without
    `safari_ui`.
-10. **`app.py` has `build() -> App` and `main()`.** `build()` needs no arguments and changes
-    nothing.
+10. **`app.py` has `build(path=None) -> App`, `main()` and `APP = AppInfo(...)`.** `build()` works
+    without arguments and changes nothing. `path` is a file or folder to open.
+11. **The first menu offers `F11  Full screen`** with `self.full_screen`, and `Q  Quit`.
 
 `safari-ui check` tests rules 1, 2, 4 and 10, label length, and that shared keys keep their meaning.
 It sees the first screen and whatever the optional `samples()` in `app.py` returns: a list of your
@@ -144,6 +150,20 @@ you look at a deep screen directly: `safari-ui look safari_apps.recipes --sample
 
 The reasons behind the rules, the full key table and worked examples are in `spec/DESIGN.md` of the
 safari_framework repository.
+
+## Being launched
+
+Safari DOS lists every installed app that has an entry point, and runs it in the same window. Colors,
+columns and the clipboard carry over, and quitting returns to DOS. You write nothing for this except:
+
+```toml
+[project.entry-points."safari.apps"]
+recipes = "safari_apps.recipes.app:APP"
+```
+
+`AppInfo(name, summary, build, opens=(".rcp",))` also makes DOS open those files in your app. If your
+app crashes, DOS stays up and the details go to `crash.txt`; `idle()` is called first, so keep
+recovery copies there.
 
 ## Tests
 

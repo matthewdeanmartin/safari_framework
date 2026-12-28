@@ -55,7 +55,7 @@ def test_the_check_sees_sample_screens(tmp_path, monkeypatch):
     folder.mkdir(parents=True)
     (folder / "__init__.py").write_text("")
     (folder / "app.py").write_text(
-        "from safari_ui import App, Screen, command\n"
+        "from safari_ui import App, AppInfo, Screen, command\n"
         "class Top(Screen):\n"
         "    title = help_text = 'fine'\n"
         "class Deep(Top):\n"
@@ -65,6 +65,7 @@ def test_the_check_sees_sample_screens(tmp_path, monkeypatch):
         "    return [Deep()]\n"
         "def build():\n"
         "    return App('Odd', Top())\n"
+        "APP = AppInfo('Odd', 'odd', build)\n"
     )
     assert check_app("odd_apps.deep") == [
         "Deep: ctrl+s means 'Save', not 'Send to all'",

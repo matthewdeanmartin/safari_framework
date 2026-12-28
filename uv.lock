@@ -255,6 +255,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "pygame-ce" },
+    { name = "send2trash" },
 ]
 
 [package.dev-dependencies]
@@ -263,10 +264,14 @@ dev = [
     { name = "pytest" },
     { name = "pytest-randomly" },
     { name = "ruff" },
+    { name = "types-send2trash" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pygame-ce", specifier = ">=2.5.9" }]
+requires-dist = [
+    { name = "pygame-ce", specifier = ">=2.5.9" },
+    { name = "send2trash", specifier = ">=2.1.0" },
+]
 
 [package.metadata.requires-dev]
 dev = [
@@ -274,6 +279,25 @@ dev = [
     { name = "pytest", specifier = ">=8.0.0" },
     { name = "pytest-randomly", specifier = ">=4.0.1" },
     { name = "ruff", specifier = ">=0.11.0" },
+    { name = "types-send2trash" },
+]
+
+[[package]]
+name = "send2trash"
+version = "2.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/aa/9c/41c11853a5fb67b4639993a628182d326ffe4327eb28a125d202fb49950f/send2trash-2.2.0.tar.gz", hash = "sha256:e0ac412073f7984288908d9d8b8d13c82be69a615bb513d948fa2f053447970a", size = 19703, upload-time = "2026-11-12T00:35:19.813Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b2/de/7a9e77bd4c5f6eb11d90eb75807c1e1f0ea54997b05ae86d6fc5fa080c04/send2trash-2.2.0-py3-none-any.whl", hash = "sha256:7f540296d59744fbf2f88b0d6f3a484af78c94d3c20e0875a4d5eed61aef037c", size = 17436, upload-time = "2026-11-12T00:35:18.674Z" },
+]
+
+[[package]]
+name = "types-send2trash"
+version = "2.2.0.20261216"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/8b/20/66a27c3ed643266dbc04ba26a4b75393351c847bb2c163be97fb222b636e/types_send2trash-2.2.0.20261216.tar.gz", hash = "sha256:02bac9e2cdb66d828e0b48adf27a164e56d76330ee19d8ca8c037f9fb440c363", size = 7853, upload-time = "2026-12-16T12:57:06.14Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/32/14/cb6aed8a3b7048cccdc94282f45f84a92647d0fde638ed1df770c6272fa4/types_send2trash-2.2.0.20261216-py3-none-any.whl", hash = "sha256:d11c7fbb0257adec0cb0421c61a6b2102724f048afd4e981ecf24d0b8eaee6eb", size = 8283, upload-time = "2026-12-16T12:57:05.195Z" },
 ]
 
 [[package]]

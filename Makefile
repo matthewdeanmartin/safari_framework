@@ -4,7 +4,7 @@
 
 ##@ Start here
 
-.PHONY: help install run run-writer run-fed run-disk run-specimen new-app guide test lint mypy format check
+.PHONY: help install run run-writer run-fed run-specimen new-app guide test lint mypy format check
 help: ## List the jobs (this screen)
 	@echo "Usage: make <job>"
 	@awk 'BEGIN {FS = ":.*## "} /^##@ / {printf "\n%s\n", substr($$0, 5)} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -14,16 +14,14 @@ install: ## Install / sync dependencies with uv
 
 ##@ Run the apps
 
-run: run-writer ## Run Safari Writer
+run: ## Start Safari DOS, which launches everything else
+	@uv run safari
 
 run-writer: ## Word processor
 	@uv run safari-write
 
 run-fed: ## Mastodon client prototype: invented posts, no network
 	@uv run safari-fed
-
-run-disk: ## Folder browser
-	@uv run safari-disk
 
 run-specimen: ## Font, inverse video and block graphics
 	@uv run safari-specimen

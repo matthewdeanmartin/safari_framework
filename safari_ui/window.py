@@ -5,8 +5,9 @@ from __future__ import annotations
 import contextlib
 import os
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
+from math import ceil
 from pathlib import Path
 
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
@@ -20,13 +21,13 @@ from safari_ui.font import glyph
 from safari_ui.grid import Grid, Style
 from safari_ui.keys import Key
 from safari_ui.mouse import Mouse
-from safari_ui.palette import PALETTES, Palette, Rgb
+from safari_ui.palette import Palette, Rgb
 from safari_ui.settings import Settings
 
 __all__ = ["fit", "paint", "run", "save_png"]
 
 CELL_WIDTH = 8
-MARGIN = 32
+STRETCH = 1.18
 PAUSE = 2.0  # seconds without a key before the app is told of a pause
 DOUBLE_CLICK = 400  # milliseconds
 WHEEL_LINES = 3
@@ -91,37 +92,48 @@ class _View:
     """Where the picture is in the window, to turn pixels into characters."""
 
     place: pygame.Rect
-    cell: tuple[int, int]
+    columns: int
 
     def character(self, at: tuple[int, int]) -> tuple[int, int]:
         x, y = at[0] - self.place.x, at[1] - self.place.y
-        return x // self.cell[0], y // self.cell[1]
+        return x * self.columns // self.place.width, y * 24 // self.place.height
 
 
-def fit(columns: int, width: int, height: int) -> tuple[int, int]:
-    """The best letter height and scale for a window.
+def fit(columns: int, width: int, height: int) -> tuple[int, tuple[int, int]]:
+    """The best letter height, and the size to draw the picture at.
 
-    Whole-number scales only, so pixels stay square and sharp. The 15-row letters are
-    used only where they allow a larger scale than the 16-row ones.
+    The picture fills the window, as it filled a television. Its shape may bend by up
+    to STRETCH to do so; past that there is a border.
     """
-    heights = (8,) if columns == 40 else (16, 15)
+    width, height = max(width, 1), max(height, 1)
     across = columns * CELL_WIDTH
-    scales = [(min(width // across, height // (24 * h)), h) for h in heights]
-    scale, best = max(scales)
-    return best, max(scale, 1)
+    wanted = width / height
+    heights = (8,) if columns == 40 else (16, 15)
+    letters = min(heights, key=lambda h: abs(across / (24 * h) - wanted))
+    shape = across / (24 * letters)
+    shape = max(shape / STRETCH, min(wanted, shape * STRETCH))
+    if wanted > shape:
+        return letters, (max(round(height * shape), 1), height)
+    return letters, (width, max(round(width / shape), 1))
+
+
+def _enlarge(picture: pygame.Surface, size: tuple[int, int]) -> pygame.Surface:
+    """Whole-number scales stay perfectly sharp. Others are softened at the edges only."""
+    across, down = size[0] / picture.width, size[1] / picture.height
+    whole = (picture.width * ceil(across), picture.height * ceil(down))
+    big = pygame.transform.scale(picture, whole)
+    return big if whole == size else pygame.transform.smoothscale(big, size)
 
 
 def _present(window: pygame.Surface, app: App) -> _View:
-    letters, scale = fit(app.columns, window.width, window.height)
-    picture = paint(app.render(), app.palette, letters)
-    size = (picture.width * scale, picture.height * scale)
+    letters, size = fit(app.columns, window.width, window.height)
+    picture = _enlarge(paint(app.render(), app.palette, letters), size)
     place = pygame.Rect((0, 0), size)
     place.center = window.get_rect().center
     window.fill(app.palette.border)
-    window.fill(app.palette.paper, place.inflate(MARGIN // 2, MARGIN // 2))
-    window.blit(pygame.transform.scale(picture, size), place)
+    window.blit(picture, place)
     pygame.display.flip()
-    return _View(place, (CELL_WIDTH * scale, letters * scale))
+    return _View(place, app.columns)
 
 
 def save_png(app: App, path: Path, scale: int = 2) -> None:
@@ -190,11 +202,10 @@ def _open_window(size: tuple[int, int] | None) -> pygame.Surface:
 
 
 def _first_size() -> tuple[int, int]:
-    """A comfortable window that fits the desktop."""
+    """Most of the desktop, in the shape of the screen."""
     width, height = pygame.display.get_desktop_sizes()[0]
-    room = min((width - MARGIN) // 640, (height - 100 - MARGIN) // 384)
-    scale = max(1, min(room, 4))
-    return 640 * scale + MARGIN * 2, 384 * scale + MARGIN * 2
+    tall = min(int(height * 0.85), int(width * 0.95 * 9 / 16))
+    return tall * 16 // 9, tall
 
 
 class _Session:
@@ -203,30 +214,31 @@ class _Session:
     def __init__(self, app: App) -> None:
         self.app = app
         self.size = _first_size()
-        self.saved = Settings.load()
-        self.fullscreen = False
-        if self.saved:
-            app.columns = self.saved.columns
-            self.fullscreen = self.saved.fullscreen
-            names = [palette.name for palette in PALETTES]
-            app.palette = PALETTES[names.index(self.saved.colors)]
+        if saved := Settings.load():
+            app.display = saved
+        self.fullscreen = app.display.fullscreen
         self.window = _open_window(None if self.fullscreen else self.size)
-        self.before = self._settings()
+        self.kept = replace(app.display)
+        self.caption = ""
         self.view = _present(self.window, app)
         self.pointer = _Pointer()
         self.first = self.last = 0.0  # when typing started, and the latest key
 
-    def _settings(self) -> Settings:
-        return Settings(self.app.columns, self.app.palette.name, self.fullscreen)
-
-    def _keep_settings(self) -> None:
-        """Save what the user changed, when they change it."""
-        if (now := self._settings()) != self.before:
-            self.before = now
+    def _follow(self) -> None:
+        """Bring the window and the saved settings in line with the app."""
+        display = self.app.display
+        if display.fullscreen != self.fullscreen:
+            self.fullscreen = display.fullscreen
+            self.window = _open_window(None if self.fullscreen else self.size)
+        if display != self.kept:
+            self.kept = replace(display)
             try:
-                now.save()
+                display.save()
             except OSError as error:
                 self.app.message = f"Settings not saved: {error.strerror}"
+        if self.caption != self.app.front.name:
+            self.caption = self.app.front.name
+            pygame.display.set_caption(self.caption)
 
     def step(self) -> None:
         """Sleep until something happens, so an idle app uses no CPU."""
@@ -239,7 +251,7 @@ class _Session:
             handled = [self._handle(e) for e in [waited, *pygame.event.get()]]
             if not any(handled):
                 return
-        self._keep_settings()
+        self._follow()
         self.view = _present(self.window, self.app)
 
     def _handle(self, event: pygame.Event) -> bool:
@@ -252,11 +264,7 @@ class _Session:
             self.window = pygame.display.get_surface() or self.window
         elif key := _to_key(event):
             pygame.mouse.set_visible(False)  # out of the way while typing
-            if key.name == "f11":
-                self.fullscreen = not self.fullscreen
-                self.window = _open_window(None if self.fullscreen else self.size)
-            else:
-                self.app.press(key)
+            self.app.press(key)
             self._acted()
         elif mouse := self.pointer.read(event, self.view):
             self.app.point(mouse)

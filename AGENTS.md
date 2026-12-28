@@ -11,6 +11,7 @@ pygame-ce draws the window. `uv` manages the environment.
   - `grid.py` (screen of characters), `parts.py` (list, text and line editors), `app.py`
     (screens, frame, app), `kit.py` (ready-made screens), `font.py`, `palette.py`, `keys.py`.
   - `window.py` is the only module that imports pygame.
+  - `apps.py`: how apps describe themselves and are found and launched.
   - `check.py`, `cli.py`, `testing.py`, `template/`: tools for app authors.
   - `__init__.py` is the whole public API for apps.
 - `safari_apps/<name>/`: **the apps.** Each imports only `safari_ui` and itself.

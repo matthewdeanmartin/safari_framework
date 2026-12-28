@@ -9,6 +9,7 @@ from safari_apps.writer import markdown
 from safari_apps.writer.files import Document, Recovery, list_documents, load, save
 from safari_ui import (
     App,
+    AppInfo,
     Choice,
     EditorScreen,
     Menu,
@@ -19,7 +20,7 @@ from safari_ui import (
     run,
 )
 
-__all__ = ["build", "main", "samples"]
+__all__ = ["APP", "build", "main", "samples"]
 
 
 def recovery_folder() -> Path:
@@ -166,6 +167,7 @@ class MainMenu(Menu):
                 Choice("E", "Edit a file in this folder", self.pick),
                 Choice("O", "Open by file name", self.ask_name),
                 Choice("R", "Recover unsaved work", self.recover),
+                Choice("F11", "Full screen", self.full_screen),
                 Choice("Q", "Quit", self.leave),
             ],
         )
@@ -264,6 +266,9 @@ def build(path: Path | None = None) -> App:
     elif any(recovery_folder().glob("*.json")):
         menu.say("Unsaved work was found. Press R to recover it")
     return app
+
+
+APP = AppInfo("Safari Writer", "Write .txt and .md files", build, (".txt", ".md"))
 
 
 def main() -> None:

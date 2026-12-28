@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from safari_apps.fed.posts import BOXES, LIMIT, Mail, Post, demo_mail
 from safari_ui import (
     App,
+    AppInfo,
     Area,
     EditorScreen,
     Key,
@@ -16,7 +19,7 @@ from safari_ui import (
     run,
 )
 
-__all__ = ["build", "main", "samples"]
+__all__ = ["APP", "build", "main", "samples"]
 
 
 class Compose(EditorScreen):
@@ -232,8 +235,11 @@ def samples() -> list[Screen]:
     ]
 
 
-def build() -> App:
+def build(path: Path | None = None) -> App:
     return App("Safari Fed", Mailboxes(demo_mail()))
+
+
+APP = AppInfo("Safari Fed", "Mastodon (demo posts only)", build)
 
 
 def main() -> None:

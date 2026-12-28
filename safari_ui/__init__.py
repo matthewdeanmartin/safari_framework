@@ -5,6 +5,7 @@ package, or run ``safari-ui guide``.
 """
 
 from safari_ui.app import App, Choice, Reader, Screen, command
+from safari_ui.apps import AppInfo, installed_apps
 from safari_ui.folders import data_folder
 from safari_ui.grid import Area, Style, column, elide
 from safari_ui.keys import Key
@@ -14,6 +15,7 @@ from safari_ui.parts import LineEdit, LineFormat, ListBox, TextEdit, TextView
 
 __all__ = [
     "App",
+    "AppInfo",
     "Area",
     "Choice",
     "EditorScreen",
@@ -33,6 +35,7 @@ __all__ = [
     "command",
     "data_folder",
     "elide",
+    "installed_apps",
     "run",
 ]
 

@@ -6,7 +6,7 @@ import json
 from dataclasses import asdict, dataclass
 
 from safari_ui.folders import data_folder
-from safari_ui.palette import PALETTES
+from safari_ui.palette import PALETTES, Palette
 
 __all__ = ["Settings"]
 
@@ -16,6 +16,10 @@ class Settings:
     columns: int = 80
     colors: str = PALETTES[0].name
     fullscreen: bool = False
+
+    @property
+    def palette(self) -> Palette:
+        return next(p for p in PALETTES if p.name == self.colors)
 
     @classmethod
     def load(cls) -> Settings | None:

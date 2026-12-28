@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from safari_ui import App, Area, Key, Screen, TextView, command, run
+from pathlib import Path
 
-__all__ = ["build", "main"]
+from safari_ui import App, AppInfo, Area, Key, Screen, TextView, command, run
+
+__all__ = ["APP", "build", "main"]
 
 PROSE = """\
 The quick brown fox jumps over the lazy dog. 0123456789 0O 1lI| 5S 8B
@@ -68,8 +70,11 @@ class Specimen(Screen):
         self.inverse = not self.inverse
 
 
-def build() -> App:
+def build(path: Path | None = None) -> App:
     return App("Specimen", Specimen())
+
+
+APP = AppInfo("Specimen", "Look at the letters", build)
 
 
 def main() -> None:

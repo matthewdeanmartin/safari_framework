@@ -6,16 +6,20 @@ message line and the key bar. A screen only ever draws in the 21 rows between.
 
 from __future__ import annotations
 
+import contextlib
+import traceback
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
 from typing import Any, ClassVar
 
+from safari_ui.folders import data_folder
 from safari_ui.grid import ROWS, Area, Grid, elide
 from safari_ui.keys import Key, key_label
 from safari_ui.mouse import Mouse, MouseHandler
-from safari_ui.palette import PALETTES
+from safari_ui.palette import PALETTES, Palette
 from safari_ui.parts import LineEdit, TextView
+from safari_ui.settings import Settings
 
 __all__ = ["App", "Choice", "Confirm", "Prompt", "Reader", "Screen", "command"]
 
@@ -128,6 +132,10 @@ class Screen:
         """Ask a yes/no question. ``then()`` runs only on yes."""
         self.open(Confirm(question), lambda _: then())
 
+    def full_screen(self) -> None:
+        """Same as F11. Put it in your first menu, where people will find it."""
+        self.app.press(Key.named("f11"))
+
     def choose(self, question: str, choices: Sequence[Choice]) -> None:
         """Ask a question with a few one-letter answers. ESC picks none of them."""
         self.open(Question(question, choices), lambda choice: choice.action())
@@ -225,8 +233,7 @@ class App:
         if columns not in (40, 80):
             raise ValueError("columns must be 40 or 80")
         self.name = name
-        self.columns = columns
-        self.palette = PALETTES[0]
+        self.display = Settings(columns=columns)
         self.message = ""
         self.clipboard = Clipboard()
         self.running = True
@@ -234,7 +241,26 @@ class App:
         self._quitting: Screen | None = None
         self._grid = Grid(columns)
         self._held: tuple[Area, MouseHandler] | None = None
+        self._guest: App | None = None
+        self._leaving = False  # the window was closed while a guest was running
         self.open(root)
+
+    @property
+    def columns(self) -> int:
+        return self.display.columns
+
+    @columns.setter
+    def columns(self, columns: int) -> None:
+        self.display.columns = columns
+
+    @property
+    def palette(self) -> Palette:
+        return self.display.palette
+
+    @property
+    def front(self) -> App:
+        """The app the user sees: this one, or the one it launched."""
+        return self._guest.front if self._guest else self
 
     @property
     def screen(self) -> Screen:
@@ -259,8 +285,40 @@ class App:
         if then is not None and result is not None:
             then(result)
 
+    # -- launching other apps --------------------------------------------
+
+    def launch(self, guest: App) -> None:
+        """Run another app in this window. When it quits, this one is back."""
+        guest.display = self.display
+        guest.clipboard = self.clipboard
+        self._guest = guest
+
+    def _hand_over(self, act: Callable[[App], object]) -> None:
+        """Let the guest act. If it fails, it goes and this app stays."""
+        guest = self._guest
+        if guest is None:
+            return
+        try:
+            act(guest)
+        except Exception:  # noqa: BLE001 - a broken guest must not take us along
+            self._guest = None
+            self.message = f"{guest.name} stopped. See crash.txt in {_log_crash()}"
+            with contextlib.suppress(Exception):
+                guest.idle()  # a last chance to keep a recovery copy
+        if not guest.running:
+            self._guest = None
+        if self._leaving:
+            if self._guest is None:
+                self.quit()
+            elif guest._quitting not in guest.screens:
+                self._leaving = False  # the user chose to stay
+
     def quit(self) -> None:
         """Leave the app, asking first if any screen has unsaved work."""
+        if self._guest:
+            self._leaving = True
+            self._hand_over(App.quit)
+            return
         if not any(screen.unsaved() for screen in self.screens):
             self._stop()
         elif self._quitting not in self.screens:
@@ -274,6 +332,7 @@ class App:
 
     def idle(self) -> None:
         """The user has paused. The window calls this."""
+        self._hand_over(App.idle)
         for screen in self.screens:
             screen.idle()
 
@@ -281,6 +340,9 @@ class App:
 
     def press(self, key: Key) -> None:
         if not self.running:
+            return
+        if self._guest:
+            self._hand_over(lambda guest: guest.press(key))
             return
         self.message = ""
         screen = self.screen
@@ -291,8 +353,10 @@ class App:
             self.columns = 120 - self.columns
         elif key.name == "f10":
             at = (PALETTES.index(self.palette) + 1) % len(PALETTES)
-            self.palette = PALETTES[at]
+            self.display.colors = PALETTES[at].name
             self.message = f"Colors: {self.palette.name}"
+        elif key.name == "f11":
+            self.display.fullscreen = not self.display.fullscreen
         elif key.name == "esc":
             self._back(screen)
         else:
@@ -319,6 +383,9 @@ class App:
         """Pass a mouse event to whatever was drawn there."""
         if not self.running:
             return
+        if self._guest:
+            self._hand_over(lambda guest: guest.point(event))
+            return
         if event.kind == "press":
             self.message = ""
         if event.kind != "drag":
@@ -335,6 +402,11 @@ class App:
 
     def render(self) -> Grid:
         """Draw the current state on a fresh grid."""
+        if self._guest:
+            drawn: list[Grid] = []
+            self._hand_over(lambda guest: drawn.append(guest.render()))
+            if drawn:
+                return drawn[0]
         grid = self._grid = Grid(self.columns)
         if not self._stack:
             return grid
@@ -371,6 +443,8 @@ class App:
         if not line_screen and not isinstance(screen, _Help):
             keys.insert(0, ("f1", "Help"))
         keys += [(choice.key, choice.label) for choice in screen.bindings()]
+        if screen is self.screens[0]:
+            keys.append(("f11", "Full screen"))
         x = 0
         for key, label in keys:
             cap = f" {key_label(key)} "
@@ -381,6 +455,15 @@ class App:
             width = len(cap) + 1 + len(label)
             area.sub(x, 0, width, 1).mouse(partial(self._on_key_bar, Key.named(key)))
             x += width + 1
+
+
+def _log_crash() -> str:
+    """Write down what went wrong. Returns the folder, for the message."""
+    folder = data_folder("shared")
+    with contextlib.suppress(OSError):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "crash.txt").write_text(traceback.format_exc(), encoding="utf-8")
+    return str(folder)
 
 
 class _Help(Reader):

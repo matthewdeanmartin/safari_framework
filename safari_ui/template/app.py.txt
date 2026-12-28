@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from safari_ui import App, Choice, Menu, Reader, Screen, run
+from pathlib import Path
 
-__all__ = ["build", "main", "samples"]
+from safari_ui import App, AppInfo, Choice, Menu, Reader, Screen, run
+
+__all__ = ["APP", "build", "main", "samples"]
 
 
 class Greeting(Reader):
@@ -22,6 +24,7 @@ class MainMenu(Menu):
             "{{title}}",
             [
                 Choice("H", "Say hello", self.hello),
+                Choice("F11", "Full screen", self.full_screen),
                 Choice("Q", "Quit", self.quit),
             ],
         )
@@ -41,8 +44,11 @@ def samples() -> list[Screen]:
     return [Greeting("A. Tari")]
 
 
-def build() -> App:
+def build(path: Path | None = None) -> App:
     return App("{{title}}", MainMenu())
+
+
+APP = AppInfo("{{title}}", "What it is for", build)
 
 
 def main() -> None:

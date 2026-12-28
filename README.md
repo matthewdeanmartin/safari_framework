@@ -8,9 +8,9 @@ This is a proof of concept.
 
 ```bash
 make install
-make run            # Safari Writer, for .txt and .md files
+make run            # Safari DOS: launches the other apps, looks after files
+make run-writer     # Safari Writer, for .txt and .md files
 make run-fed        # Safari Fed, a Mastodon client prototype (invented posts, no network)
-make run-disk       # Safari Disk, a folder browser
 make run-specimen   # the font and block graphics
 ```
 

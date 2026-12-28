@@ -137,7 +137,8 @@ Letters act on lists and readers, where nobody is typing. `^` letters act where 
 | `^P` | Preview |
 | `^RETURN` | send or publish, always with a question |
 | `N` `P` | next, previous, in a reader |
-| `C` | create or compose |
+| `C` | create or compose; in a directory, copy |
+| `V` | view: show without changing |
 | `D` | delete, always with a question |
 | `Q` | quit, in a hub menu only |
 
@@ -149,6 +150,11 @@ key bar; define the most useful first.
 A convenience, never a requirement, and nothing on screen exists only for it. Click selects or places
 the cursor, double click opens or takes a word, drag selects text, the wheel scrolls, and the key bar
 can be clicked. The pointer hides while you type.
+
+## Size
+
+The letters fill the screen, as they did on the family television. A window may bend the picture by a
+few percent to leave no border; full screen on a 16:9 monitor is exact and perfectly sharp.
 
 ## Inverse video
 
@@ -199,5 +205,4 @@ apps: *save*, *open*, *delete*, *mailbox*, *note*.
 
 1. **Hub placement:** centered, as above, or at the top left as a real AtariWriter menu might be?
 2. **Key bar:** always visible, or hidden while writing so that the page gets another row?
-3. **Border and paper:** a black border as now, or one the color of the paper?
-4. **Sound:** should a key click be part of the design, off by default?
+3. **Sound:** should a key click be part of the design, off by default?

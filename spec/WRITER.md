@@ -63,7 +63,7 @@ from the AtariWriter 80 manual.
 | Section headings | change | `#` marks. A list of headings to jump to; no automatic numbers |
 | Print | change | Export HTML and open it in the browser, which prints |
 | Backups | change | Automatic recovery copy, offered after a crash |
-| Index of files | change | Pick from the folder; Safari Disk does the rest |
+| Index of files | change | Pick from the folder; Safari DOS does the rest |
 | Global format: margins, columns, justify, page length | drop | Typesetting. The HTML gets one good stylesheet |
 | Headers, footers, page waits, chained files | drop | For paper, and for memory we no longer lack |
 | "Bytes free", fixed line limits | drop | We have memory |

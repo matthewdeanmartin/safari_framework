@@ -13,6 +13,7 @@
    --columns 40`. Reading the code is not a substitute.
 8. **Test the main path** with `Robot`: the keys a person would press, start to finish.
 9. **Review** with `ops/design_review.md`, then `make check`.
-10. **Finish:** add a script to `pyproject.toml` and a `run-` target to the `Makefile`.
+10. **Finish:** list `APP` under `[project.entry-points."safari.apps"]` in `pyproject.toml`, so that
+    Safari DOS shows it, and add a script and a `run-` target to the `Makefile`.
 
 Report what the app does, what you left out, and anything the framework made hard.

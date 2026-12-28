@@ -7,6 +7,7 @@ from importlib import import_module
 from pathlib import Path
 
 from safari_ui.app import App, Screen
+from safari_ui.apps import AppInfo
 from safari_ui.keys import Key
 from safari_ui.testing import Robot
 
@@ -41,6 +42,15 @@ def build_samples(package: str) -> list[Screen]:
     """The screens from the app's optional ``samples()``, for checks and review."""
     make = getattr(import_module(f"{package}.app"), "samples", None)
     return list(make()) if make else []
+
+
+def _check_info(package: str) -> list[str]:
+    info = getattr(import_module(f"{package}.app"), "APP", None)
+    if not isinstance(info, AppInfo):
+        return ["app.py has no APP = AppInfo(...), so Safari DOS cannot list it"]
+    if not info.summary or len(info.summary) > 28:
+        return ["the summary in APP must have 1 to 28 characters"]
+    return []
 
 
 def _imports(path: Path) -> list[str]:
@@ -114,7 +124,8 @@ def _check_screen(app: App) -> list[str]:
 
 def check_app(package: str) -> list[str]:
     """Return the problems found in the first screen and every sample screen."""
-    problems = _check_imports(package) + _check_screen(build_app(package))
+    problems = _check_imports(package) + _check_info(package)
+    problems += _check_screen(build_app(package))
     for sample in build_samples(package):
         problems += _check_screen(App("Sample", sample))
     return list(dict.fromkeys(problems))

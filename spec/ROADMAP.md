@@ -61,13 +61,22 @@ Plan, formats and the keep/change/drop list: [WRITER.md](WRITER.md). Grows out o
   by design, but not yet tried with scaling on or with a second monitor.
 - [x] Colors, columns and full screen are remembered, for all apps together.
 - [x] Mouse: click, double click, drag, wheel, and the key bar.
-- [ ] 40 columns reaches 1600x960 at 1080p and keeps a border. Live with it unless it grates.
+- [x] A window fills with the picture too, at any size, bending its shape slightly. Black borders
+  only appear in windows of an odd shape.
+- [x] `F11  Full screen` in every first menu.
+
+### 3b. Safari DOS (built 2026-12-28)
+
+- [x] The front door (`make run`): starts the other apps in the same window, and survives them.
+- [x] Directory: open a file in its app, view, copy, rename, new folder, sort, delete to the recycle
+  bin. Nothing is overwritten.
+- [ ] Later, if missed: select several files, find a file, other drives, recent files.
 
 ### 4. Safari Writer: verify and finish
 
 - [ ] Spelling, with a personal dictionary.
+- [ ] Idea: keep a dated copy at every save, to bring back an older version.
 - [ ] Preview, heading list, HTML export opened in the browser, which does the printing.
-- [ ] Idea, "time machine": keep a dated copy at every save, and browse and bring back older ones.
 - [ ] Exit test: something real written, checked and printed.
 
 ### 5. Background work
@@ -102,9 +111,9 @@ For long reading, in the manner of a Kindle: one page at a time, and it remember
 - [ ] PDF only if its text comes out well enough; a fixed layout does not suit this screen.
 - [ ] No books with copy protection.
 
-### 8. The desk, and sharing apps
+### 8. Sharing apps
 
-- [ ] One menu that finds and starts installed apps.
+- [x] Safari DOS starts every installed app (see 3b); an app from another package shows up too.
 - [ ] The framework published separately from the apps; a standard way to install someone's app.
   Installing one runs its code, so say so plainly.
 - [ ] Single-file executables.
@@ -117,12 +126,16 @@ For long reading, in the manner of a Kindle: one page at a time, and it remember
 
 ### Later
 
-Disk with copy/move/delete, a card file, Slides, BASIC and the REPL. Each gets the
+A card file, Slides, BASIC and the REPL. Each gets the
 same keep/change/drop review before any code moves.
 
 ## Open questions
 
 - The design questions at the end of [DESIGN.md](DESIGN.md) and [WRITER.md](WRITER.md).
+
+## Before the first push
+
+- [ ] GitHub Actions, and a changelog kept with `kaclm`. Not before the local work has run out.
 
 ## How we work
 

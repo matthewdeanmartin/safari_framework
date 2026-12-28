@@ -132,20 +132,28 @@ def test_bold_adds_ink_and_underline_fills_the_last_row():
     assert ink() == plain + 8
 
 
-@pytest.mark.parametrize(
-    ("columns", "screen", "expected"),
-    [
-        (80, (1920, 1080), (15, 3)),  # these three fill the screen exactly
-        (80, (2560, 1440), (15, 4)),
-        (80, (3840, 2160), (15, 6)),
-        (80, (1920, 1200), (16, 3)),
-        (80, (1344, 832), (16, 2)),
-        (40, (1920, 1080), (8, 5)),
-        (80, (300, 200), (16, 1)),
-    ],
-)
-def test_fit(columns, screen, expected):
-    assert window.fit(columns, *screen) == expected
+@pytest.mark.parametrize("size", [(1920, 1080), (2560, 1440), (3840, 2160)])
+def test_wide_screens_are_filled_exactly(size):
+    letters, drawn = window.fit(80, *size)
+    assert (letters, drawn) == (15, size)
+    assert size[0] % 640 == size[1] % 360 == 0  # whole-number scale: sharp
+
+
+@pytest.mark.parametrize("columns", [40, 80])
+@pytest.mark.parametrize("size", [(1920, 991), (1920, 1080), (1920, 1200), (1366, 768)])
+def test_common_windows_have_no_border(columns, size):
+    assert window.fit(columns, *size)[1] == size
+
+
+@pytest.mark.parametrize("size", [(3440, 1440), (800, 1200), (300, 200), (1, 1)])
+def test_odd_windows_keep_the_picture_in_shape(size):
+    letters, (width, height) = window.fit(80, *size)
+    assert 1 <= width <= size[0]
+    assert 1 <= height <= size[1]
+    assert width == size[0] or height == size[1]
+    if min(size) > 100:
+        natural = 640 / (24 * letters)
+        assert natural / 1.2 < width / height < natural * 1.2
 
 
 def test_shorter_letters_keep_the_baseline_and_lose_no_marks():
@@ -194,7 +202,7 @@ def test_damaged_settings_are_ignored(private_home, text):
 
 def test_pixels_become_characters_and_double_clicks_are_counted(monkeypatch):
     monkeypatch.setattr(pygame.time, "get_ticks", lambda: 1000)
-    view = window._View(pygame.Rect(32, 32, 1280, 768), (16, 32))
+    view = window._View(pygame.Rect(32, 32, 1280, 768), 80)
     pointer = window._Pointer()
     press = pygame.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(32 + 16 * 5, 32 + 40))
     first, second, third = [pointer.read(press, view) for _ in range(3)]

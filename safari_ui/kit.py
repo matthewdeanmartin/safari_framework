@@ -23,10 +23,12 @@ class Menu(Screen):
         self.intro = intro
         self.choices = list(choices)
         width = max((len(choice.label) for choice in choices), default=0)
-        self.list = ListBox([f" {c.key}  {c.label:<{width}} " for c in choices])
+        caps = max((len(choice.key) for choice in choices), default=0)
+        self.list = ListBox([f" {c.key:<{caps}}  {c.label:<{width}} " for c in choices])
 
     def draw(self, area: Area) -> None:
         width = max((len(item) for item in self.list.items), default=0)
+        width = min(width, area.width)
         used = len(self.choices) + (2 if self.intro else 0)
         top = max((area.height - used) // 3, 0)
         if self.intro:
