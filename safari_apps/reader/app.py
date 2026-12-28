@@ -7,7 +7,9 @@ from functools import partial
 from pathlib import Path
 
 from safari_apps.reader.books import SUFFIXES, Book, BookProblem, Chapter, open_book
+from safari_apps.reader.gutenberg import Details, Entry, Listing
 from safari_apps.reader.library import Library, Place, Record
+from safari_apps.reader.shop import BookPage, Catalog, Categories
 from safari_ui import (
     App,
     AppInfo,
@@ -287,8 +289,9 @@ class Shelf(Screen):
             self.list.draw(area)
         elif not self.busy:
             area.text(1, 1, "The shelf is empty.")
-            area.text(1, 3, "Press O to open a book by name,")
-            area.text(1, 4, "or L to look for books in a folder.")
+            area.text(1, 3, "G gets free books: Project Gutenberg.")
+            area.text(1, 4, "O opens a book by its file name.")
+            area.text(1, 5, "L looks for books in a folder.")
 
     def on_key(self, key: Key) -> None:
         self.list.on_key(key)
@@ -314,7 +317,13 @@ class Shelf(Screen):
     def show(self, path: Path, book: Book) -> None:
         record = self.library.record(path, book.title, book.author)
         self.list.set_items(self.library.records)
-        self.open(BookScreen(book, record, self.library))
+        page = BookScreen(book, record, self.library)
+        self.open(page)
+        page.idle()  # on the shelf from now on, whatever happens
+
+    @command("g", "Gutenberg")
+    def gutenberg(self) -> None:
+        self.open(Categories(data_folder("reader") / "books", self.load))
 
     @command("l", "Look")
     def look(self) -> None:
@@ -375,7 +384,21 @@ def samples() -> list[Screen]:
     )
     record = Record("x", book.title, book.author, percent=41)
     library.records = [record, Record("y", "Great Explanations", "C. Dixels")]
-    return [Shelf(library), BookScreen(book, record, library)]
+    listed = [
+        Entry(84, "Frankenstein; or, The modern Prometheus", "Mary Shelley", 113_381),
+        Entry(345, "Dracula", "Bram Stoker", 73_047),
+        Entry(35, "The Time Machine", "H. G. Wells", 42_349),
+    ]
+    catalog = Catalog("Science-Fiction & Fantasy", lambda: Listing([]), Path(), print)
+    catalog.arrived(Listing(listed))
+    details = Details(35, "The Time Machine", "Wells, H. G.", "", 42_349, SAMPLE)
+    return [
+        Shelf(library),
+        BookScreen(book, record, library),
+        Categories(Path(), print),
+        catalog,
+        BookPage(details, Path(), print),
+    ]
 
 
 def build(path: Path | None = None) -> App:
@@ -386,10 +409,27 @@ def build(path: Path | None = None) -> App:
     return app
 
 
+ART = """
+.11111...11111..
+1.....1.1.....1.
+1.222..1.222..1.
+1......1......1.
+1.2222.1.2222.1.
+1......1......1.
+1.222..1.2222.1.
+1......1......1.
+.11111.1.11111..
+......111.......
+"""
+
 APP = AppInfo(
-    "Safari Reader", "Read books, page by page", build, (".epub", ".html", ".htm")
+    "Safari Reader",
+    "Read books, page by page",
+    build,
+    (".epub", ".html", ".htm"),
+    art=ART,
 )
 
 
 def main() -> None:
-    run(build(Path(sys.argv[1]) if len(sys.argv) > 1 else None))
+    run(APP.start(Path(sys.argv[1]) if len(sys.argv) > 1 else None))

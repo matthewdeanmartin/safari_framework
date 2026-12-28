@@ -111,8 +111,32 @@ Writer, characters left in Fed.
 
 ### Form
 
-_Not built yet._ One field per line, label on the left, value on the right: global format, account
-settings, a card in Safari File. The first app to need one designs it.
+One field per line, label on the left, answer on the right. From Synfile+, AtariWriter Plus and their
+time, by way of the maintainer's notes on 8-bit forms. `make run-widgets` shows them all.
+
+| Pattern | Use | For |
+|---|---|---|
+| Field form | `FormScreen` | a record, a dialog of any size |
+| Input mask | `FormScreen(..., mask=...)` | a layout drawn as text, like a paper form |
+| Letters | `Form(..., letters=True)` | settings, where nobody types; see F2 |
+| Query by form | the same fields, left blank | searching (Safari File) |
+| Record card | a reader with `N`, `P` and `E` for edit | going through records |
+| Table | `TableForm` | a few rows of the same thing, with a total |
+| Questions in turn | `self.ask_in_turn` | two or three answers for one action |
+| Tagging | `TagBox` | doing something to several things |
+
+- `^S` finishes a form. RETURN goes to the next field, or opens a choice or notes.
+- Say what is wrong when a field is left, but let the user go. Refuse only at the end, and go to the
+  first field that needs attention.
+- The bottom line shows the selected field's `help`: what is expected, in a few words.
+- Settings take effect at once and have nothing to save.
+- A mask narrower than 38 letters works at both widths. A wider one becomes a list at 40 columns.
+
+### Splash
+
+For about two seconds while an app starts, its name in big rolling colors and a small drawing. The
+framework makes it from `AppInfo`; an app only supplies the drawing. Any key skips it, nothing waits for
+it, and F2 turns it into text or off for every app. Never put information there.
 
 ### Page
 
@@ -135,7 +159,8 @@ Letters act on lists and readers, where nobody is typing. `^` letters act where 
 
 | Key | Everywhere it appears, it means |
 |---|---|
-| `F1` `ESC` `F9` `F10` `F11` | help, back, columns, colors, full screen (framework) |
+| `F1` `F2` `ESC` `F9` `F10` `F11` | help, options, back, columns, colors, full screen (framework) |
+| `TAB` | next field |
 | `RETURN` | go into the selected thing, or accept |
 | Arrows, `PAGE UP/DOWN`, `HOME`, `END` | move |
 | `^S` | Save |
@@ -190,7 +215,7 @@ for pictures and charts, where the picture is the content. Never draw frames, di
 ## When nobody is there
 
 After about eight quiet minutes the colors dim and drift, as on the Atari, until a key or the mouse
-moves. It spares the screen. Safari DOS can switch it off. Apps do nothing for it.
+moves. It spares the screen. F2 can switch it off. Apps do nothing for it.
 
 ## Words
 
@@ -217,11 +242,10 @@ apps: *save*, *open*, *delete*, *mailbox*, *note*.
 - One screen with modes, where the same key does different things. Safari Writer's old Fed screen
   held index, reader, thread and compose, with about 25 single keys. Here they are separate screens.
 - A border around the whole screen. The monitor has one.
-- A splash screen. It is a toll booth.
+- A splash screen that makes you wait, or that cannot be switched off. It is a toll booth.
 - Three columns of menu items. Make a second menu.
 
 ## Open questions for the maintainer
 
 1. **Hub placement:** centered, as above, or at the top left as a real AtariWriter menu might be?
 2. **Key bar:** always visible, or hidden while writing so that the page gets another row?
-3. **Sound:** should a key click be part of the design, off by default?

@@ -7,7 +7,7 @@ import webbrowser
 from functools import partial
 from pathlib import Path
 
-from safari_apps.writer import markdown, render
+from safari_apps.writer import markdown
 from safari_apps.writer.files import (
     Document,
     Recovery,
@@ -22,12 +22,16 @@ from safari_ui import (
     Choice,
     EditorScreen,
     Menu,
+    Outline,
     Picker,
     Reader,
     Screen,
     command,
     data_folder,
     elide,
+    headings,
+    html_page,
+    preview,
     run,
     write_safely,
 )
@@ -53,7 +57,7 @@ class Preview(Reader):
     )
 
     def __init__(self, title: str, text: str) -> None:
-        super().__init__(f"Preview: {title}", render.preview(text), MEASURE)
+        super().__init__(f"Preview: {title}", preview(text), MEASURE)
 
 
 class Writer(EditorScreen):
@@ -160,7 +164,7 @@ class Writer(EditorScreen):
             self._write_html(path)
 
     def _write_html(self, path: Path) -> None:
-        page = render.html_page(
+        page = html_page(
             self.editor.text, Path(self.title).stem, self.document.markdown
         )
         try:
@@ -179,12 +183,12 @@ class Writer(EditorScreen):
 
     @command("ctrl+h", "Headings")
     def headings(self) -> None:
-        found = render.headings(self.editor.text) if self.document.markdown else []
+        found = headings(self.editor.text) if self.document.markdown else []
         if not found:
             self.say("No headings. Start a line with # to make one")
             return
 
-        def row(heading: render.Heading, width: int) -> str:
+        def row(heading: Outline, width: int) -> str:
             return elide("  " * (heading.level - 1) + heading.text, width)
 
         self.open(
@@ -424,8 +428,23 @@ def build(path: Path | None = None) -> App:
     return app
 
 
-APP = AppInfo("Safari Writer", "Write .txt and .md files", build, (".txt", ".md"))
+ART = """
+..111111111111..
+..1..........1..
+..1.2222222..1..
+..1.2222.....1..
+..1.22222222.1..
+1111111111111111
+1.3.3.3.3.3.3.31
+1..3.3.3.3.3.3.1
+1....333333....1
+1111111111111111
+"""
+
+APP = AppInfo(
+    "Safari Writer", "Write .txt and .md files", build, (".txt", ".md"), art=ART
+)
 
 
 def main() -> None:
-    run(build(Path(sys.argv[1]) if len(sys.argv) > 1 else None))
+    run(APP.start(Path(sys.argv[1]) if len(sys.argv) > 1 else None))

@@ -52,4 +52,4 @@ APP = AppInfo("{{title}}", "What it is for", build)
 
 
 def main() -> None:
-    run(build())
+    run(APP.start())

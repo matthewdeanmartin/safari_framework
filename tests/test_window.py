@@ -10,6 +10,12 @@ from safari_ui.settings import Settings
 from safari_ui.window import _to_key, paint, save_png
 
 
+@pytest.fixture(autouse=True)
+def no_splash(monkeypatch):
+    """It would swallow the first key of the loop tests."""
+    monkeypatch.setattr(App, "begin", lambda self: None)
+
+
 def test_every_everyday_character_has_a_glyph():
     wanted = [chr(c) for c in (*range(32, 127), *range(0xA1, 0x180))]
     wanted += "“”‘’–—…•€←↑→↓≠█▀▄◢◣◤◥♠♥♦♣🬀"

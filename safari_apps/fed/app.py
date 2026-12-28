@@ -712,8 +712,21 @@ def build(path: Path | None = None) -> App:
     return app
 
 
-APP = AppInfo("Safari Fed", "Mastodon, calmly", build)
+ART = """
+..111111111111..
+.1............1.
+1..22......22..1
+1..22......22..1
+1..............1
+1...3......3...1
+.1...333333...1.
+..1111111.1111..
+.........1.1....
+..........11....
+"""
+
+APP = AppInfo("Safari Fed", "Mastodon, calmly", build, art=ART)
 
 
 def main() -> None:
-    run(build())
+    run(APP.start())

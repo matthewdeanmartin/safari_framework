@@ -22,7 +22,7 @@ Memory, speed, files and the network are a modern computer's. Use them freely.
 | 22 | framework | messages (`say`) and questions (`ask`, `confirm`) |
 | 23 | framework | key bar, written from your `@command`s |
 
-F1, ESC, F9, F10 and F11 belong to the framework. ESC always goes back. F1 help is
+F1, F2, ESC, F9, F10 and F11 belong to the framework. ESC always goes back. F1 help is
 written for you from `help_text` and your commands.
 
 ## Start
@@ -96,6 +96,7 @@ def main() -> None:
 | A list of things to do | `Menu(title, [Choice("C", "Create", self.create)])` |
 | Choose one of many | `self.open(Picker(title, names), self.chosen)` |
 | Show text | `self.open(Reader(title, text))` |
+| Fill in a form | `self.open(FormScreen("Order", [TextField("name", required=True), ...]), self.ordered)`; the result is a dict |
 | Edit text | subclass `EditorScreen`, add a `ctrl+s` command, clear `editor.modified` |
 
 **On any screen.**
@@ -105,6 +106,7 @@ def main() -> None:
 | Ask for a line of text | `self.ask("Name?", self.named)` |
 | Ask with a few answers | `self.choose("Replace?", [Choice("Y", "Yes", self.yes), ...])` |
 | Ask yes or no | `self.confirm("Delete it?", self.delete)` (runs only on yes) |
+| Ask several things in turn | `self.ask_in_turn(["From?", "To?"], self.copy)` |
 | Report a result or an error | `self.say("Saved")` |
 | Open another screen | `self.open(screen, then)`; `then(result)` is skipped if the user backs out |
 | Finish, returning something | `self.close(result)`; a result of `None` means backed out |
@@ -112,11 +114,19 @@ def main() -> None:
 | Show text from the internet | `plain(text)`: names for emoji, notes for scripts the font lacks |
 | Keep a recovery copy | override `idle()` (the user paused) and `closed()` (they left on purpose) |
 | Find a place for the app's own files | `data_folder("recipes")`, and `write_safely(path, data)` so that a power cut cannot leave half a file |
+| Show a picture | override `picture()` and return a `Picture`: 160x96, four colors, `rainbow` for more |
+| Beep | `self.app.play([(440, 100)])`, heard only if the user wants sounds |
 | Leave without a question on ESC | `ask_to_quit = False`, when nothing can be lost |
 | Lay out long text yourself | `lay_out(paragraphs, width)` gives `Row`s; Safari Reader builds its pages on it |
 | Protect unsaved work | override `unsaved()`; the framework does the asking |
 
-**Parts**, for your own screens: `ListBox`, `TextView`, `TextEdit`, `LineEdit`. Each has
+**Fields** for forms: `TextField`, `NumberField`, `MoneyField`, `DateField`, `MaskedField`,
+`YesNoField`, `ChoiceField`, `MemoField`, and `ShownField` for what is worked out from the others. All
+take `help`, `required` and `check`. `spec/DESIGN.md` says which kind of form suits what, and the
+widget tour (`make run-widgets`, `safari_apps/widgets/app.py`) has an example of everything here.
+
+**Parts**, for your own screens: `ListBox`, `TagBox`, `TextView`, `TextEdit`, `LineEdit`, `Form`,
+`TableForm`. Each has
 `draw(area)` and `on_key(key)`. `ListBox(items, row=f)` holds any objects; `f(item, width)` returns
 the line to show, so columns adapt to the screen. `list.selected` is the chosen item or `None`.
 
@@ -178,6 +188,7 @@ That entry point is the whole plugin system. It works for an app in any package,
 
 An installed app is ordinary Python with all of the user's permissions. Say so in your README.
 
+`AppInfo(..., art=ART)` gives the splash screen a small drawing: rows of the digits 1 to 3, about 16x10.
 `AppInfo(name, summary, build, opens=(".rcp",))` also makes DOS open those files in your app. If your
 app crashes, DOS stays up and the details go to `crash.txt`; `idle()` is called first, so keep
 recovery copies there.

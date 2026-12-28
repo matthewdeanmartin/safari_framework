@@ -74,8 +74,21 @@ def build(path: Path | None = None) -> App:
     return App("Specimen", Specimen())
 
 
-APP = AppInfo("Specimen", "Look at the letters", build)
+ART = """
+......1111......
+.....111111.....
+....111..111....
+...111....111...
+..111......111..
+..111222222111..
+..111222222111..
+..111......111..
+..111......111..
+..333333333333..
+"""
+
+APP = AppInfo("Specimen", "Look at the letters", build, art=ART)
 
 
 def main() -> None:
-    run(build())
+    run(APP.start())

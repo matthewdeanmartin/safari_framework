@@ -1,4 +1,4 @@
-from safari_apps.writer.render import headings, html_page, preview
+from safari_ui.document import headings, html_page, preview
 
 
 def rows(text):
@@ -66,3 +66,11 @@ def test_html_cannot_run_anything():
 
 def test_plain_text_stays_plain():
     assert "**a** &lt;b&gt;</pre>" in html_page("**a** <b>", "t", markdown=False)
+
+
+def test_letters_start_on_new_sheets_and_keep_their_lines():
+    page = html_page(["Ann\nReno", "Bob"], "t", breaks=True)
+    assert page.count('<section class="letter">') == 2
+    assert "Ann<br />\nReno" in page
+    assert rows("Ann\nReno") == ["Ann Reno"]
+    assert [p.text for p in preview("Ann\nReno", breaks=True)] == ["Ann", "Reno"]

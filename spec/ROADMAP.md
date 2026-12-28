@@ -23,7 +23,8 @@ Atari. Two things are built side by side:
 | 2026-12-28 | Full screen gets **bigger letters**, not more rows. Still 24 rows, still whole-number scaling. |
 | 2026-12-28 | Order of apps: **Writer, Fed, Reader.** |
 | 2026-12-28 | Writer handles `.txt` and `.md` and exports HTML. `.sfw` is dropped; no typesetting, no printing of our own. |
-| 2026-12-28 | No mail merge and no dBase. Both cost more than they give. |
+| 2026-12-28 | No mail merge and no dBase **in Writer**. |
+| 2026-12-28 | Mail merge after all, as part of a card file with good forms, and on CSV files. Still no dBase. |
 | 2026-12-28 | Modern keys and habits (`^S`, `^C`, SHIFT to select) with Atari looks and flow. |
 | 2026-12-28 | No `.env` files. Secrets live in the system credential store, or arrive through `keynest run`. |
 | 2026-12-28 | Mouse yes. Joysticks and other rare hardware no. |
@@ -108,7 +109,8 @@ For long reading, in the manner of a Kindle: one page at a time, and it remember
   restarts and a change of width.
 - [x] Copy protected books are refused politely.
 - [ ] Links and footnotes inside a book. They are plain text for now.
-- [ ] Finding free books at Project Gutenberg, which the old Safari Reader could do.
+- [x] Free books from Project Gutenberg: 70 or so categories, the top 100, subjects and search, always
+  most downloaded first, with the counts shown.
 - [ ] Looking up a word. PDF only if its text comes out well enough.
 
 ### 7b. Memo Pad and attract mode (built 2026-12-28)
@@ -128,15 +130,28 @@ For long reading, in the manner of a Kindle: one page at a time, and it remember
   Installing one runs its code, so say so plainly.
 - [ ] Single-file executables.
 
-### 9. Graphics and sound
+### 9. Forms, options, pictures and sound (built 2026-12-28)
 
-- [ ] A low-resolution pixel screen with a few colors, inside the same frame.
-- [ ] Animation timer. Key click, beeps and simple tones, with an off switch.
-- [ ] First users: Safari View, charts, one small game.
+- [x] Forms: ten kinds of field, masks drawn as text, letters, tables with totals, tagging.
+- [x] F2 Options, the same in every app: colors, columns, full screen, attract mode, splash screens as
+  pictures, text or off, sounds, key click.
+- [x] Splash screens from 160x96 pictures in four colors, with rolling rainbows, and a short tune.
+- [x] Widget tour: every part and screen, next, next, next. A test makes new widgets join it.
+- [ ] Pictures for more than splash screens: charts, Safari View, one small game.
+
+### 10. Safari File (first version built 2026-12-28)
+
+Cards in plain CSV files, after Synfile+ and the Home Filing Manager.
+
+- [x] Cards as forms, a layout editor with seven kinds of field, sorting, query by form with
+  comparisons, wildcards and either-or.
+- [x] Mail merge: a letter from Safari Writer, a card for each reader, a preview of every letter, and one
+  page for the browser to print. Empty address lines close up, and `{{title|Friend}}` has a fallback.
+- [ ] Labels and envelopes. Totals and reports. Fields worked out from others.
 
 ### Later
 
-A card file, Slides, BASIC and the REPL. Each gets the
+Slides, BASIC and the REPL. Each gets the
 same keep/change/drop review before any code moves.
 
 ## Wish list

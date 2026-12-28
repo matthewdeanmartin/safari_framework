@@ -7,9 +7,12 @@ purpose. Those limits are what make every app look like it came from one machine
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from safari_ui.mouse import Mouse, MouseHandler
+
+if TYPE_CHECKING:
+    from safari_ui.picture import Picture
 
 __all__ = ["ROWS", "Area", "Grid", "Style", "column", "elide"]
 
@@ -47,6 +50,8 @@ class Grid:
         self.inverse = [[False] * columns for _ in range(ROWS)]
         self.styles: list[list[Style]] = [[""] * columns for _ in range(ROWS)]
         """Bold and underline: for the words of a document, never for controls."""
+        self.picture: Picture | None = None
+        """If set, this is shown instead of the letters."""
         self.handlers: list[tuple[Area, MouseHandler]] = []
         """What wants the mouse, and where. Rebuilt with every drawing."""
         self.clipped: list[str] = []
@@ -80,6 +85,8 @@ class Grid:
 
     def dump(self) -> str:
         """The screen as text. Inverse stretches are listed right of each row."""
+        if self.picture:
+            return "(a picture; use --png to see it)"
         out = ["+" + "-" * self.columns + "+"]
         for y, line in enumerate(self.lines()):
             runs = [run.strip() or "(blank)" for run in self.inverse_runs(y)]

@@ -1,20 +1,32 @@
-"""Turning a Markdown document into a preview or a web page. No screens here."""
+"""Turning Markdown into something to look at: paragraphs for a screen, or a web page."""
 
 from __future__ import annotations
 
 import html
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from functools import cache
 from itertools import pairwise
+from typing import TYPE_CHECKING
 
-from markdown_it import MarkdownIt
-from markdown_it.token import Token
+from safari_ui.grid import Style
+from safari_ui.parts import Paragraph
 
-from safari_ui import Paragraph, Style
+if TYPE_CHECKING:
+    from markdown_it import MarkdownIt
+    from markdown_it.token import Token
 
-__all__ = ["Heading", "headings", "html_page", "preview"]
+__all__ = ["Outline", "headings", "html_page", "preview"]
 
-# HTML inside a document is shown as text, so nothing in it can run.
-_MARKDOWN = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
+
+@cache
+def _markdown(breaks: bool) -> MarkdownIt:
+    """HTML inside a document is shown as text, so nothing in it can run."""
+    from markdown_it import MarkdownIt  # only when needed: most apps never do
+
+    rules = MarkdownIt("commonmark", {"html": False, "breaks": breaks})
+    return rules.enable(["table", "strikethrough"])
+
 
 _PAGE = """\
 <!DOCTYPE html>
@@ -36,6 +48,7 @@ table {{ border-collapse: collapse; }}
 th, td {{ padding: 0.2em 0.8em; border-bottom: 1px solid #999; text-align: left; }}
 img {{ max-width: 100%; }}
 @page {{ margin: 2cm; }}
+.letter + .letter {{ break-before: page; }}
 @media print {{ body {{ margin: 0; max-width: none; padding: 0; }} }}
 </style>
 </head>
@@ -45,36 +58,49 @@ img {{ max-width: 100%; }}
 """
 
 
-def html_page(text: str, title: str, markdown: bool = True) -> str:
-    """A complete page that prints well."""
-    if markdown:
-        body = _MARKDOWN.render(text)
+def html_page(
+    text: str | Sequence[str], title: str, markdown: bool = True, breaks: bool = False
+) -> str:
+    """A complete page that prints well. Several texts each begin on a new sheet.
+
+    With ``breaks``, a new line in the text is a new line on paper, as in an address.
+    """
+
+    def body(part: str) -> str:
+        if markdown:
+            return str(_markdown(breaks).render(part))
+        return f'<pre class="plain">{html.escape(part)}</pre>\n'
+
+    if isinstance(text, str):
+        inside = body(text)
     else:
-        body = f'<pre class="plain">{html.escape(text)}</pre>\n'
-    return _PAGE.format(title=html.escape(title), body=body)
+        parts = [f'<section class="letter">\n{body(p)}</section>\n' for p in text]
+        inside = "".join(parts)
+    return _PAGE.format(title=html.escape(title), body=inside)
 
 
 @dataclass(frozen=True)
-class Heading:
+class Outline:
     level: int
     text: str
     row: int
 
 
-def headings(text: str) -> list[Heading]:
-    tokens = _MARKDOWN.parse(text)
+def headings(text: str) -> list[Outline]:
+    tokens = _markdown(False).parse(text)
     found = []
     for token, inline in pairwise(tokens):
         if token.type == "heading_open" and token.map:
             words = _Inline([]).read(inline).text
-            found.append(Heading(int(token.tag[1:]), words, token.map[0]))
+            found.append(Outline(int(token.tag[1:]), words, token.map[0]))
     return found
 
 
 class _Inline:
     """Collects the words and styles of one block. Links are numbered as they come."""
 
-    def __init__(self, links: list[str]) -> None:
+    def __init__(self, links: list[str], breaks: bool = False) -> None:
+        self._between = "\n" if breaks else " "
         self.links = links
         self.text = ""
         self.styles: list[tuple[int, int, Style]] = []
@@ -87,7 +113,7 @@ class _Inline:
                 case "text" | "code_inline":
                     self.text += child.content
                 case "softbreak":
-                    self.text += " "
+                    self.text += self._between
                 case "hardbreak":
                     self.text += "\n"
                 case "image":
@@ -154,10 +180,10 @@ class _Page:
         self.indents.append(" " * len(self.bullet))
 
 
-def preview(text: str) -> list[Paragraph]:
+def preview(text: str, breaks: bool = False) -> list[Paragraph]:
     """The document laid out for reading, with its links listed at the end."""
     page = _Page()
-    tokens = _MARKDOWN.parse(text)
+    tokens = _markdown(breaks).parse(text)
     ordered: list[bool] = []
     table: list[list[str]] = []
     for at, token in enumerate(tokens):
@@ -167,7 +193,7 @@ def preview(text: str) -> list[Paragraph]:
             case "paragraph_open" if not token.hidden and not page.bullet:
                 page.gap()
             case "inline":
-                block = _Inline(page.links).read(token)
+                block = _Inline(page.links, breaks).read(token)
                 before = tokens[at - 1].type
                 if before in ("th_open", "td_open"):
                     table[-1].append(block.text.replace("\n", " "))

@@ -23,6 +23,7 @@ __all__ = [
     "ListBox",
     "Paragraph",
     "Row",
+    "TagBox",
     "TextEdit",
     "TextView",
     "lay_out",
@@ -190,6 +191,42 @@ def lay_out(paragraphs: Sequence[Paragraph], width: int) -> list[Row]:
         spans = zip(starts, ends, strict=True)
         rows += [Row(paragraph, number, start, end) for start, end in spans]
     return rows
+
+
+class TagBox[T](ListBox[T]):
+    """A list in which SPACE marks items, to do something with all of them."""
+
+    def __init__(
+        self, items: Sequence[T] = (), row: Callable[[T, int], str] = _plain_row
+    ) -> None:
+        super().__init__(items, self._tagged_row)
+        self._plain = row
+        self._tags: set[int] = set()
+
+    def _tagged_row(self, item: T, width: int) -> str:
+        at = next(i for i, each in enumerate(self.items) if each is item)
+        return ("* " if at in self._tags else "  ") + self._plain(item, width - 2)
+
+    @property
+    def tagged(self) -> list[T]:
+        """The marked items, or the selected one if none is marked."""
+        if self._tags:
+            return [self.items[at] for at in sorted(self._tags)]
+        return [] if self.selected is None else [self.selected]
+
+    @property
+    def tag_count(self) -> int:
+        return len(self._tags)
+
+    def set_items(self, items: Sequence[T], index: int = 0) -> None:
+        super().set_items(items, index)
+        self._tags.clear()
+
+    def on_key(self, key: Key) -> bool:
+        if key.name == "space" and self.items:
+            self._tags ^= {self.index}
+            return super().on_key(Key.named("down"))
+        return super().on_key(key)
 
 
 class TextView:

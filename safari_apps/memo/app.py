@@ -214,8 +214,21 @@ def build(path: Path | None = None) -> App:
     return App("Memo Pad", MemoPad(MemoFile(data_folder("memo"))))
 
 
-APP = AppInfo("Memo Pad", "One memo, always saved", build)
+ART = """
+.1.1.1.1.1.1.1..
+1111111111111111
+1..............1
+1.22222.2222...1
+1..............1
+1.222.22222222.1
+1..............1
+1.2222.3.......1
+1......3.......1
+1111111111111111
+"""
+
+APP = AppInfo("Memo Pad", "One memo, always saved", build, art=ART)
 
 
 def main() -> None:
-    run(build())
+    run(APP.start())

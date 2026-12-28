@@ -8,7 +8,9 @@ from dataclasses import asdict, dataclass
 from safari_ui.folders import data_folder
 from safari_ui.palette import PALETTES, Palette
 
-__all__ = ["Settings"]
+__all__ = ["SPLASHES", "Settings"]
+
+SPLASHES = ("Pictures", "Text", "Off")
 
 
 @dataclass
@@ -18,6 +20,9 @@ class Settings:
     fullscreen: bool = False
     attract: bool = True
     """Dim and shift the colors when nobody has been here for a while."""
+    splash: str = SPLASHES[0]
+    sound: bool = False
+    click: bool = False
 
     @property
     def palette(self) -> Palette:
@@ -34,6 +39,8 @@ class Settings:
         names = [palette.name for palette in PALETTES]
         if found.columns not in (40, 80) or found.colors not in names:
             return None
+        if found.splash not in SPLASHES:
+            found.splash = SPLASHES[0]
         return found
 
     def save(self) -> None:

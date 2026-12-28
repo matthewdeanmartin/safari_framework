@@ -5,6 +5,8 @@ from __future__ import annotations
 import contextlib
 import os
 import time
+from array import array
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from math import ceil
@@ -22,6 +24,9 @@ from safari_ui.grid import Grid, Style
 from safari_ui.keys import Key
 from safari_ui.mouse import Mouse
 from safari_ui.palette import Palette, Rgb, attract
+from safari_ui.picture import HEIGHT as picture_height
+from safari_ui.picture import WIDTH as picture_width
+from safari_ui.picture import Picture
 from safari_ui.settings import Settings
 
 __all__ = ["fit", "paint", "run", "save_png"]
@@ -31,6 +36,7 @@ STRETCH = 1.18
 PAUSE = 2.0  # seconds without a key before the app is told of a pause
 DOUBLE_CLICK = 400  # milliseconds
 WHEEL_LINES = 3
+CLICK = ((1800, 4),)
 _WAKE = pygame.event.custom_type()
 ATTRACT_AFTER = 8 * 60.0  # seconds, close to what the Atari took
 ATTRACT_STEP = 8.0  # seconds between color changes
@@ -53,7 +59,17 @@ _NAMES = {
     pygame.K_PAGEDOWN: "pagedown",
     **{getattr(pygame, f"K_F{n}"): f"f{n}" for n in range(1, 13)},
 }
-_TAKES_SHIFT = {"up", "down", "left", "right", "home", "end", "pageup", "pagedown"}
+_TAKES_SHIFT = {
+    "tab",
+    "up",
+    "down",
+    "left",
+    "right",
+    "home",
+    "end",
+    "pageup",
+    "pagedown",
+}
 
 
 @lru_cache(maxsize=2048)
@@ -72,11 +88,23 @@ def _cell(char: str, height: int, style: Style, ink: Rgb, paper: Rgb) -> pygame.
     return cell
 
 
+def _paint_picture(picture: Picture) -> pygame.Surface:
+    surface = pygame.Surface((picture_width, picture_height), depth=32)
+    with pygame.PixelArray(surface) as pixels:
+        for y, row in enumerate(picture.pixels):
+            inks = [surface.map_rgb(picture.color(pen, y)) for pen in range(4)]
+            for x, pen in enumerate(row):
+                pixels[x, y] = inks[pen]
+    return surface
+
+
 def paint(grid: Grid, palette: Palette, height: int = 0) -> pygame.Surface:
     """The grid at its natural size: 320x192 or 640x384 pixels.
 
     A height of 15 gives 640x360, which fills a 16:9 screen exactly.
     """
+    if grid.picture:
+        return _paint_picture(grid.picture)
     height = height or (8 if grid.columns == 40 else 16)
     size = (grid.columns * CELL_WIDTH, grid.rows * height)
     surface = pygame.Surface(size, depth=32)
@@ -143,9 +171,7 @@ def _present(window: pygame.Surface, app: App, palette: Palette | None = None) -
 def save_png(app: App, path: Path, scale: int = 2) -> None:
     """Save the current screen as an image, without opening a window."""
     picture = paint(app.render(), app.palette)
-    if app.columns == 40:
-        scale *= 2
-    size = (picture.width * scale, picture.height * scale)
+    size = (640 * scale, 384 * scale)
     pygame.image.save(pygame.transform.scale(picture, size), path)
 
 
@@ -167,6 +193,38 @@ def _to_key(event: pygame.Event) -> Key | None:
     if ctrl != alt and len(letter) == 1:
         return Key(prefix + letter)
     return None
+
+
+class _Beeper:
+    """Square waves, which is what the Atari's sound chip made. Silent if there is no
+    sound device."""
+
+    RATE = 22050
+    LOUDNESS = 2600  # of 32767
+
+    def __init__(self) -> None:
+        self._ready = False
+        self._made: dict[tuple[tuple[int, int], ...], pygame.mixer.Sound] = {}
+
+    def __call__(self, notes: Sequence[tuple[int, int]]) -> None:
+        with contextlib.suppress(pygame.error):
+            if not self._ready:
+                pygame.mixer.init(self.RATE, -16, 1, 512)
+                self._ready = True
+            wanted = tuple(notes)
+            if wanted not in self._made:
+                self._made[wanted] = pygame.mixer.Sound(buffer=self._wave(wanted))
+            self._made[wanted].play()
+
+    def _wave(self, notes: Sequence[tuple[int, int]]) -> bytes:
+        wave = array("h")
+        for pitch, milliseconds in notes:
+            count = self.RATE * milliseconds // 1000
+            for n in range(count):
+                level = self.LOUDNESS * (count - n) // count  # fade out
+                high = int(2 * pitch * n / self.RATE) % 2 == 0
+                wave.append((level if high else -level) if pitch else 0)
+        return wave.tobytes()
 
 
 class _SystemClipboard(Clipboard):
@@ -226,6 +284,9 @@ class _Session:
         self.size = _first_size()
         if saved := Settings.load():
             app.display = saved
+        app.live = True
+        app.player = _Beeper()
+        app.begin()
         self.fullscreen = app.display.fullscreen
         self.window = _open_window(None if self.fullscreen else self.size)
         self.kept = replace(app.display)
@@ -259,7 +320,8 @@ class _Session:
         shift = None
         if self.app.display.attract:
             shift = self.touched + ATTRACT_AFTER + self.attracting * ATTRACT_STEP
-        due = [moment for moment in (pause, shift) if moment is not None]
+        tick = self.app.next_tick()
+        due = [moment for moment in (pause, shift, tick) if moment is not None]
         if pause is not None and pause <= now:
             self.first = 0.0
             self.app.idle()
@@ -267,9 +329,11 @@ class _Session:
             self.attracting += 1
         else:
             wait = int((min(due) - now) * 1000) + 1 if due else 0
-            waited = pygame.event.wait(wait)
+            waited = pygame.event.wait(max(wait, 1) if due else 0)
             handled = [self._handle(e) for e in [waited, *pygame.event.get()]]
-            if not any(handled):
+            if tick is not None:
+                self.app.tick()
+            elif not any(handled):
                 return
         self._follow()
         dim = attract(self.app.palette, self.attracting) if self.attracting else None
@@ -293,6 +357,8 @@ class _Session:
             self.window = pygame.display.get_surface() or self.window
         elif key := _to_key(event):
             pygame.mouse.set_visible(False)  # out of the way while typing
+            if self.app.display.click:
+                self.app.play(CLICK)
             self.app.press(key)
             self._acted()
         elif mouse := self.pointer.read(event, self.view):

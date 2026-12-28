@@ -6,7 +6,24 @@ package, or run ``safari-ui guide``.
 
 from safari_ui.app import App, Choice, Reader, Screen, command
 from safari_ui.apps import AppInfo, installed_apps
+from safari_ui.document import Outline, headings, html_page, preview
 from safari_ui.folders import data_folder, write_safely
+from safari_ui.forms import (
+    ChoiceField,
+    DateField,
+    Field,
+    Form,
+    FormScreen,
+    Heading,
+    MaskedField,
+    MemoField,
+    MoneyField,
+    NumberField,
+    ShownField,
+    TableForm,
+    TextField,
+    YesNoField,
+)
 from safari_ui.grid import Area, Style, column, elide
 from safari_ui.keys import Key
 from safari_ui.kit import EditorScreen, Menu, Picker
@@ -17,10 +34,12 @@ from safari_ui.parts import (
     ListBox,
     Paragraph,
     Row,
+    TagBox,
     TextEdit,
     TextView,
     lay_out,
 )
+from safari_ui.picture import Picture
 from safari_ui.plain import plain
 
 __all__ = [
@@ -28,28 +47,48 @@ __all__ = [
     "AppInfo",
     "Area",
     "Choice",
+    "ChoiceField",
+    "DateField",
     "EditorScreen",
+    "Field",
+    "Form",
+    "FormScreen",
+    "Heading",
     "Key",
     "LineEdit",
     "LineFormat",
     "ListBox",
+    "MaskedField",
+    "MemoField",
     "Menu",
+    "MoneyField",
     "Mouse",
+    "NumberField",
+    "Outline",
     "Paragraph",
     "Picker",
+    "Picture",
     "Reader",
     "Row",
     "Screen",
+    "ShownField",
     "Style",
+    "TableForm",
+    "TagBox",
     "TextEdit",
+    "TextField",
     "TextView",
+    "YesNoField",
     "column",
     "command",
     "data_folder",
     "elide",
+    "headings",
+    "html_page",
     "installed_apps",
     "lay_out",
     "plain",
+    "preview",
     "run",
     "write_safely",
 ]

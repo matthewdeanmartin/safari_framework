@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import contextlib
 import threading
+import time
 import traceback
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -21,13 +22,16 @@ from safari_ui.keys import Key, key_label
 from safari_ui.mouse import Mouse, MouseHandler
 from safari_ui.palette import PALETTES, Palette
 from safari_ui.parts import LineEdit, Paragraph, TextView
+from safari_ui.picture import Picture
 from safari_ui.settings import Settings
+from safari_ui.splash import JINGLE, SECONDS, splash
 
 __all__ = ["App", "Choice", "Confirm", "Prompt", "Reader", "Screen", "command"]
 
 Then = Callable[[Any], None]
 EVERYWHERE = [
     ("f1", "Help"),
+    ("f2", "Options"),
     ("esc", "Go back"),
     ("f9", "40 or 80 columns"),
     ("f10", "Change colors"),
@@ -73,13 +77,13 @@ class Screen:
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
-        own = {}
-        for name, value in vars(cls).items():
-            if found := getattr(value, "_safari_command", None):
-                own[found[0]] = (found[1], name)
         # A screen's own commands come first, so the key bar shows them first.
-        inherited = {k: v for k, v in cls._commands.items() if k not in own}
-        cls._commands = own | inherited
+        found: dict[str, tuple[str, str]] = {}
+        for base in cls.__mro__:
+            for name, value in vars(base).items():
+                if marked := getattr(value, "_safari_command", None):
+                    found.setdefault(marked[0], (marked[1], name))
+        cls._commands = found
 
     # -- override these --------------------------------------------------
 
@@ -91,6 +95,14 @@ class Screen:
 
     def status(self) -> str:
         """Short text for the right end of the title bar."""
+        return ""
+
+    def picture(self) -> Picture | None:
+        """Return a picture to show it instead of letters. The frame goes as well."""
+        return None
+
+    def hint(self) -> str:
+        """Shown on the message line while there is no message."""
         return ""
 
     def unsaved(self) -> bool:
@@ -159,6 +171,20 @@ class Screen:
     def ask(self, question: str, then: Callable[[str], None], value: str = "") -> None:
         """Ask for a line of text on the message line."""
         self.open(Prompt(question, value), then)
+
+    def ask_in_turn(
+        self, questions: Sequence[str], then: Callable[[list[str]], None]
+    ) -> None:
+        """Ask several things, one after another, as Atari DOS did. ESC drops it all."""
+
+        def ask_next(answers: list[str]) -> None:
+            if len(answers) == len(questions):
+                then(answers)
+            else:
+                following = questions[len(answers)]
+                self.ask(following, lambda answer: ask_next([*answers, answer]))
+
+        ask_next([])
 
     def confirm(self, question: str, then: Callable[[], None]) -> None:
         """Ask a yes/no question. ``then()`` runs only on yes."""
@@ -268,6 +294,13 @@ class App:
             raise ValueError("columns must be 40 or 80")
         self.name = name
         self.display = Settings(columns=columns)
+        self.summary = ""
+        self.art = ""
+        """Shown by the splash screen. ``AppInfo.start`` fills these in."""
+        self.live = False
+        """Whether there is a window, and so time for a splash screen."""
+        self.player: Callable[[Sequence[tuple[int, int]]], None] = lambda notes: None
+        self._splash_from = 0.0
         self.message = ""
         self.clipboard = Clipboard()
         self.running = True
@@ -359,6 +392,34 @@ class App:
                 return
             act()
 
+    # -- the splash screen, and sound -------------------------------------
+
+    def begin(self) -> None:
+        """Show the splash screen, if there is a window and the user wants one."""
+        if self.live and self.display.splash != "Off":
+            self._splash_from = time.monotonic()
+            self.play(JINGLE)
+
+    def next_tick(self) -> float | None:
+        """When the window should call ``tick``, or None if nothing moves."""
+        if self._guest:
+            return self._guest.next_tick()
+        if not self._splash_from:
+            return None
+        step = 0.06 if self.display.splash == "Pictures" else SECONDS
+        return min(time.monotonic() + step, self._splash_from + SECONDS)
+
+    def tick(self) -> None:
+        if self._guest:
+            self._guest.tick()
+        elif time.monotonic() >= self._splash_from + SECONDS:
+            self._splash_from = 0.0
+
+    def play(self, notes: Sequence[tuple[int, int]]) -> None:
+        """Beep: (pitch in hertz, milliseconds) after each other. 0 hertz is silence."""
+        if self.display.sound:
+            self.player(notes)
+
     # -- launching other apps --------------------------------------------
 
     def launch(self, guest: App) -> None:
@@ -366,7 +427,10 @@ class App:
         guest.display = self.display
         guest.clipboard = self.clipboard
         guest.wake = lambda: self.wake()
+        guest.player = self.player
+        guest.live = self.live
         self._guest = guest
+        guest.begin()
 
     def _hand_over(self, act: Callable[[App], object]) -> None:
         """Let the guest act. If it fails, it goes and this app stays."""
@@ -419,11 +483,19 @@ class App:
         if self._guest:
             self._hand_over(lambda guest: guest.press(key))
             return
+        if self._splash_from:
+            self._splash_from = 0.0  # any key will do
+            return
         self.message = ""
         screen = self.screen
         if key.name == "f1":
             if not isinstance(screen, (LineScreen, _Help)):
                 self.open(_Help(screen))
+        elif key.name == "f2":
+            from safari_ui.options import OptionsScreen  # it is built on this module
+
+            if not isinstance(screen, (LineScreen, _Help, OptionsScreen)):
+                self.open(OptionsScreen(self.display))
         elif key.name == "f9":
             self.columns = 120 - self.columns
         elif key.name == "f10":
@@ -462,6 +534,9 @@ class App:
             self._hand_over(lambda guest: guest.point(event))
             return
         if event.kind == "press":
+            if self._splash_from:
+                self._splash_from = 0.0
+                return
             self.message = ""
         if event.kind != "drag":
             target = self._grid.handler_at(event.x, event.y)
@@ -485,9 +560,19 @@ class App:
         grid = self._grid = Grid(self.columns)
         if not self._stack:
             return grid
+        if self._splash_from:
+            pictures = self.display.splash == "Pictures"
+            at = time.monotonic() - self._splash_from
+            words = (self.name, self.summary, self.art)
+            splash(grid, self.palette, *words, pictures, at)
+            return grid
         area = grid.area()
         top = self.screen
         page = next(s for s in reversed(self.screens) if not isinstance(s, LineScreen))
+
+        if page is top and (picture := page.picture()):
+            grid.picture = picture
+            return grid
 
         status = page.status()
         room = area.width - 2 - (len(status) + 1 if status else 0)
@@ -503,7 +588,7 @@ class App:
             top.draw(line)
         else:
             working = f"{page._working}..." if page._working else ""
-            line.text(0, 0, elide(self.message or working, line.width))
+            line.text(0, 0, elide(self.message or working or page.hint(), line.width))
         self._draw_keys(area.sub(0, ROWS - 1, area.width, 1), top)
         return grid
 

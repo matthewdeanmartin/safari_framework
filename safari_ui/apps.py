@@ -29,6 +29,14 @@ class AppInfo:
     """Makes the app, opening a file or folder if one is given."""
     opens: tuple[str, ...] = ()
     """File suffixes this app edits or shows, in lowercase, such as ".md"."""
+    art: str = ""
+    """A small drawing for the splash screen: rows of the digits 1, 2 and 3."""
+
+    def start(self, path: Path | None = None) -> App:
+        """Make the app, and tell it what its splash screen should say."""
+        app = self.build(path)
+        app.summary, app.art = self.summary, self.art
+        return app
 
 
 @dataclass(frozen=True)

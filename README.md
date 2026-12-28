@@ -13,10 +13,12 @@ make run-writer     # Safari Writer, for .txt and .md files
 make run-memo       # Memo Pad: one memo, never lost
 make run-reader     # Safari Reader, for EPUB and other books
 make run-fed        # Safari Fed, a calm Mastodon client, with a demo
+make run-file       # Safari File: cards, and letters to everyone on them
+make run-widgets    # a tour of every widget
 make run-specimen   # the font and block graphics
 ```
 
-F1 is help, ESC goes back, F9 switches between 40 and 80 columns, F10 changes colors, F11 is full
+F1 is help, F2 is options, ESC goes back, F9 switches between 40 and 80 columns, F10 changes colors, F11 is full
 screen.
 
 - `safari_ui/` is the framework.
@@ -30,4 +32,5 @@ Tell your LLM: *"Read safari_ui/APP_GUIDE.md and make me an app that ..."*, or r
 ## Credits
 
 The font is [Unscii](http://viznut.fi/unscii/) by Viznut (public domain), with a few glyphs of our
-own.
+own. Books come from
+[Project Gutenberg](https://www.gutenberg.org).

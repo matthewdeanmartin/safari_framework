@@ -31,7 +31,7 @@ __all__ = ["APP", "build", "main", "samples"]
 def start(screen: Screen, info: AppInfo, path: Path | None = None) -> None:
     """Run an app in this window. ESC or Quit there comes back here."""
     try:
-        guest = info.build(path)
+        guest = info.start(path)
     except Exception as error:  # noqa: BLE001 - whatever it is, DOS stays up
         screen.say(f"{info.name} did not start: {error}")
     else:
@@ -215,7 +215,7 @@ class MainMenu(Menu):
                 *([Choice("M", "More apps", self.more)] if len(apps) > 9 else []),
                 Choice("D", "Disk directory", self.directory),
                 Choice("H", "Home folder", self.home),
-                Choice("A", "Attract mode on or off", self.attract),
+                Choice("O", "Options", self.options),
                 Choice("F11", "Full screen", self.full_screen),
                 Choice("Q", "Quit", self.leave),
             ],
@@ -233,11 +233,8 @@ class MainMenu(Menu):
     def home(self) -> None:
         self.open(Directory(Path.home(), self.apps))
 
-    def attract(self) -> None:
-        display = self.app.display
-        display.attract = not display.attract
-        now = "colors drift after 8 quiet minutes" if display.attract else "off"
-        self.say(f"Attract mode: {now}")
+    def options(self) -> None:
+        self.app.press(Key.named("f2"))
 
     def leave(self) -> None:
         self.app.quit()
@@ -264,8 +261,21 @@ def build(path: Path | None = None) -> App:
     return App("Safari DOS", MainMenu((path or Path.cwd()).resolve(), others))
 
 
-APP = AppInfo("Safari DOS", "Start apps, manage files", build)
+ART = """
+1111111111111111
+1111122222211111
+1111122222211111
+1111111111111111
+1111111..1111111
+111111....111111
+1111111..1111111
+1111111111111111
+1111111331111111
+1111111331111111
+"""
+
+APP = AppInfo("Safari DOS", "Start apps, manage files", build, art=ART)
 
 
 def main() -> None:
-    run(build(Path(sys.argv[1]) if len(sys.argv) > 1 else None))
+    run(APP.start(Path(sys.argv[1]) if len(sys.argv) > 1 else None))

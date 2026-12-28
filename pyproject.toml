@@ -17,7 +17,8 @@ classifiers = [
 dependencies = [
     "keyring>=25.0",  # Safari Fed: tokens live in the system credential store
     "mastodon-py>=2.4.0",  # Safari Fed
-    "markdown-it-py>=4.0",  # Safari Writer: preview and HTML
+    "requests>=2.32",  # Safari Reader: Project Gutenberg
+    "markdown-it-py>=4.0",  # previews and HTML
     "pyenchant>=3.3.0",  # Safari Writer: spelling
     "pygame-ce>=2.5.9",
     "send2trash>=2.1.0",  # Safari DOS: delete means the recycle bin
@@ -29,6 +30,8 @@ safari = "safari_apps.dos.app:main"
 safari-write = "safari_apps.writer.app:main"
 safari-fed = "safari_apps.fed.app:main"
 safari-memo = "safari_apps.memo.app:main"
+safari-file = "safari_apps.cards.app:main"
+safari-widgets = "safari_apps.widgets.app:main"
 safari-reader = "safari_apps.reader.app:main"
 safari-specimen = "safari_apps.specimen.app:main"
 
@@ -36,7 +39,9 @@ safari-specimen = "safari_apps.specimen.app:main"
 dos = "safari_apps.dos.app:APP"
 fed = "safari_apps.fed.app:APP"
 memo = "safari_apps.memo.app:APP"
+cards = "safari_apps.cards.app:APP"
 reader = "safari_apps.reader.app:APP"
+widgets = "safari_apps.widgets.app:APP"
 specimen = "safari_apps.specimen.app:APP"
 writer = "safari_apps.writer.app:APP"
 
@@ -58,6 +63,7 @@ dev = [
     "pytest-randomly>=4.0.1",
     "ruff>=0.11.0",
     "types-Send2Trash",
+    "types-requests",
 ]
 
 [tool.pytest.ini_options]
