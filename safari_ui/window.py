@@ -31,6 +31,7 @@ STRETCH = 1.18
 PAUSE = 2.0  # seconds without a key before the app is told of a pause
 DOUBLE_CLICK = 400  # milliseconds
 WHEEL_LINES = 3
+_WAKE = pygame.event.custom_type()
 LONGEST = 30.0  # tell it anyway after this long, for people who never pause
 
 _NAMES = {
@@ -195,6 +196,12 @@ class _Pointer:
         return None
 
 
+def _wake() -> None:
+    """Called from other threads, so that the loop looks for finished work."""
+    with contextlib.suppress(pygame.error):  # the window may be gone already
+        pygame.event.post(pygame.Event(_WAKE))
+
+
 def _open_window(size: tuple[int, int] | None) -> pygame.Surface:
     if size is None:
         return pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
@@ -258,6 +265,8 @@ class _Session:
         """Returns whether the screen may have changed."""
         if event.type == pygame.QUIT:
             self.app.quit()
+        elif event.type == _WAKE:
+            self.app.collect()
         elif event.type in (pygame.VIDEORESIZE, pygame.VIDEOEXPOSE):
             if event.type == pygame.VIDEORESIZE and not self.fullscreen:
                 self.size = event.size
@@ -287,6 +296,8 @@ def run(app: App) -> None:
         pygame.display.set_caption(app.name)
         session = _Session(app)
         app.clipboard = _SystemClipboard()
+        app.wake = _wake
+        app.collect()
         pygame.key.set_repeat(400, 35)
         pygame.key.start_text_input()
         while app.running:

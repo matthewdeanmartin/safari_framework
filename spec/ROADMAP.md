@@ -25,6 +25,7 @@ Atari. Two things are built side by side:
 | 2026-12-28 | Writer handles `.txt` and `.md` and exports HTML. `.sfw` is dropped; no typesetting, no printing of our own. |
 | 2026-12-28 | No mail merge and no dBase. Both cost more than they give. |
 | 2026-12-28 | Modern keys and habits (`^S`, `^C`, SHIFT to select) with Atari looks and flow. |
+| 2026-12-28 | No `.env` files. Secrets live in the system credential store, or arrive through `keynest run`. |
 | 2026-12-28 | Mouse yes. Joysticks and other rare hardware no. |
 
 ## Milestones
@@ -78,26 +79,23 @@ Plan, formats and the keep/change/drop list: [WRITER.md](WRITER.md). Grows out o
 - [x] Preview, heading list, HTML export opened in the browser, which does the printing.
 - [ ] Exit test: something real written, checked and printed.
 
-### 5. Background work
+### 5. Background work (built 2026-12-28)
 
-Fed cannot exist without it.
+- [x] `self.work(label, job, then)`: slow jobs in a thread, a label on the message line, errors shown,
+  results dropped if the user has left.
+- [x] Emoji, fancy letters and scripts the font lacks: `plain(text)`.
 
-- [ ] Run a job without freezing the window: progress, cancel, errors shown with `say`.
-- [ ] A policy for emoji and Chinese, Japanese and Korean text. Mastodon is full of both.
+### 6. Safari Fed
 
-### 6. Safari Fed: a daily Mastodon client
+Plan, and what was kept or dropped from the old one: [FED.md](FED.md).
 
-The second app, and the one that exercises everything: long lists, reading,
-writing, accounts, a slow network and other people's text. Text first, manual refresh, no
-algorithmic feed. Starts from the prototype and from the Textual-free modules of `safari_fed`
-(`client`, `config`, `state`, `services`).
-
-- [ ] Keep/change/drop review of the old Fed, including its unfinished sprints 10 and 11.
-- [ ] Read-only first: sign in, home, mentions, catch up from where you left off, older posts.
-- [ ] Threads and profiles.
-- [ ] Then writing: reply, post, favorite, boost, save. Tested against a mock server, never by
-  posting to a real account.
-- [ ] Links open in the browser; images appear as their descriptions.
+- [x] Read-only (built 2026-12-28): sign in and out, home, mentions, saved, older posts, threads, read
+  marks, server filters. Tested against `mastodon_mock`.
+- [ ] The maintainer reads with a real account and says what grates.
+- [ ] Profiles, search and hashtags; notices.
+- [ ] Writing: reply, post, favorite, boost, save, with a wider permission. Never tested by posting to a
+  real account.
+- [ ] Calm: quiet rules, session budget.
 - [ ] Exit test: a week of using it instead of the web client.
 
 ### 7. Safari Reader: books and documents

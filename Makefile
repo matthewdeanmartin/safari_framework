@@ -20,7 +20,7 @@ run: ## Start Safari DOS, which launches everything else
 run-writer: ## Word processor
 	@uv run safari-write
 
-run-fed: ## Mastodon client prototype: invented posts, no network
+run-fed: ## Mastodon reader, with a demo that needs no account
 	@uv run safari-fed
 
 run-specimen: ## Font, inverse video and block graphics

@@ -35,6 +35,11 @@ If an app needs something the framework lacks, do not work around it in the app.
   limits are the product.
 - Update `APP_GUIDE.md` and `template/` with any API change.
 
+## Secrets
+
+No `.env` files, ever: see "Secrets" in [spec/FED.md](spec/FED.md). Do not open or print a user's
+tokens. Tests use a fake credential store and `mastodon_mock`, never a real account.
+
 ## Workflow
 
 - `make check` before calling work done. `make` lists the jobs.

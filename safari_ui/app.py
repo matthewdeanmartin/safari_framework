@@ -7,10 +7,12 @@ message line and the key bar. A screen only ever draws in the 21 rows between.
 from __future__ import annotations
 
 import contextlib
+import threading
 import traceback
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
+from queue import Empty, SimpleQueue
 from typing import Any, ClassVar
 
 from safari_ui.folders import data_folder
@@ -63,6 +65,8 @@ class Screen:
 
     _commands: ClassVar[dict[str, tuple[str, str]]] = {}
     _app: App | None = None
+    _working = ""  # what a background job is doing, for the message line
+    _job = 0  # the number of the latest job; results of older ones are dropped
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
@@ -123,6 +127,31 @@ class Screen:
     def say(self, message: str) -> None:
         """Show a message until the next key press."""
         self.app.message = message
+
+    def work[T](
+        self,
+        label: str,
+        job: Callable[[], T],
+        then: Callable[[T], None],
+        failed: Callable[[Exception], None] | None = None,
+    ) -> None:
+        """Do something slow without freezing the screen.
+
+        ``job()`` runs in a thread: it must not touch screens, only return a result.
+        ``then(result)`` runs back here. Errors go to ``failed``, or are shown. The
+        label, such as "Fetching posts", stays on the message line meanwhile. If the
+        user leaves the screen, the result is dropped.
+        """
+        if self._working:
+            self.say(f"Still busy: {self._working}")
+            return
+        self._job += 1
+        self._working = label
+        self.app._start(self, self._job, job, then, failed)
+
+    @property
+    def busy(self) -> bool:
+        return bool(self._working)
 
     def ask(self, question: str, then: Callable[[str], None], value: str = "") -> None:
         """Ask for a line of text on the message line."""
@@ -244,6 +273,9 @@ class App:
         self._grid = Grid(columns)
         self._held: tuple[Area, MouseHandler] | None = None
         self._guest: App | None = None
+        self._done: SimpleQueue[Callable[[], None]] = SimpleQueue()
+        self.wake: Callable[[], None] = lambda: None
+        """Called from a thread when a job is done. The window sets it."""
         self._leaving = False  # the window was closed while a guest was running
         self.open(root)
 
@@ -287,12 +319,50 @@ class App:
         if then is not None and result is not None:
             then(result)
 
+    # -- background work ------------------------------------------------
+
+    def _start(
+        self,
+        screen: Screen,
+        number: int,
+        job: Callable[[], Any],
+        then: Then,
+        failed: Callable[[Exception], None] | None,
+    ) -> None:
+        def finish(act: Callable[[], None]) -> None:
+            if screen in self.screens and screen._job == number:
+                screen._working = ""
+                act()
+
+        def run() -> None:
+            try:
+                act = partial(then, job())
+            except Exception as error:  # noqa: BLE001 - reported on the screen
+                show = failed or (lambda e: screen.say(str(e) or type(e).__name__))
+                act = partial(show, error)
+            self._done.put(partial(finish, act))
+            self.wake()
+
+        # A daemon thread cannot keep the program from closing.
+        threading.Thread(target=run, daemon=True).start()
+
+    def collect(self) -> None:
+        """Hand finished jobs to their screens. The window calls this after wake."""
+        self._hand_over(App.collect)
+        while True:
+            try:
+                act = self._done.get_nowait()
+            except Empty:
+                return
+            act()
+
     # -- launching other apps --------------------------------------------
 
     def launch(self, guest: App) -> None:
         """Run another app in this window. When it quits, this one is back."""
         guest.display = self.display
         guest.clipboard = self.clipboard
+        guest.wake = lambda: self.wake()
         self._guest = guest
 
     def _hand_over(self, act: Callable[[App], object]) -> None:
@@ -429,7 +499,8 @@ class App:
             grid.handlers.clear()  # the page below is only there to be seen
             top.draw(line)
         else:
-            line.text(0, 0, elide(self.message, line.width))
+            working = f"{page._working}..." if page._working else ""
+            line.text(0, 0, elide(self.message or working, line.width))
         self._draw_keys(area.sub(0, ROWS - 1, area.width, 1), top)
         return grid
 

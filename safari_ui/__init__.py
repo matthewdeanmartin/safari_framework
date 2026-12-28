@@ -12,6 +12,7 @@ from safari_ui.keys import Key
 from safari_ui.kit import EditorScreen, Menu, Picker
 from safari_ui.mouse import Mouse
 from safari_ui.parts import LineEdit, LineFormat, ListBox, Paragraph, TextEdit, TextView
+from safari_ui.plain import plain
 
 __all__ = [
     "App",
@@ -37,6 +38,7 @@ __all__ = [
     "data_folder",
     "elide",
     "installed_apps",
+    "plain",
     "run",
 ]
 

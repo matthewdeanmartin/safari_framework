@@ -12,7 +12,7 @@ def editor(text, columns=80):
 
 
 def test_click_selects_and_double_click_opens():
-    robot = Robot(build_fed()).click("Mentions")
+    robot = Robot(build_fed()).press("d").click("Mentions")
     assert robot.inverse[0].startswith("Mentions")
     robot.click("Mentions", clicks=2)
     assert robot.lines[0].startswith(" Mentions")
@@ -25,15 +25,15 @@ def test_click_below_a_list_does_nothing():
 
 
 def test_key_bar_is_clickable():
-    robot = Robot(build_fed()).click("Compose")
-    assert robot.lines[0].startswith(" New post")
+    robot = Robot(build_fed()).press("d").click("Open")
+    assert robot.lines[0].startswith(" Home")
     robot.click("Back")
     assert robot.lines[0].startswith(" Safari Fed")
 
 
 def test_a_question_blocks_the_page_below():
     robot = Robot(build_fed()).press("esc")
-    robot.click("Mentions", clicks=2)
+    robot.click("Demo", clicks=2)
     assert robot.lines[22] == "Quit Safari Fed?"
     robot.click("No")
     assert robot.app.running

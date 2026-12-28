@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 from safari_ui.app import App
 from safari_ui.keys import Key
 from safari_ui.mouse import Mouse
@@ -24,6 +26,17 @@ class Robot:
             if self.app.running:
                 self.app.render()  # parts learn their size by being drawn
         return self
+
+    def wait(self, seconds: float = 10) -> Robot:
+        """Wait until no screen is waiting for a background job."""
+        end = time.monotonic() + seconds
+        while True:
+            self.app.collect()
+            if not any(screen.busy for screen in self.app.front.screens):
+                return self
+            if time.monotonic() > end:
+                raise TimeoutError("a background job did not finish")
+            time.sleep(0.005)
 
     def type(self, text: str) -> Robot:
         return self.press(*["enter" if char == "\n" else char for char in text])

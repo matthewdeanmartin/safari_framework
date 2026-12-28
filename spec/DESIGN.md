@@ -3,8 +3,8 @@
 _Draft 1, 2026-12-28. Mark it up._
 
 Why Safari apps look and behave as they do, for anyone, human or LLM, designing one.
-`safari_ui/APP_GUIDE.md` is the short how-to. The screens below are from the Safari Fed prototype
-(`make run-fed`), with empty rows left out.
+`safari_ui/APP_GUIDE.md` is the short how-to. The screens below are from Safari Fed
+(`make run-fed`, then D for the demo), with empty rows left out.
 
 ## The idea
 

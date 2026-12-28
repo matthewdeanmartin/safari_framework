@@ -108,6 +108,8 @@ def main() -> None:
 | Report a result or an error | `self.say("Saved")` |
 | Open another screen | `self.open(screen, then)`; `then(result)` is skipped if the user backs out |
 | Finish, returning something | `self.close(result)`; a result of `None` means backed out |
+| Do something slow | `self.work("Fetching", job, then)`: `job()` runs in a thread and only returns a result; `then(result)` runs on the screen |
+| Show text from the internet | `plain(text)`: names for emoji, notes for scripts the font lacks |
 | Keep a recovery copy | override `idle()` (the user paused) and `closed()` (they left on purpose) |
 | Find a place for the app's own files | `data_folder("recipes")` |
 | Protect unsaved work | override `unsaved()`; the framework does the asking |
@@ -139,11 +141,15 @@ long, `area.style(x, y, width, "bold")` for the words of documents, and `column(
    error, such as a missing file, escape.
 9. **Keep logic out of screens.** Files, parsing and sums go in their own module without
    `safari_ui`.
-10. **`app.py` has `build(path=None) -> App`, `main()` and `APP = AppInfo(...)`.** `build()` works
+10. **Never freeze.** Anything that waits, such as the network, goes through `work`. In tests, call
+    `robot.wait()`.
+11. **No secrets in files.** Use the `keyring` package, or read environment variables. Never read
+    `.env`.
+12. **`app.py` has `build(path=None) -> App`, `main()` and `APP = AppInfo(...)`.** `build()` works
     without arguments and changes nothing. `path` is a file or folder to open.
-11. **The first menu offers `F11  Full screen`** with `self.full_screen`, and `Q  Quit`.
+13. **The first menu offers `F11  Full screen`** with `self.full_screen`, and `Q  Quit`.
 
-`safari-ui check` tests rules 1, 2, 4 and 10, label length, and that shared keys keep their meaning.
+`safari-ui check` tests rules 1, 2, 4 and 12, label length, and that shared keys keep their meaning.
 It sees the first screen and whatever the optional `samples()` in `app.py` returns: a list of your
 other screens, filled with invented data and touching no files or network. Write one. It also lets
 you look at a deep screen directly: `safari-ui look safari_apps.recipes --sample 2`.
