@@ -1,0 +1,49 @@
+"""{{title}}: say in one line what this app is for."""
+
+from __future__ import annotations
+
+from safari_ui import App, Choice, Menu, Reader, Screen, run
+
+__all__ = ["build", "main", "samples"]
+
+
+class Greeting(Reader):
+    help_text = "Says hello."
+
+    def __init__(self, name: str) -> None:
+        super().__init__("Hello", f"Hello, {name}.")
+
+
+class MainMenu(Menu):
+    help_text = "Say here what {{title}} does and how to begin."
+
+    def __init__(self) -> None:
+        super().__init__(
+            "{{title}}",
+            [
+                Choice("H", "Say hello", self.hello),
+                Choice("Q", "Quit", self.quit),
+            ],
+        )
+
+    def hello(self) -> None:
+        self.ask("Your name?", self.greet)
+
+    def greet(self, name: str) -> None:
+        self.open(Greeting(name))
+
+    def quit(self) -> None:
+        self.app.quit()
+
+
+def samples() -> list[Screen]:
+    """Screens with invented data, for `safari-ui check` and design review."""
+    return [Greeting("A. Tari")]
+
+
+def build() -> App:
+    return App("{{title}}", MainMenu())
+
+
+def main() -> None:
+    run(build())

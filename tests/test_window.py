@@ -1,0 +1,202 @@
+"""Pixels and key translation. Needs no display."""
+
+import pygame
+import pytest
+
+from safari_ui import App, EditorScreen, Reader, window
+from safari_ui.font import glyph, has_glyph
+from safari_ui.palette import PALETTES
+from safari_ui.settings import Settings
+from safari_ui.window import _to_key, paint, save_png
+
+
+def test_every_everyday_character_has_a_glyph():
+    wanted = [chr(c) for c in (*range(32, 127), *range(0xA1, 0x180))]
+    wanted += "“”‘’–—…•€←↑→↓≠█▀▄◢◣◤◥♠♥♦♣🬀"
+    assert [c for c in wanted if not has_glyph(c)] == []
+
+
+def test_missing_glyph_is_a_box():
+    assert glyph("漢", 8) == glyph("字", 8) != glyph(" ", 8)
+
+
+@pytest.mark.parametrize(("columns", "size"), [(40, (320, 192)), (80, (640, 384))])
+def test_paint(columns, size):
+    app = App("T", Reader("T", "█"), columns=columns)
+    surface = paint(app.render(), app.palette)
+    assert surface.get_size() == size
+    height = size[1] // 24
+    assert surface.get_at((0, height))[:3] == app.palette.ink
+    assert surface.get_at((8, height))[:3] == app.palette.paper
+
+
+def test_window_loop_runs_and_quits(monkeypatch):
+    """The real loop, on SDL's dummy display."""
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    pygame.display.quit()
+    app = App("T", EditorScreen("T"))
+    opened = window._open_window
+
+    def open_then_type(size):
+        surface = opened(size)
+        for event in (
+            pygame.Event(pygame.TEXTINPUT, text="hi"),
+            pygame.Event(pygame.KEYDOWN, key=pygame.K_F9, mod=0),
+            pygame.Event(pygame.QUIT),
+            pygame.Event(pygame.TEXTINPUT, text="y"),
+            pygame.Event(pygame.TEXTINPUT, text="z"),  # after the end: ignored
+        ):
+            pygame.event.post(event)
+        return surface
+
+    monkeypatch.setattr(window, "_open_window", open_then_type)
+    window.run(app)
+    assert app.screens[0].editor.text == "hi"
+    assert app.columns == 40
+    assert not app.running
+
+
+def test_save_png(tmp_path):
+    save_png(App("T", Reader("T", "x")), tmp_path / "x.png")
+    assert (tmp_path / "x.png").stat().st_size > 100
+
+
+def key(code, mod=0):
+    return _to_key(pygame.Event(pygame.KEYDOWN, key=code, mod=mod))
+
+
+def test_key_translation():
+    assert key(pygame.K_s, pygame.KMOD_LCTRL).name == "ctrl+s"
+    assert key(pygame.K_h, pygame.KMOD_LCTRL).name == "ctrl+h"  # not backspace
+    assert key(pygame.K_LEFT, pygame.KMOD_LSHIFT).name == "shift+left"
+    assert key(pygame.K_BACKSPACE, pygame.KMOD_LSHIFT).name == "backspace"
+    assert key(pygame.K_a) is None  # arrives as text instead
+    assert key(pygame.K_q, pygame.KMOD_LCTRL | pygame.KMOD_RALT) is None  # AltGr
+    typed = _to_key(pygame.Event(pygame.TEXTINPUT, text="é"))
+    assert (typed.name, typed.text) == ("é", "é")
+
+
+def luminance(rgb):
+    parts = [c / 255 for c in rgb]
+    r, g, b = [
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts
+    ]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+@pytest.mark.parametrize("palette", PALETTES, ids=lambda p: p.name)
+def test_palettes_are_readable(palette):
+    dark, light = sorted([luminance(palette.paper), luminance(palette.ink)])
+    assert (light + 0.05) / (dark + 0.05) >= 4.5
+
+
+def test_a_pause_is_reported_once(monkeypatch):
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    pygame.display.quit()
+    pauses = []
+
+    class Watcher(EditorScreen):
+        def idle(self):
+            pauses.append(self.editor.text)
+            pygame.event.post(pygame.Event(pygame.QUIT))
+
+        def unsaved(self):
+            return False
+
+    monkeypatch.setattr(window, "PAUSE", 0.05)
+    opened = window._open_window
+
+    def open_then_type(size):
+        surface = opened(size)
+        pygame.event.post(pygame.Event(pygame.TEXTINPUT, text="hi"))
+        return surface
+
+    monkeypatch.setattr(window, "_open_window", open_then_type)
+    window.run(App("T", Watcher("T")))
+    assert pauses == ["hi"]
+
+
+def test_bold_adds_ink_and_underline_fills_the_last_row():
+    app = App("T", Reader("T", "l"))
+    grid = app.render()
+
+    def ink():
+        surface = paint(grid, app.palette)
+        cells = [(x, y) for x in range(8) for y in range(16, 32)]
+        return sum(surface.get_at(at)[:3] == app.palette.ink for at in cells)
+
+    plain = ink()
+    grid.styles[1][0] = "bold"
+    assert ink() > plain
+    grid.styles[1][0] = "underline"
+    assert ink() == plain + 8
+
+
+@pytest.mark.parametrize(
+    ("columns", "screen", "expected"),
+    [
+        (80, (1920, 1080), (15, 3)),  # these three fill the screen exactly
+        (80, (2560, 1440), (15, 4)),
+        (80, (3840, 2160), (15, 6)),
+        (80, (1920, 1200), (16, 3)),
+        (80, (1344, 832), (16, 2)),
+        (40, (1920, 1080), (8, 5)),
+        (80, (300, 200), (16, 1)),
+    ],
+)
+def test_fit(columns, screen, expected):
+    assert window.fit(columns, *screen) == expected
+
+
+def test_shorter_letters_keep_the_baseline_and_lose_no_marks():
+    for char in map(chr, (*range(33, 127), *range(0xC0, 0x180))):
+        tall, short = glyph(char, 16), glyph(char, 15)
+        assert len(short) == 15
+        assert tall[13:] == short[12:], char  # below the baseline nothing moves
+        assert bool(tall[0]) <= any(short[:2]), char
+
+
+def test_blocks_still_meet_when_shorter():
+    upper, lower = glyph("▀", 15), glyph("▄", 15)
+    assert [a ^ b for a, b in zip(upper, lower, strict=True)] == [0xFF] * 15
+
+
+def test_settings_are_remembered(monkeypatch, private_home):
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    pygame.display.quit()
+    opened = window._open_window
+
+    def open_then_press(size):
+        surface = opened(size)
+        for code in (pygame.K_F9, pygame.K_F10):
+            pygame.event.post(pygame.Event(pygame.KEYDOWN, key=code, mod=0))
+        pygame.event.post(pygame.Event(pygame.QUIT))
+        return surface
+
+    monkeypatch.setattr(window, "_open_window", open_then_press)
+    window.run(App("One", Reader("T", "")))
+    saved = Settings.load()
+    assert (saved.columns, saved.colors) == (40, PALETTES[1].name)
+
+    monkeypatch.setattr(window, "_open_window", opened)
+    pygame.display.init()
+    other = App("Two", Reader("T", ""))
+    window._Session(other)
+    assert (other.columns, other.palette) == (40, PALETTES[1])
+
+
+@pytest.mark.parametrize("text", ["", "[]", '{"columns": 50}', '{"odd": 1}'])
+def test_damaged_settings_are_ignored(private_home, text):
+    (private_home / "shared").mkdir()
+    (private_home / "shared" / "settings.json").write_text(text)
+    assert Settings.load() is None
+
+
+def test_pixels_become_characters_and_double_clicks_are_counted(monkeypatch):
+    monkeypatch.setattr(pygame.time, "get_ticks", lambda: 1000)
+    view = window._View(pygame.Rect(32, 32, 1280, 768), (16, 32))
+    pointer = window._Pointer()
+    press = pygame.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(32 + 16 * 5, 32 + 40))
+    first, second, third = [pointer.read(press, view) for _ in range(3)]
+    assert (first.x, first.y) == (5, 1)
+    assert [first.clicks, second.clicks, third.clicks] == [1, 2, 1]

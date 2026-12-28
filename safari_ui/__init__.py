@@ -1,0 +1,44 @@
+"""Safari UI: a framework for apps that feel like pre-GEM Atari software.
+
+Everything an app needs is imported from here. See ``APP_GUIDE.md`` in this
+package, or run ``safari-ui guide``.
+"""
+
+from safari_ui.app import App, Choice, Reader, Screen, command
+from safari_ui.folders import data_folder
+from safari_ui.grid import Area, Style, column, elide
+from safari_ui.keys import Key
+from safari_ui.kit import EditorScreen, Menu, Picker
+from safari_ui.mouse import Mouse
+from safari_ui.parts import LineEdit, LineFormat, ListBox, TextEdit, TextView
+
+__all__ = [
+    "App",
+    "Area",
+    "Choice",
+    "EditorScreen",
+    "Key",
+    "LineEdit",
+    "LineFormat",
+    "ListBox",
+    "Menu",
+    "Mouse",
+    "Picker",
+    "Reader",
+    "Screen",
+    "Style",
+    "TextEdit",
+    "TextView",
+    "column",
+    "command",
+    "data_folder",
+    "elide",
+    "run",
+]
+
+
+def run(app: App) -> None:
+    """Open a window and run the app until it quits."""
+    from safari_ui.window import run as run_window  # pygame only when needed
+
+    run_window(app)

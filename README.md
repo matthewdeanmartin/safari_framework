@@ -1,2 +1,31 @@
 # safari_framework
-UI framework for making Atari apps (pre-GEM)
+
+A UI framework for making apps that feel like pre-GEM Atari software: 24 rows, 40 or 80 columns,
+two colors, inverse video and a keyboard, with a modern computer underneath. It opens its own
+window, so there is no terminal involved.
+
+This is a proof of concept.
+
+```bash
+make install
+make run            # Safari Writer, for .txt and .md files
+make run-fed        # Safari Fed, a Mastodon client prototype (invented posts, no network)
+make run-disk       # Safari Disk, a folder browser
+make run-specimen   # the font and block graphics
+```
+
+F1 is help, ESC goes back, F9 switches between 40 and 80 columns, F10 changes colors, F11 is full
+screen.
+
+- `safari_ui/` is the framework.
+- `safari_apps/` holds the apps.
+
+## Make your own
+
+Tell your LLM: *"Read safari_ui/APP_GUIDE.md and make me an app that ..."*, or run
+`make new-app NAME=recipes` and edit the result.
+
+## Credits
+
+The font is [Unscii](http://viznut.fi/unscii/) by Viznut (public domain), with a few glyphs of our
+own.

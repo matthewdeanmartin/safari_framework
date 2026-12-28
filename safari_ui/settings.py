@@ -1,0 +1,37 @@
+"""What the user chose with F9, F10 and F11. Shared by every Safari app."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass
+
+from safari_ui.folders import data_folder
+from safari_ui.palette import PALETTES
+
+__all__ = ["Settings"]
+
+
+@dataclass
+class Settings:
+    columns: int = 80
+    colors: str = PALETTES[0].name
+    fullscreen: bool = False
+
+    @classmethod
+    def load(cls) -> Settings | None:
+        """The saved settings, or None if there are none or they make no sense."""
+        try:
+            text = (data_folder("shared") / "settings.json").read_text(encoding="utf-8")
+            found = cls(**json.loads(text))
+        except OSError, ValueError, TypeError:
+            return None
+        names = [palette.name for palette in PALETTES]
+        if found.columns not in (40, 80) or found.colors not in names:
+            return None
+        return found
+
+    def save(self) -> None:
+        folder = data_folder("shared")
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / "settings.json"
+        path.write_text(json.dumps(asdict(self), indent=2), encoding="utf-8")

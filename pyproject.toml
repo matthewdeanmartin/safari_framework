@@ -1,0 +1,58 @@
+[project]
+name = "safari-framework"
+version = "0.1.0"
+description = "A UI framework for apps that feel like pre-GEM Atari software, plus sample apps"
+requires-python = ">=3.15"
+authors = [
+    { name = "Matthew Martin", email = "matthewdeanmartin@gmail.com" },
+]
+license = { text = "MIT" }
+readme = "README.md"
+keywords = ["atari", "retrocomputing", "ui-framework", "pygame"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = ["pygame-ce>=2.5.9"]
+
+[project.scripts]
+safari-ui = "safari_ui.cli:main"
+safari-write = "safari_apps.writer.app:main"
+safari-fed = "safari_apps.fed.app:main"
+safari-disk = "safari_apps.disk.app:main"
+safari-specimen = "safari_apps.specimen.app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["safari_ui", "safari_apps"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/safari_ui", "/safari_apps", "/tests", "/README.md", "/LICENSE"]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.19.0",
+    "pytest>=8.0.0",
+    "pytest-randomly>=4.0.1",
+    "ruff>=0.11.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.15"
+files = ["safari_ui", "safari_apps"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+strict_equality = true
+warn_return_any = true
+warn_redundant_casts = true
+warn_unreachable = true
+warn_unused_ignores = true
+show_error_codes = true

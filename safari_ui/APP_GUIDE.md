@@ -1,0 +1,160 @@
+# Writing a Safari app
+
+This is for people and LLMs. Follow it and your app will fit in with the others.
+
+## The machine
+
+- A fixed screen: 80x24 or 40x24 characters. The user switches with F9 at any time.
+- One paper color and one ink color, chosen by the user. Emphasis is **inverse video**.
+- Keyboard first. The mouse works too, and you write nothing for it: lists, text, prompts and the
+  key bar handle it themselves. Never add something that only a mouse can do.
+- Text is ordinary Unicode, one cell per character. Characters missing from the font
+  (emoji, Chinese, Japanese, Korean) show as an empty box.
+
+Memory, speed, files and the network are a modern computer's. Use them freely.
+
+## The frame
+
+| Row | Owner | Holds |
+|---|---|---|
+| 0 | framework | title bar: `title` on the left, `status()` on the right |
+| 1-21 | **your screen** | the body, passed to `draw(area)` |
+| 22 | framework | messages (`say`) and questions (`ask`, `confirm`) |
+| 23 | framework | key bar, written from your `@command`s |
+
+F1, ESC, F9, F10 and F11 belong to the framework. ESC always goes back. F1 help is
+written for you from `help_text` and your commands.
+
+## Start
+
+```bash
+make new-app NAME=recipes            # creates safari_apps/recipes
+uv run safari-ui look safari_apps.recipes down enter               # see it as text
+uv run safari-ui look safari_apps.recipes --columns 40 --png x.png # see it as pixels
+uv run safari-ui check safari_apps.recipes                         # house rules
+uv run python -m safari_apps.recipes                               # use it
+```
+
+`look` really runs the app: keys that save or delete files do so.
+
+## A whole app
+
+```python
+from safari_ui import App, Area, Key, ListBox, Screen, command, run
+
+
+class Shopping(Screen):
+    title = "Shopping"
+    help_text = "Keep a list. It is forgotten when you quit."
+
+    def __init__(self) -> None:
+        self.list = ListBox(["Eggs", "Floppy disks"])
+
+    def draw(self, area: Area) -> None:
+        self.list.draw(area)
+
+    def on_key(self, key: Key) -> None:
+        self.list.on_key(key)
+
+    @command("a", "Add")
+    def add(self) -> None:
+        self.ask("Add what?", self.added)
+
+    def added(self, item: str) -> None:
+        self.list.items.append(item)
+        self.say(f"Added {item}")
+
+    @command("d", "Delete")
+    def delete(self) -> None:
+        if self.list.items:
+            self.confirm("Delete this item?", self.deleted)
+
+    def deleted(self) -> None:
+        del self.list.items[self.list.index]
+        self.list.set_items(self.list.items, self.list.index)
+
+
+def build() -> App:
+    return App("Shopping", Shopping())
+
+
+def main() -> None:
+    run(build())
+```
+
+## What to use
+
+**Whole screens.** Reach for these first.
+
+| Need | Use |
+|---|---|
+| A list of things to do | `Menu(title, [Choice("C", "Create", self.create)])` |
+| Choose one of many | `self.open(Picker(title, names), self.chosen)` |
+| Show text | `self.open(Reader(title, text))` |
+| Edit text | subclass `EditorScreen`, add a `ctrl+s` command, clear `editor.modified` |
+
+**On any screen.**
+
+| Need | Use |
+|---|---|
+| Ask for a line of text | `self.ask("Name?", self.named)` |
+| Ask with a few answers | `self.choose("Replace?", [Choice("Y", "Yes", self.yes), ...])` |
+| Ask yes or no | `self.confirm("Delete it?", self.delete)` (runs only on yes) |
+| Report a result or an error | `self.say("Saved")` |
+| Open another screen | `self.open(screen, then)`; `then(result)` is skipped if the user backs out |
+| Finish, returning something | `self.close(result)`; a result of `None` means backed out |
+| Keep a recovery copy | override `idle()` (the user paused) and `closed()` (they left on purpose) |
+| Find a place for the app's own files | `data_folder("recipes")` |
+| Protect unsaved work | override `unsaved()`; the framework does the asking |
+
+**Parts**, for your own screens: `ListBox`, `TextView`, `TextEdit`, `LineEdit`. Each has
+`draw(area)` and `on_key(key)`. `ListBox(items, row=f)` holds any objects; `f(item, width)` returns
+the line to show, so columns adapt to the screen. `list.selected` is the chosen item or `None`.
+
+An area you draw yourself can take the mouse with `area.mouse(handler)`; the handler gets a `Mouse`
+and returns True to have RETURN pressed as well.
+
+**Drawing**: `area.text(x, y, s, inverse=False)`, `area.center(y, s)`, `area.right(y, s)`,
+`area.flip(x, y, width)`, `area.sub(x, y, w, h)`, `elide(s, width)` for text that may be too
+long, `area.style(x, y, width, "bold")` for the words of documents, and `column(s, width)` to pad or shorten it to an exact width. Block graphics are ordinary characters: `█ ▄ ▀ ◢ ◣ ♥` and U+1FB00 onwards.
+
+## House rules
+
+1. **Import only from `safari_ui`**, never from its submodules, pygame or another toolkit.
+2. **Apps never import each other.** Shared things move into `safari_ui`.
+3. **`draw` only draws.** Change state in commands and `on_key`.
+4. **Everything works at 40 columns.** Use `area.width`; never assume 80.
+5. **No boxes, panels, sidebars, toolbars, pop-ups or splash art.** One screen, one job. If it
+   does not fit, open another screen.
+6. **Every action is a `@command`** or a menu choice, so the user can find it. Use letters on
+   lists and menus, `ctrl+` letters where the user types. Common keys: `^S` save, `^F` find,
+   `^RETURN` send.
+7. **Labels are one or two words.** Messages are one short sentence, without an exclamation mark.
+8. **Ask before destroying anything.** Report failures with `say`; never let an expected
+   error, such as a missing file, escape.
+9. **Keep logic out of screens.** Files, parsing and sums go in their own module without
+   `safari_ui`.
+10. **`app.py` has `build() -> App` and `main()`.** `build()` needs no arguments and changes
+    nothing.
+
+`safari-ui check` tests rules 1, 2, 4 and 10, label length, and that shared keys keep their meaning.
+It sees the first screen and whatever the optional `samples()` in `app.py` returns: a list of your
+other screens, filled with invented data and touching no files or network. Write one. It also lets
+you look at a deep screen directly: `safari-ui look safari_apps.recipes --sample 2`.
+
+The reasons behind the rules, the full key table and worked examples are in `spec/DESIGN.md` of the
+safari_framework repository.
+
+## Tests
+
+```python
+from safari_ui.testing import Robot
+
+
+def test_add():
+    robot = Robot(build()).press("a").type("Tea").press("enter")
+    assert "Tea" in robot.text
+```
+
+`robot.lines[1]` is the first body row and `robot.lines[22]` the message line. Tests are the one
+place that may import `safari_ui.testing`.
