@@ -69,6 +69,8 @@ class Screen:
 
     frames = 0
     """How many times a second ``tick`` is called while this screen is in front."""
+    frame = True
+    """False: no title, no key bar, and all 24 rows for ``draw``. For showing, not for working."""
     ask_to_quit = True
     """Whether ESC on an app's first screen asks before quitting."""
 
@@ -615,6 +617,14 @@ class App:
             grid.picture = picture
             return grid
 
+        if not page.frame:
+            page.draw(area)
+            if isinstance(top, LineScreen) or self.message:
+                self._draw_line(area, page, top)
+            if isinstance(top, LineScreen):
+                self._draw_keys(area.sub(0, ROWS - 1, area.width, 1), top)
+            return grid
+
         status = page.status()
         room = area.width - 2 - (len(status) + 1 if status else 0)
         area.text(1, 0, elide(page.title or self.name, room))
@@ -623,15 +633,21 @@ class App:
         area.flip(0, 0, area.width)
 
         page.draw(area.sub(0, 1, area.width, ROWS - 3))
+        self._draw_line(area, page, top)
+        self._draw_keys(area.sub(0, ROWS - 1, area.width, 1), top)
+        return grid
+
+    def _draw_line(self, area: Area, page: Screen, top: Screen) -> None:
+        """The message, or the question."""
         line = area.sub(0, ROWS - 2, area.width, 1)
+        if not page.frame:
+            line.text(0, 0, " " * area.width)
         if isinstance(top, LineScreen):
-            grid.handlers.clear()  # the page below is only there to be seen
+            self._grid.handlers.clear()  # the page below is only there to be seen
             top.draw(line)
         else:
             working = f"{page._working}..." if page._working else ""
             line.text(0, 0, elide(self.message or working or page.hint(), line.width))
-        self._draw_keys(area.sub(0, ROWS - 1, area.width, 1), top)
-        return grid
 
     def _on_key_bar(self, key: Key, event: Mouse) -> bool:
         if event.kind == "press":
@@ -640,6 +656,7 @@ class App:
 
     def _draw_keys(self, area: Area, screen: Screen) -> None:
         """Fill the key bar with as many commands as fit; F1 lists the rest."""
+        area.text(0, 0, " " * area.width)
         line_screen = isinstance(screen, LineScreen)
         keys = [("esc", "Cancel" if line_screen else "Back")]
         if not line_screen and not isinstance(screen, _Help):

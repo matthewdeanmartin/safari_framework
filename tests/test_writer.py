@@ -6,6 +6,7 @@ import pytest
 
 from safari_apps.writer import files
 from safari_apps.writer.app import build
+from safari_ui import Recovery, file_named
 from safari_ui.testing import Robot
 
 
@@ -34,7 +35,7 @@ def test_save_as_asks_before_replacing(tmp_path):
     (tmp_path / "old.txt").write_text("precious")
     robot = Robot(build()).press("c", "x", "ctrl+w").type("old.txt").press("enter")
     assert robot.lines[22] == "Replace old.txt?"
-    robot.press("n")
+    robot.press("n", "esc")
     assert (tmp_path / "old.txt").read_text() == "precious"
     assert robot.app.screen.unsaved()
 
@@ -222,18 +223,18 @@ def test_export_asks_before_replacing_and_offers_the_browser(tmp_path, monkeypat
 def test_what_is_not_a_file_name_is_refused(tmp_path, name):
     """Found by the monkey: "." ended the app."""
     (tmp_path / "folder").mkdir()
-    for key, start in (("ctrl+s", "Not saved"), ("ctrl+e", "Not exported")):
+    for key in ("ctrl+s", "ctrl+e"):
         robot = write(Robot(build()).press("c"), "words").press(key, "end")
         robot.press(*["backspace"] * 20).type(name).press("enter")
-        assert robot.lines[22].startswith(start)
-        assert robot.lines[1] == "words"
+        assert robot.lines[22] == "That is not a file name"
+        assert robot.press("esc").lines[1] == "words"
 
 
 def test_file_names_get_the_suffix_they_need():
-    assert files.file_named("a", ".md").name == "a.md"
-    assert files.file_named("a.txt", ".md").name == "a.txt"
-    assert files.file_named("v1.2", ".html", (".htm",)).name == "v1.2.html"
-    assert files.file_named("a.HTM", ".html", (".htm",)).name == "a.HTM"
+    assert file_named("a", ".md").name == "a.md"
+    assert file_named("a.txt", ".md").name == "a.txt"
+    assert file_named("v1.2", ".html", (".htm",)).name == "v1.2.html"
+    assert file_named("a.HTM", ".html", (".htm",)).name == "a.HTM"
 
 
 def test_a_document_without_a_path_cannot_be_saved():
@@ -242,7 +243,7 @@ def test_a_document_without_a_path_cannot_be_saved():
 
 
 def test_a_recovery_copy_with_odd_contents_is_refused(tmp_path):
-    copy = files.Recovery(tmp_path, "a")
+    copy = Recovery(tmp_path, "a")
     for newline, text in (("\\r", "x"), ("\\n", 5)):
         copy.path.write_text(
             f'{{"path": null, "text": {text!r}, "newline": "{newline}", "bom": false}}'.replace(
@@ -250,7 +251,7 @@ def test_a_recovery_copy_with_odd_contents_is_refused(tmp_path):
             )
         )
         with pytest.raises(ValueError, match="damaged"):
-            copy.read()
+            files.from_copy(copy.read())
 
 
 def test_recovery_remembers_the_file_and_its_ways(tmp_path):
@@ -266,8 +267,8 @@ def test_recovery_remembers_the_file_and_its_ways(tmp_path):
 
 def test_several_recovery_copies_newest_first(private_home):
     for age, word in ((100, "older"), (50, "newer")):
-        copy = files.Recovery(private_home / "writer" / "recovery")
-        copy.keep(files.Document(Path(word), word))
+        copy = Recovery(private_home / "writer" / "recovery")
+        copy.keep(files.to_copy(files.Document(Path(word), word)))
         then = copy.path.stat().st_mtime - age
         os.utime(copy.path, (then, then))
     robot = Robot(build()).press("r")

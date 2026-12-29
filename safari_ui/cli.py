@@ -37,6 +37,29 @@ def _new(name: str, parent: Path) -> int:
     return 0
 
 
+def _look_at_all(package: str, folder: Path | None) -> None:
+    """What a design review looks at, in one go."""
+    if folder:
+        folder.mkdir(parents=True, exist_ok=True)
+    apps = [build_app(package)]
+    apps += [App("Sample", screen) for screen in build_samples(package)]
+    for number, app in enumerate(apps):
+        for columns in (40, 80):
+            app.columns = columns
+            for part in ("", "help"):
+                Robot(app).press(*(["f1"] if part else []))
+                kind = type(app.screens[0]).__name__
+                name = "-".join(filter(None, (str(number), kind, str(columns), part)))
+                if folder:
+                    from safari_ui.window import save_png
+
+                    save_png(app, folder / f"{name}.png")
+                    print(folder / f"{name}.png")
+                else:
+                    print(f"=== {name}\n{app.render().dump()}\n")
+            Robot(app).press("esc")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="safari-ui", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -57,6 +80,12 @@ def main(argv: list[str] | None = None) -> int:
             sub.add_argument("--columns", type=int, choices=(40, 80), default=80)
             sub.add_argument("--sample", type=int, help="a screen from samples()")
             sub.add_argument("--png", type=Path, help="save an image instead of text")
+            sub.add_argument(
+                "--all",
+                action="store_true",
+                help="the first screen, every sample and their help, at both widths; "
+                "with --png, images in that folder",
+            )
     args = parser.parse_args(argv)
 
     sys.path.insert(0, str(Path.cwd()))
@@ -81,6 +110,8 @@ def main(argv: list[str] | None = None) -> int:
         from safari_ui import run
 
         run(build_app(args.package))
+    elif args.all:
+        _look_at_all(args.package, args.png)
     else:
         if args.sample is None:
             app = build_app(args.package)

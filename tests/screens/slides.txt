@@ -1,0 +1,503 @@
+=== 0 MainMenu, 80 columns
++--------------------------------------------------------------------------------+
+| Safari Slides                                                                  |  inverse: ['Safari Slides']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                           C    Create a deck                                   |  inverse: ['C    Create a deck']
+|                           O    Open a deck                                     |
+|                           T    Try the example                                 |
+|                           R    Recover unsaved work                            |
+|                           F11  Full screen                                     |
+|                           Q    Quit                                            |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Choose  F11  Full screen                          |  inverse: ['F1', 'ESC', 'RETURN', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 0 MainMenu, 40 columns
++----------------------------------------+
+| Safari Slides                          |  inverse: ['Safari Slides']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|       C    Create a deck               |  inverse: ['C    Create a deck']
+|       O    Open a deck                 |
+|       T    Try the example             |
+|       R    Recover unsaved work        |
+|       F11  Full screen                 |
+|       Q    Quit                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Choose    |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 1 DeckScreen, 80 columns
++--------------------------------------------------------------------------------+
+| New deck                                                              4 slides |  inverse: ['New deck                                                              4 slides']
+|  1  The night sky                                                              |  inverse: ['1  The night sky']
+|  2  Finding north                                                              |
+|  3  Your turn                                                                  |
+|  4  Café very very very very very very very very very very very very very very…|
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|C Create   V View   M Move   ^S Save                                            |
+| F1  Help  ESC  Back  RETURN  Edit  C  Create  V  View  M  Move  D  Delete      |  inverse: ['F1', 'ESC', 'RETURN', 'C', 'V', 'M', 'D']
++--------------------------------------------------------------------------------+
+
+=== 1 DeckScreen, 40 columns
++----------------------------------------+
+| New deck                      4 slides |  inverse: ['New deck                      4 slides']
+|  1  The night sky                      |  inverse: ['1  The night sky']
+|  2  Finding north                      |
+|  3  Your turn                          |
+|  4  Café very very very very very very…|
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|C Create   V View   M Move   ^S Save    |
+| F1  Help  ESC  Back  RETURN  Edit      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 2 SlideEditor, 80 columns
++--------------------------------------------------------------------------------+
+| Slide 2                                                                    1:1 |  inverse: ['Slide 2                                                                    1:1']
+|# Finding north                                                                 |  inverse: ['#']
+|                                                                                |
+|Look for the Big Dipper.                                                        |
+|                                                                                |
+|+ Find the two outer stars of the bowl.                                         |
+|+ Follow their line toward Polaris.                                             |
+|                                                                                |
+|Note:                                                                           |
+|Point out the Little Dipper.                                                    |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^S  Keep  ^P  Preview  ^N  Notes  ^F  Find  ^G  Again     |  inverse: ['F1', 'ESC', '^S', '^P', '^N', '^F', '^G']
++--------------------------------------------------------------------------------+
+
+=== 2 SlideEditor, 40 columns
++----------------------------------------+
+| Slide 2                            1:1 |  inverse: ['Slide 2                            1:1']
+|# Finding north                         |  inverse: ['#']
+|                                        |
+|Look for the Big Dipper.                |
+|                                        |
+|+ Find the two outer stars of the bowl. |
+|+ Follow their line toward Polaris.     |
+|                                        |
+|Note:                                   |
+|Point out the Little Dipper.            |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^S  Keep          |  inverse: ['F1', 'ESC', '^S']
++----------------------------------------+
+
+=== 3 Show, 80 columns
++--------------------------------------------------------------------------------+
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                 Finding north                                  |  bold: ['Finding', 'north']
+|                                                                                |
+|                    Look for the Big Dipper.                                    |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
++--------------------------------------------------------------------------------+
+
+=== 3 Show, 40 columns
++----------------------------------------+
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|             Finding north              |  bold: ['Finding', 'north']
+|                                        |
+|  Look for the Big Dipper.              |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
++----------------------------------------+
+
+=== 4 Show, 80 columns
++--------------------------------------------------------------------------------+
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                    Sorting                                     |  bold: ['Sorting']
+|                                                                                |
+|                         # smallest first                                       |
+|                         names.sort()                                           |
+|                                                                                |
+|                       Fast, and stable. See the manual.                        |  bold: ['Fast']  underline: ['stable']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
++--------------------------------------------------------------------------------+
+
+=== 4 Show, 40 columns
++----------------------------------------+
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                Sorting                 |  bold: ['Sorting']
+|                                        |
+|     # smallest first                   |
+|     names.sort()                       |
+|                                        |
+|   Fast, and stable. See the manual.    |  bold: ['Fast']  underline: ['stable']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
++----------------------------------------+
+
+=== 5 Notes, 80 columns
++--------------------------------------------------------------------------------+
+| Notes: Finding north                                                           |  inverse: ['Notes: Finding north']
+|Point out the Little Dipper.                                                    |
+|                                                                                |
+|Next: Your turn                                                                 |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  F11  Full screen                                          |  inverse: ['F1', 'ESC', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 5 Notes, 40 columns
++----------------------------------------+
+| Notes: Finding north                   |  inverse: ['Notes: Finding north']
+|Point out the Little Dipper.            |
+|                                        |
+|Next: Your turn                         |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  F11  Full screen  |  inverse: ['F1', 'ESC', 'F11']
++----------------------------------------+
+
+=== 6 DeckScreen, 80 columns
++--------------------------------------------------------------------------------+
+| New deck                                                              0 slides |  inverse: ['New deck                                                              0 slides']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                 No slides yet                                  |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|C Create the first slide                                                        |
+| F1  Help  ESC  Back  RETURN  Edit  C  Create  V  View  M  Move  D  Delete      |  inverse: ['F1', 'ESC', 'RETURN', 'C', 'V', 'M', 'D']
++--------------------------------------------------------------------------------+
+
+=== 6 DeckScreen, 40 columns
++----------------------------------------+
+| New deck                      0 slides |  inverse: ['New deck                      0 slides']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|             No slides yet              |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|C Create the first slide                |
+| F1  Help  ESC  Back  RETURN  Edit      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 7 SlideEditor, 80 columns
++--------------------------------------------------------------------------------+
+| Slide 1                                                                    1:1 |  inverse: ['Slide 1                                                                    1:1']
+|# An example                                                                    |  inverse: ['#']
+|                                                                                |
+|```                                                                             |
+|print(42)                                                                       |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|Close the code block with ```                                                   |
+| F1  Help  ESC  Back  ^S  Keep  ^P  Preview  ^N  Notes  ^F  Find  ^G  Again     |  inverse: ['F1', 'ESC', '^S', '^P', '^N', '^F', '^G']
++--------------------------------------------------------------------------------+
+
+=== 7 SlideEditor, 40 columns
++----------------------------------------+
+| Slide 1                            1:1 |  inverse: ['Slide 1                            1:1']
+|# An example                            |  inverse: ['#']
+|                                        |
+|```                                     |
+|print(42)                               |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|Close the code block with ```           |
+| F1  Help  ESC  Back  ^S  Keep          |  inverse: ['F1', 'ESC', '^S']
++----------------------------------------+
+
+=== 8 _Help, 80 columns
++--------------------------------------------------------------------------------+
+| Help: Safari Slides                                                            |  inverse: ['Help: Safari Slides']
+|Write and give a talk. Try the example, or open a .slidemd file. A Markdown file|
+|can be opened too, and is saved as a new deck.                                  |
+|                                                                                |
+|This screen                                                                     |
+|  RETURN     Choose                                                             |
+|                                                                                |
+|Everywhere                                                                      |
+|  F1         Help                                                               |
+|  F2         Options                                                            |
+|  ESC        Go back                                                            |
+|  F9         40 or 80 columns                                                   |
+|  F10        Change colors                                                      |
+|  F11        Full screen                                                        |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| ESC  Back                                                                      |  inverse: ['ESC']
++--------------------------------------------------------------------------------+
+
+=== 8 _Help, 40 columns
++----------------------------------------+
+| Help: Safari Slides                    |  inverse: ['Help: Safari Slides']
+|Write and give a talk. Try the example, |
+|or open a .slidemd file. A Markdown file|
+|can be opened too, and is saved as a new|
+|deck.                                   |
+|                                        |
+|This screen                             |
+|  RETURN     Choose                     |
+|                                        |
+|Everywhere                              |
+|  F1         Help                       |
+|  F2         Options                    |
+|  ESC        Go back                    |
+|  F9         40 or 80 columns           |
+|  F10        Change colors              |
+|  F11        Full screen                |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| ESC  Back                              |  inverse: ['ESC']
++----------------------------------------+

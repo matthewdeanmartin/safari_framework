@@ -8,7 +8,19 @@ import sys
 import tempfile
 from pathlib import Path
 
-__all__ = ["data_folder", "write_safely"]
+__all__ = ["data_folder", "file_named", "write_safely"]
+
+
+def file_named(typed: str, suffix: str, others: tuple[str, ...] = ()) -> Path | None:
+    """The file someone typed, with a suffix if they gave none that will do.
+
+    None if it names no file, such as "" or "." or a folder.
+    """
+    path = Path(typed.strip()).expanduser()
+    if not typed.strip() or path.name in ("", "..") or path.is_dir():
+        return None
+    fits = path.suffix.lower() in (suffix, *others) if others else bool(path.suffix)
+    return path if fits else path.with_name(path.name + suffix)
 
 
 def data_folder(app: str) -> Path:

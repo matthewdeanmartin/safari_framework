@@ -16,9 +16,11 @@ CAREFUL = (
     "safari_apps/fed/drafts.py",
     "safari_apps/fed/writing.py",
     "safari_apps/memo/app.py",
+    "safari_apps/slides/deck.py",
     "safari_apps/writer/files.py",
     "safari_ui/folders.py",
     "safari_ui/parts.py",
+    "safari_ui/recovery.py",
 )
 
 

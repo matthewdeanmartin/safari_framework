@@ -20,3 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Safari BASIC has a 6502 assembler, in ASM blocks, and docs/understanding_6502.md explains machine code from the beginning.
 - Safari BASIC browses folders for programs, shows the listings of its demos, takes a pasted listing, and lists all abbreviations. A running program says how to stop it, and Ctrl+C and Break stop it too.
 - FilePicker, a ready-made screen for choosing a file from any folder.
+- Write, arrange and present SlideMD decks in Safari Slides, with speaker notes and one-at-a-time reveals.
+- Safari Slides keeps a recovery copy, shows your notes with S during a show, uses the whole screen for slides, and exports a page to print with the notes.
+- For app authors: SaveAs asks where to save, Recovery keeps copies of unsaved work, frame = False gives a screen all 24 rows, and safari-ui look --all shows every screen at both widths.
+
+### Changed
+- Save as, in Writer and BASIC, can walk through folders.

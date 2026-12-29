@@ -8,15 +8,15 @@
 |                  3    Safari Fed     Mastodon, calmly                          |
 |                  4    Safari File    Cards and mail merge                      |
 |                  5    Safari Reader  Read books, page by page                  |
-|                  6    Safari Writer  Write .txt and .md files                  |
-|                  7    Specimen       Look at the letters                       |
-|                  8    Widget Tour    See every widget                          |
+|                  6    Safari Slides  Make slide shows                          |
+|                  7    Safari Writer  Write .txt and .md files                  |
+|                  8    Specimen       Look at the letters                       |
+|                  9    Widget Tour    See every widget                          |
 |                  D    Disk directory                                           |
 |                  H    Home folder                                              |
 |                  O    Options                                                  |
 |                  F11  Full screen                                              |
 |                  Q    Quit                                                     |
-|                                                                                |
 |                                                                                |
 |                                                                                |
 |                                                                                |
@@ -36,15 +36,15 @@
 | 3    Safari Fed     Mastodon, calmly  …|
 | 4    Safari File    Cards and mail mer…|
 | 5    Safari Reader  Read books, page b…|
-| 6    Safari Writer  Write .txt and .md…|
-| 7    Specimen       Look at the letter…|
-| 8    Widget Tour    See every widget  …|
+| 6    Safari Slides  Make slide shows  …|
+| 7    Safari Writer  Write .txt and .md…|
+| 8    Specimen       Look at the letter…|
+| 9    Widget Tour    See every widget  …|
 | D    Disk directory                   …|
 | H    Home folder                      …|
 | O    Options                          …|
 | F11  Full screen                      …|
 | Q    Quit                             …|
-|                                        |
 |                                        |
 |                                        |
 |                                        |

@@ -21,13 +21,15 @@ SHARED_KEYS = {
     "ctrl+f": "Find",
     "ctrl+g": "Again",
     "ctrl+r": "Replace",
-    "ctrl+s": "Save",
+    "ctrl+s": "Save",  # to a file; see KEEP
     "ctrl+v": "Paste",
     "ctrl+x": "Cut",
     "ctrl+y": "Redo",
     "ctrl+z": "Undo",
 }
 """Keys that mean the same thing in every app. See spec/DESIGN.md."""
+KEEP = "Keep"
+"""What ^S is called where the work goes back to a screen that still has to be saved."""
 
 OTHER_TOOLKITS = {"pygame", "textual", "rich", "curses", "tkinter", "blessed", "urwid"}
 
@@ -108,7 +110,8 @@ def _check_screen(app: App) -> list[str]:
         problems.append("no help_text")
     for choice in screen.bindings():
         key, label = choice.key, choice.label
-        if key in SHARED_KEYS and label != SHARED_KEYS[key]:
+        kept = key == "ctrl+s" and label == KEEP
+        if key in SHARED_KEYS and label != SHARED_KEYS[key] and not kept:
             problems.append(f"{key} means {SHARED_KEYS[key]!r}, not {label!r}")
         if len(label.split()) > 2:
             problems.append(f"label longer than two words: {label!r}")

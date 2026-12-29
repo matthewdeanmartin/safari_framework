@@ -8,11 +8,12 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from safari_ui.app import Choice, Screen, command
+from safari_ui.folders import file_named
 from safari_ui.grid import Area, column
 from safari_ui.keys import Key
-from safari_ui.parts import ListBox, TextEdit
+from safari_ui.parts import LineEdit, ListBox, TextEdit
 
-__all__ = ["EditorScreen", "FilePicker", "Menu", "Picker"]
+__all__ = ["EditorScreen", "FilePicker", "Menu", "Picker", "SaveAs"]
 
 
 class Menu(Screen):
@@ -87,13 +88,8 @@ class Picker[T](Screen):
         self.list.on_key(key)
 
 
-class FilePicker(Picker[Path]):
-    """Choose a file, from this folder or any other. The result is its path."""
-
-    help_text = (
-        "RETURN opens a folder or chooses a file. U or BACKSPACE goes up to the folder "
-        "around this one, and H to your home folder."
-    )
+class _Folders(Picker[Path]):
+    """Files, and the folders to walk through."""
 
     def __init__(self, folder: Path, suffixes: Sequence[str] = ()) -> None:
         """Only files with these endings, such as ".txt", or all if there are none."""
@@ -147,17 +143,121 @@ class FilePicker(Picker[Path]):
         else:
             self.close(path)
 
+    def go_up(self) -> None:
+        self.go(self.folder.parent, self.folder)
+
+    def on_key(self, key: Key) -> None:
+        if key.name == "backspace":
+            self.go_up()
+        else:
+            super().on_key(key)
+
+
+class FilePicker(_Folders):
+    """Choose a file, from this folder or any other. The result is its path."""
+
+    help_text = (
+        "RETURN opens a folder or chooses a file. U or BACKSPACE goes up to the folder "
+        "around this one, and H to your home folder."
+    )
+
+    @command("enter", "Open")
+    def activate(self) -> None:
+        super().activate()
+
     @command("u", "Up")
     def up(self) -> None:
-        self.go(self.folder.parent, self.folder)
+        self.go_up()
 
     @command("h", "Home")
     def home(self) -> None:
         self.go(Path.home())
 
+
+class SaveAs(_Folders):
+    """Where to save, and under which name. The result is a path that may be written to.
+
+    It adds a missing suffix and asks before it hands over the name of a file that is
+    there already, unless that is ``own``, the file being worked on.
+    """
+
+    help_text = (
+        "Type a name and press RETURN. Arrow down goes to the folders below: RETURN "
+        "opens one, or takes the name of a file. A name may also begin with a folder, "
+        "as in letters/anna."
+    )
+
+    def __init__(
+        self,
+        name: str | Path,
+        suffix: str,
+        others: Sequence[str] = (),
+        own: Path | None = None,
+    ) -> None:
+        """``name`` is a name to begin with, a folder, or both. ``others`` are suffixes that will do as well."""
+        start = Path(name)
+        if start.is_dir():
+            folder, typed = start, ""
+        else:
+            folder, typed = start.parent, start.name
+        self.field = LineEdit(typed)
+        self.typing = True
+        self.suffix = suffix
+        self.others = tuple(others)
+        self.own = own.absolute() if own else None
+        super().__init__(folder if folder.is_dir() else Path.cwd(), (suffix, *others))
+
+    def draw(self, area: Area) -> None:
+        area.text(0, 0, "Save as:")
+        if self.typing:
+            self.field.draw(area.sub(9, 0, area.width - 9, 1))
+        else:
+            area.text(9, 0, column(self.field.value, area.width - 9))
+        super().draw(area.sub(0, 2, area.width, area.height - 2))
+
+    @command("enter", "Accept")
+    def activate(self) -> None:
+        path = self.list.selected
+        if self.typing:
+            self._take_name()
+        elif path in self._folders:
+            super().activate()
+        elif path:
+            self.field = LineEdit(path.name)
+            self.typing = True
+
+    def _take_name(self) -> None:
+        typed = Path(self.field.value.strip()).expanduser()
+        path = file_named(
+            str(self.folder / typed) if self.field.value.strip() else "",
+            self.suffix,
+            self.others,
+        )
+        if path is None:
+            self.say("That is not a file name")
+        elif not path.parent.is_dir():
+            self.say(f"There is no folder {path.parent.name}")
+        elif path.exists() and path.absolute() != self.own:
+            self.confirm(f"Replace {path.name}?", lambda: self.close(path))
+        else:
+            self.close(path)
+
+    @command("ctrl+v", "Paste")
+    def paste(self) -> None:
+        self.typing = True
+        self.field.insert(self.app.clipboard.get())
+
     def on_key(self, key: Key) -> None:
-        if key.name == "backspace":
-            self.up()
+        if self.typing and key.name in ("down", "tab"):
+            self.typing = False
+        elif not self.typing and (
+            key.name in ("tab", "shift+tab")
+            or (key.name == "up" and self.list.index == 0)
+        ):
+            self.typing = True
+        elif self.typing or key.text:
+            self.typing = True
+            self.field.on_key(key)
         else:
             super().on_key(key)
 

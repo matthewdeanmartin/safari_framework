@@ -169,7 +169,7 @@ def test_slow_disks_are_written_at_a_pause(monkeypatch, private_home):
 
 def test_writer_says_when_recovery_does_not_work(monkeypatch):
     robot = Robot(writer()).press("c").type("words")
-    monkeypatch.setattr("safari_apps.writer.files.write_safely", refuse)
+    monkeypatch.setattr("safari_ui.recovery.write_safely", refuse)
     robot.app.idle()
     assert robot.lines[22] == "No recovery copy: No space left on device"
     assert robot.lines[1] == "words"

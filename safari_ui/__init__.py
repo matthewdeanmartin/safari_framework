@@ -7,7 +7,7 @@ package, or run ``safari-ui guide``.
 from safari_ui.app import App, Choice, Reader, Screen, command
 from safari_ui.apps import AppInfo, installed_apps
 from safari_ui.document import Outline, headings, html_page, preview
-from safari_ui.folders import data_folder, write_safely
+from safari_ui.folders import data_folder, file_named, write_safely
 from safari_ui.font import glyph, inverse_of
 from safari_ui.forms import (
     ChoiceField,
@@ -27,7 +27,7 @@ from safari_ui.forms import (
 )
 from safari_ui.grid import Area, Style, column, elide
 from safari_ui.keys import Key
-from safari_ui.kit import EditorScreen, FilePicker, Menu, Picker
+from safari_ui.kit import EditorScreen, FilePicker, Menu, Picker, SaveAs
 from safari_ui.mouse import Mouse
 from safari_ui.parts import (
     LineEdit,
@@ -42,6 +42,7 @@ from safari_ui.parts import (
 )
 from safari_ui.picture import Canvas, Picture
 from safari_ui.plain import plain
+from safari_ui.recovery import Recovery
 
 __all__ = [
     "App",
@@ -72,7 +73,9 @@ __all__ = [
     "Picker",
     "Picture",
     "Reader",
+    "Recovery",
     "Row",
+    "SaveAs",
     "Screen",
     "ShownField",
     "Style",
@@ -86,6 +89,7 @@ __all__ = [
     "command",
     "data_folder",
     "elide",
+    "file_named",
     "glyph",
     "headings",
     "html_page",

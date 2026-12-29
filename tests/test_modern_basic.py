@@ -653,8 +653,8 @@ def test_the_listings_of_the_demos_can_be_read():
     robot = Robot(build()).press("p", "d", "e")
     assert robot.lines[1].startswith("10 REM A PLAYER")
     robot.press("ctrl+s")
-    assert "flying-saucer.lst" in robot.lines[22]
-    assert "programs" not in robot.lines[22]  # our own copy is not offered
+    assert robot.lines[1] == "Save as: flying-saucer.lst"
+    assert "programs" not in robot.lines[0]  # our own folder is not offered
 
 
 def test_pasting_a_listing():

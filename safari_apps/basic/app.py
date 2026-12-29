@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import sys
-from functools import partial
 from pathlib import Path
 
 from safari_apps.basic.atascii import EOL, from_unicode, to_unicode
@@ -25,6 +24,7 @@ from safari_ui import (
     Key,
     Menu,
     Reader,
+    SaveAs,
     Screen,
     command,
     data_folder,
@@ -397,17 +397,8 @@ class Listing(EditorScreen):
         if self._refused():  # other mistakes can be saved
             return
         old = self.console.source
-        name = str(old.with_suffix(".lst")) if old else self.console.name
-        self.ask("Save the listing as?", self._save, name)
-
-    def _save(self, name: str) -> None:
-        path = Path(name.strip()).expanduser()
-        if not name.strip() or not path.name or path.is_dir():
-            self.say("Not saved: that is not a file name")
-        elif path.exists() and path != self.console.source:
-            self.confirm(f"Replace {path.name}?", partial(self._write, path))
-        else:
-            self._write(path)
+        name = old.with_suffix(".lst") if old else self.console.name
+        self.open(SaveAs(name, ".lst", own=old), self._write)
 
     def _write(self, path: Path) -> None:
         """In the Atari's own letters, so that a real one can ENTER it."""

@@ -163,7 +163,7 @@ Letters act on lists and readers, where nobody is typing. `^` letters act where 
 | `TAB` | next field |
 | `RETURN` | go into the selected thing, or accept |
 | Arrows, `PAGE UP/DOWN`, `HOME`, `END` | move |
-| `^S` | Save |
+| `^S` | Save, to a file. It is called Keep where the work goes back to a list that still has to be saved |
 | `^F` `^G` `^R` | Find, Again, Replace |
 | `^Z` `^Y` | Undo, Redo |
 | `^X` `^C` `^V` | Cut, Copy, Paste |

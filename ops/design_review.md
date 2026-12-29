@@ -1,8 +1,8 @@
 # Review an app's design
 
-Look at the screens, not the code: `uv run safari-ui look safari_apps.NAME`, then `--sample 1`, `2`
-and so on, each at 80 and 40 columns. Save `--png` images of at least one screen per type. Press F1
-on each. If a screen is missing from `samples()`, add it.
+Look at the screens, not the code: `uv run safari-ui look safari_apps.NAME --all` prints the first screen,
+every sample and their help, at 40 and 80 columns. Add `--png build/look` for images, and look at those
+as well. If a screen is missing from `samples()`, add it.
 
 Ask of each screen:
 

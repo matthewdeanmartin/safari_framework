@@ -6,15 +6,16 @@ import sys
 import webbrowser
 from functools import partial
 from pathlib import Path
+from typing import Any
 
 from safari_apps.writer import markdown
 from safari_apps.writer.files import (
     Document,
-    Recovery,
-    file_named,
+    from_copy,
     list_documents,
     load,
     save,
+    to_copy,
 )
 from safari_apps.writer.spelling import Speller, Word, make_speller, next_unknown
 from safari_ui import (
@@ -26,6 +27,8 @@ from safari_ui import (
     Outline,
     Picker,
     Reader,
+    Recovery,
+    SaveAs,
     Screen,
     command,
     data_folder,
@@ -92,17 +95,8 @@ class Writer(EditorScreen):
 
     @command("ctrl+w", "Save as")
     def save_as(self) -> None:
-        self.ask("Save as?", self._save_as, str(self.document.path or ""))
-
-    def _save_as(self, name: str) -> None:
-        path = file_named(name, ".md")
-        if path is None:
-            self.say("Not saved: that is not a file name")
-            return
-        if path != self.document.path and path.exists():
-            self.confirm(f"Replace {path.name}?", lambda: self._write(path))
-        else:
-            self._write(path)
+        path = self.document.path
+        self.open(SaveAs(path or "", ".md", own=path), self._write)
 
     def _write(self, path: Path) -> None:
         old = self.document
@@ -125,7 +119,7 @@ class Writer(EditorScreen):
             return
         self.document.text = self.editor.text
         try:
-            self.recovery.keep(self.document)
+            self.recovery.keep(to_copy(self.document))
         except OSError as error:
             self.say(f"No recovery copy: {error.strerror}")
 
@@ -148,17 +142,9 @@ class Writer(EditorScreen):
     @command("ctrl+e", "Export HTML")
     def export(self) -> None:
         path = self.document.path or Path("untitled.md")
-        self.ask("Export as?", self._export, str(path.with_suffix(".html")))
-
-    def _export(self, name: str) -> None:
-        path = file_named(name, ".html", (".htm",))
-        if path is None:
-            self.say("Not exported: that is not a file name")
-            return
-        if path.exists():
-            self.confirm(f"Replace {path.name}?", partial(self._write_html, path))
-        else:
-            self._write_html(path)
+        self.open(
+            SaveAs(path.with_suffix(".html"), ".html", [".htm"]), self._write_html
+        )
 
     def _write_html(self, path: Path) -> None:
         page = html_page(
@@ -356,18 +342,12 @@ class MainMenu(Menu):
 
     def recover(self) -> None:
         """Offer each copy by date and file name."""
-        found: dict[str, Recovery] = {}
-        for copy in Recovery.all(recovery_folder()):
-            try:
-                document = copy.read()
-                when = f"{copy.when():%Y-%m-%d %H:%M:%S}"
-            except OSError, ValueError:
-                continue
-            name = document.path.name if document.path else "Untitled"
-            label = f"{when}  {name}"
-            if label in found:
-                label += f" ({copy.name[:4]})"
-            found[label] = copy
+
+        def name(content: dict[str, Any]) -> str:
+            path = from_copy(content).path
+            return path.name if path else "Untitled"
+
+        found = Recovery.labeled(recovery_folder(), name)
         if not found:
             self.say("No unsaved work to recover")
             return
@@ -378,7 +358,7 @@ class MainMenu(Menu):
 
     def _recover(self, copy: Recovery) -> None:
         try:
-            document = copy.read()
+            document = from_copy(copy.read())
         except (OSError, ValueError) as error:
             self.say(f"Cannot recover: {error}")
             return

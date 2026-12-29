@@ -93,7 +93,7 @@ def look(robot, history):
     grid = robot.app.render()
     where = f"after {history[-15:]}\n{grid.dump()}"
     assert not grid.clipped, f"does not fit: {grid.clipped} {where}"
-    if grid.picture is None:
+    if grid.picture is None and robot.app.front.screen.frame:
         assert grid.inverse[0] == [True] * grid.columns, f"no title bar {where}"
         assert grid.inverse_runs(23), f"no key bar {where}"
 

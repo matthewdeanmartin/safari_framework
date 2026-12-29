@@ -5,7 +5,7 @@ two colors, inverse video and a keyboard, with a modern computer underneath. It 
 window, so there is no terminal involved.
 
 This is young software. Safari DOS is the front door; from there you start Writer, Memo Pad, Reader,
-Fed (Mastodon), and File (cards and mail merge).
+Fed (Mastodon), File (cards and mail merge), and Slides.
 
 ## Try it
 
@@ -19,6 +19,7 @@ make run-memo       # Memo Pad: one memo, never lost
 make run-reader     # Safari Reader, for EPUB and other books
 make run-fed        # Safari Fed, a calm Mastodon client, with a demo
 make run-file       # Safari File: cards, and letters to everyone on them
+make run-slides     # Safari Slides, for writing and presenting talks
 make run-basic      # Safari BASIC: old Atari programs, and an Atari at READY
 make run-widgets    # a tour of every widget
 make run-specimen   # the font and block graphics
@@ -26,6 +27,12 @@ make run-specimen   # the font and block graphics
 
 F1 is help, F2 is options, ESC goes back, F9 switches between 40 and 80 columns, F10 changes colors, F11 is full
 screen.
+
+In Safari Slides, press T for an editable example or C to start a talk. Write a heading
+with `# `, use `+ ` for points to reveal one at a time, and put private notes after a
+line containing `Note:`. Ctrl+P previews. Ctrl+S keeps the slide in the deck. From the
+list, C adds another slide, M moves it, and Ctrl+S writes the deck to a .slidemd file.
+Home then V starts the show from the beginning. Space advances and Esc returns to the list.
 
 Safari BASIC has guides: [modern BASIC](docs/modern_basic.md), and
 [understanding the 6502](docs/understanding_6502.md).

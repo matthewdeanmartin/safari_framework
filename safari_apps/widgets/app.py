@@ -34,6 +34,7 @@ from safari_ui import (
     Paragraph,
     Picker,
     Picture,
+    SaveAs,
     Screen,
     ShownField,
     TableForm,
@@ -170,7 +171,11 @@ class PickerStop(Stop):
     def draw(self, area: Area) -> None:
         area.text(2, 1, "RETURN opens a picker.")
         area.text(2, 3, f"Chosen: {self.chosen}")
-        area.text(2, 5, "O opens a FilePicker.")
+        area.text(2, 5, "O opens a FilePicker, and S a SaveAs.")
+
+    @command("s", "Save as")
+    def pick_name(self) -> None:
+        self.open(SaveAs("letter", ".md"), lambda path: self.picked(path.name))
 
     @command("o", "File")
     def pick_file(self) -> None:

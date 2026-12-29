@@ -16,14 +16,15 @@ pygame-ce draws the window. `uv` manages the environment.
   - `__init__.py` is the whole public API for apps.
 - `safari_apps/<name>/`: **the apps.** Each imports only `safari_ui` and itself.
 - `spec/`: `DESIGN.md` (the design system), `ROADMAP.md`.
-- `ops/`: procedures for people and agents. Skills in `.claude/skills/` only point to them: edit the
+- `ops/`: procedures for people and agents. Skills in `.claude/skills/` and `.agents/skills/` only point to them: edit the
   `ops/` file, not the skill.
 - `tests/`: the boundaries above are tested. New apps are checked automatically.
 
 ## Making or changing an app
 
 Read [safari_ui/APP_GUIDE.md](safari_ui/APP_GUIDE.md) first and follow its house rules. [ops/new_app.md](ops/new_app.md) is the procedure; to bring over a Safari Writer screen,
-use [ops/port_screen.md](ops/port_screen.md). Look at every screen with `uv run safari-ui look` at both 40 and 80
+use [ops/port_screen.md](ops/port_screen.md); when the screens are there, review them with
+[ops/design_review.md](ops/design_review.md). Look at every screen with `uv run safari-ui look` at both 40 and 80
 columns.
 
 If an app needs something the framework lacks, do not work around it in the app. Add it to

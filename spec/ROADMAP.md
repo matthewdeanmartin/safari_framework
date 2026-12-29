@@ -167,10 +167,9 @@ How it works and how it is judged: [ops/basic.md](../ops/basic.md).
 - [ ] Replace the interpreter in Safari Writer, part of which goes back to a GPL program.
 - [ ] Turbo-BASIC XL. Color changes in the middle of the picture.
 
-### Later
+### Safari Slides
 
-Slides. Each gets the
-same keep/change/drop review before any code moves.
+- [x] [Write, arrange and present SlideMD decks](SLIDES.md), with notes and reveals.
 
 ## Wish list
 

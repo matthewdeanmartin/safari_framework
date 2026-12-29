@@ -31,6 +31,7 @@ written for you from `help_text` and your commands.
 make new-app NAME=recipes            # creates safari_apps/recipes
 uv run safari-ui look safari_apps.recipes down enter               # see it as text
 uv run safari-ui look safari_apps.recipes --columns 40 --png x.png # see it as pixels
+uv run safari-ui look safari_apps.recipes --all                    # every sample, both widths
 uv run safari-ui check safari_apps.recipes                         # house rules
 uv run python -m safari_apps.recipes                               # use it
 ```
@@ -96,6 +97,7 @@ def main() -> None:
 | A list of things to do | `Menu(title, [Choice("C", "Create", self.create)])` |
 | Choose one of many | `self.open(Picker(title, names), self.chosen)` |
 | Choose a file | `self.open(FilePicker(folder, [".txt"]), self.load)`; people can walk to other folders |
+| Ask where to save | `self.open(SaveAs("letter", ".md", own=self.path), self.write)`; it adds the suffix and asks before replacing |
 | Show text | `self.open(Reader(title, text))` |
 | Fill in a form | `self.open(FormScreen("Order", [TextField("name", required=True), ...]), self.ordered)`; the result is a dict |
 | Edit text | subclass `EditorScreen`, add a `ctrl+s` command, clear `editor.modified` |
@@ -113,7 +115,8 @@ def main() -> None:
 | Finish, returning something | `self.close(result)`; a result of `None` means backed out |
 | Do something slow | `self.work("Fetching", job, then)`: `job()` runs in a thread and only returns a result; `then(result)` runs on the screen |
 | Show text from the internet | `plain(text)`: names for emoji, notes for scripts the font lacks |
-| Keep a recovery copy | override `idle()` (the user paused) and `closed()` (they left on purpose) |
+| Keep a recovery copy | `Recovery(folder)`: `keep(content)` in `idle()` (the user paused), `discard()` in `closed()` (they left on purpose); see below |
+| Use the whole screen, to show and not to work | `frame = False`: no title, no key bar, 24 rows |
 | Find a place for the app's own files | `data_folder("recipes")`, and `write_safely(path, data)` so that a power cut cannot leave half a file |
 | Show a picture | override `picture()` and return a `Picture`: 160x96, four colors, `rainbow` for more |
 | Move things | set `frames = 30` and override `tick(seconds)`; `self.app.held` has the keys that are down; in tests, `robot.play(2, "left")` |
@@ -141,6 +144,21 @@ and returns True to have RETURN pressed as well.
 **Drawing**: `area.text(x, y, s, inverse=False)`, `area.center(y, s)`, `area.right(y, s)`,
 `area.flip(x, y, width)`, `area.sub(x, y, w, h)`, `elide(s, width)` for text that may be too
 long, `area.style(x, y, width, "bold")` for the words of documents, and `column(s, width)` to pad or shorten it to an exact width. Block graphics are ordinary characters: `█ ▄ ▀ ◢ ◣ ♥` and U+1FB00 onwards.
+
+## Other people's work
+
+An app that edits something can lose it. Three things are expected of every editor:
+
+- **It comes back after a crash.** Keep a `Recovery` copy in `idle()`, discard it in `closed()` and after
+  a save, and put `R  Recover unsaved work` in the first menu. `Recovery.labeled(folder, name)` gives the
+  list to choose from. `safari_apps/slides/app.py` and `safari_apps/writer/app.py` show how.
+- **A file survives being opened and saved.** Keep what you do not understand, and the line endings. Test
+  it with awkward files: `parse` then `serialize` gives the same text.
+- **A failed save loses nothing.** Say what went wrong, and leave the work unsaved so that it can be
+  tried again.
+
+If your screen hands its work to another one that writes the file, call its `^S` "Keep", not "Save", and
+have the other say "Changed. ^S saves it".
 
 ## House rules
 
