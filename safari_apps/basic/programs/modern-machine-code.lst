@@ -1,0 +1,48 @@
+OPTION MODERN
+REM FILL THE SCREEN TWICE: FROM BASIC, AND FROM MACHINE CODE.
+REM docs/understanding_6502.md EXPLAINS THE ASSEMBLER, LINE BY LINE.
+
+ASM FILL
+      PLA            ; how many values USR sent: 2
+      PLA            ; where to begin, high byte
+      STA 204
+      PLA            ; and low byte
+      STA 203
+      PLA            ; the letter, high byte, always 0
+      PLA            ; the letter
+      LDX #3         ; three times 256 letters
+      LDY #0
+AGAIN STA (203),Y    ; put it at the start plus Y
+      INY
+      BNE AGAIN      ; until Y has gone round to 0
+      INC 204        ; the next 256
+      DEX
+      BNE AGAIN
+      RTS            ; back to BASIC
+ENDASM
+
+GRAPHICS 0
+POKE 752, 1
+SCREEN = PEEK(88) + 256 * PEEK(89)
+PRINT "BASIC, one letter at a time ..."
+PAUSE 60
+REM A JIFFY IS A SIXTIETH OF A SECOND
+T = TICKS()
+FOR I = 40 TO 807
+  POKE SCREEN + I, 33
+NEXT I
+SLOW = TICKS() - T
+POSITION 2, 0
+PRINT "Now the same with machine code ..."
+PAUSE 60
+T = TICKS()
+X = USR(FILL, SCREEN + 40, 34)
+FAST = TICKS() - T
+POSITION 2, 21
+PRINT "BASIC:        "; SLOW; " jiffies"
+PRINT "MACHINE CODE: "; FAST; " jiffies"
+END
+
+FUNC TICKS()
+  RETURN PEEK(20) + 256 * PEEK(19)
+ENDFUNC

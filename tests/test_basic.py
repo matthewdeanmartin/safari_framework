@@ -85,7 +85,7 @@ def test_every_question_was_answered():
 def test_a_program_saved_by_an_atari():
     """saucer.bas is our own demo, kept with SAVE on the emulated Atari."""
     lines = read_saved((HERE / "saucer.bas").read_bytes())
-    ours = DEMOS["Flying saucer"].strip().split("\n")
+    ours = DEMOS["flying-saucer"].read_text().strip().split("\n")
 
     def plain(line: str) -> str:
         return line.replace(" ", "")
@@ -223,12 +223,17 @@ def test_machine_code_that_never_ends_is_stopped():
 # -- the app -----------------------------------------------------------------
 
 
+def letter(code):
+    """What a number in screen memory shows."""
+    return chr(code + 32 if code < 64 else code - 64 if code < 96 else code)
+
+
 def screen(robot):
     """The text on the Atari's screen."""
     memory = robot.app.screen.machine.memory
     base = memory[88] + 256 * memory[89]
     rows = [memory[base + 40 * y : base + 40 * y + 40] for y in range(24)]
-    return ["".join(chr((c & 127) + 32) for c in row).rstrip() for row in rows]
+    return ["".join(letter(code & 127) for code in row).rstrip() for row in rows]
 
 
 def test_ready():

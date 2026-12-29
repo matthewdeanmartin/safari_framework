@@ -27,7 +27,7 @@ from safari_apps.basic.numbers import (
 if TYPE_CHECKING:
     from safari_apps.basic.machine import Machine
 
-__all__ = ["Line", "Statement", "compile_line"]
+__all__ = ["STATEMENTS", "Line", "Statement", "compile_line", "shortest"]
 
 Run = Callable[["Machine"], None]
 Number = Callable[["Machine"], Decimal]
@@ -60,6 +60,13 @@ class Statement:
     run: Run
     cost: float = 1.0
     data: str = ""
+    # The rest is for blocks and functions, and filled in by blocks.py.
+    block: str = ""
+    label: str = ""
+    parameters: tuple[str, ...] = ()
+    call: tuple[str, int, bool] | None = None
+    """A function to call: its name, how many values, and whether a result is needed."""
+    jump: int = -1
 
 
 @dataclass
@@ -69,6 +76,10 @@ class Line:
     statements: list[Statement] = field(default_factory=list)
     wrong: bool = False
     """It could not be understood. Running it is an error."""
+    full: str = ""
+    """The text with abbreviations written out, as LIST showed it."""
+    numbered: bool = True
+    """False: the number is only for us, and a listing leaves it out."""
 
 
 class SyntaxProblem(Exception):
@@ -81,16 +92,35 @@ class SyntaxProblem(Exception):
 
 def compile_line(number: int, text: str) -> Line:
     """``text`` is the line without its number. A wrong line is kept, as on the Atari."""
-    parser = Parser(text)
+    return read_line(number, Parser(text))
+
+
+def read_line(number: int, parser: Parser) -> Line:
+    text = parser.text
     try:
-        return Line(number, text, parser.statements())
-    except SyntaxProblem as problem:
-        at = problem.at + 1
+        return Line(number, text, parser.statements(), full=parser.written_out())
+    except (SyntaxProblem, RecursionError) as problem:
+        at = problem.at + 1 if isinstance(problem, SyntaxProblem) else 1
 
         def fail(m: Machine) -> None:
             raise BasicError(17, f"Cannot read this from letter {at} on")
 
-        return Line(number, text, [Statement("ERROR", fail)], wrong=True)
+        return Line(
+            number,
+            text,
+            [Statement("ERROR", fail, label=f"Cannot read this from letter {at} on")],
+            wrong=True,
+            full=text,
+        )
+
+
+def shortest(word: str) -> str:
+    """The shortest abbreviation that means this statement."""
+    for length in range(len(word)):
+        first = next(w for w in STATEMENTS if w[:length] == word[:length])
+        if first == word:
+            return word[:length] + "."
+    return word
 
 
 # -- number functions --------------------------------------------------------
@@ -206,6 +236,9 @@ class Parser:
         self.upper = "".join(c.upper() if ord(c) < 128 else c for c in text)
         self.at = 0
         self.cost = 0.0
+        self.anything = False
+        """Whether the last place read can hold a string as well as a number."""
+        self.abbreviated: list[tuple[int, int, str]] = []
 
     # -- small steps -----------------------------------------------------
 
@@ -219,6 +252,14 @@ class Parser:
     def peek(self) -> str:
         self.spaces()
         return self.upper[self.at : self.at + 1]
+
+    def written_out(self) -> str:
+        """The text without abbreviations."""
+        text = self.text
+        for start, end, word in reversed(self.abbreviated):
+            gap = "" if text[end : end + 1] in ("", " ", ":") else " "
+            text = text[:start] + word + gap + text[end:]
+        return text
 
     def done(self) -> bool:
         return self.peek() in ("", ":")
@@ -432,6 +473,17 @@ class Parser:
 
     # -- strings ---------------------------------------------------------
 
+    def piece(self) -> Text:
+        """Something to print."""
+        if self._text_ahead():
+            start = self.at
+            words = self.string()
+            if self.peek() not in ("=", "<", ">"):
+                return words
+            self.at = start  # the start of a comparison: A$="X"
+        number = self.number()
+        return lambda m: show_number(number(m))
+
     def _text_ahead(self) -> bool:
         """Whether a string comes next."""
         if self.peek() == '"':
@@ -495,7 +547,9 @@ class Parser:
             word = word.replace("_", " ")
             for length in range(len(word)):
                 if rest[length : length + 1] == "." and rest[:length] == word[:length]:
+                    start = self.at
                     self.at += length + 1
+                    self.abbreviated.append((start, self.at, word))
                     return word
                 if rest[length : length + 1] != word[length]:
                     break
@@ -508,6 +562,7 @@ class Parser:
         """Usually one; after THEN, whatever is left of the line."""
         start = self.at
         self.cost = 0.0
+        before = len(self.abbreviated)
         word = self._keyword()
         if word:
             try:
@@ -515,6 +570,7 @@ class Parser:
             except SyntaxProblem as problem:
                 # Kinder than the Atari: PRINTER=5 is no PRINT, so perhaps a variable.
                 furthest, self.at = problem.at, start
+                del self.abbreviated[before:]
                 try:
                     return [self._let()]
                 except SyntaxProblem:

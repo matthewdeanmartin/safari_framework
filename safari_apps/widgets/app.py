@@ -18,6 +18,7 @@ from safari_ui import (
     ChoiceField,
     DateField,
     EditorScreen,
+    FilePicker,
     Form,
     FormScreen,
     Heading,
@@ -169,6 +170,11 @@ class PickerStop(Stop):
     def draw(self, area: Area) -> None:
         area.text(2, 1, "RETURN opens a picker.")
         area.text(2, 3, f"Chosen: {self.chosen}")
+        area.text(2, 5, "O opens a FilePicker.")
+
+    @command("o", "File")
+    def pick_file(self) -> None:
+        self.open(FilePicker(Path.cwd()), lambda path: self.picked(path.name))
 
     @command("enter", "Pick")
     def pick(self) -> None:

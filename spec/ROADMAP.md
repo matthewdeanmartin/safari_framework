@@ -153,15 +153,17 @@ Cards in plain CSV files, after Synfile+ and the Home Filing Manager.
 - [x] Address labels, US and A4, skipping those already used, and envelopes.
 - [ ] Totals and reports. Fields worked out from others.
 
-### 11. Safari BASIC (Atari BASIC built 2026-12-28)
+### 11. Safari BASIC (Atari BASIC and modern BASIC built 2026-12-28)
 
 How it works and how it is judged: [ops/basic.md](../ops/basic.md).
 
 - [x] Runs programs for the Atari 400, 800, XL and XE: listings and files made with SAVE, with graphics,
   sound, players, redefined letters and small machine code. About 450 old programs were tried.
 - [x] READY, the joystick on the arrow keys, START, SELECT and OPTION, a listing editor, five demos.
-- [ ] New things, switched on by the program: strings without DIM, blocks for IF and loops, procedures
-  and functions with their own variables.
+- [x] New things, switched on by `OPTION MODERN`: strings without DIM, blocks for IF and loops, procedures
+  and functions with their own variables, lists, dictionaries, TRY.
+- [x] Assembler inside a program, and [a guide to the 6502](../docs/understanding_6502.md).
+- [ ] Watching the 6502 work: registers and memory, one instruction at a time.
 - [ ] Replace the interpreter in Safari Writer, part of which goes back to a GPL program.
 - [ ] Turbo-BASIC XL. Color changes in the middle of the picture.
 

@@ -7,23 +7,28 @@ from functools import partial
 from pathlib import Path
 
 from safari_apps.basic.atascii import EOL, from_unicode, to_unicode
-from safari_apps.basic.demos import DEMOS
+from safari_apps.basic.blocks import is_modern
+from safari_apps.basic.demos import DEMOS, FOLDER
+from safari_apps.basic.language import STATEMENTS, shortest
 from safari_apps.basic.machine import Machine, MemoryDisk
+from safari_apps.basic.modern import MODERN_WORDS
 from safari_apps.basic.numbers import BasicError
+from safari_apps.basic.screen import HEIGHT, WIDTH
+from safari_apps.basic.values import FUNCTIONS
 from safari_ui import (
     App,
     AppInfo,
     Canvas,
     Choice,
     EditorScreen,
+    FilePicker,
     Key,
     Menu,
-    Picker,
     Reader,
     Screen,
     command,
     data_folder,
-    elide,
+    glyph,
     run,
     write_safely,
 )
@@ -147,6 +152,9 @@ class FolderDisk(MemoryDisk):
         return sorted(found)
 
 
+STOPS = "ESC STOPS THE PROGRAM"
+
+
 class Console(Screen):
     """The Atari itself. It fills the window; F1 lists its keys."""
 
@@ -155,7 +163,7 @@ class Console(Screen):
     help_text = (
         "An Atari with BASIC. At READY, type a line with a number to add it to the "
         'program, or without one to do it now: RUN, LIST, NEW, SAVE "D:NAME", LOAD '
-        '"D:NAME". ESC stops a program, and at READY it leaves. The arrow keys are the '
+        '"D:NAME". ESC or ^C stops a program, and at READY ESC leaves. The arrow keys are the '
         "joystick, and SPACE or CTRL is its button. F2, then F, turns sounds on. What a "
         "program writes to disk goes to a folder of its own, never over your files."
     )
@@ -164,13 +172,32 @@ class Console(Screen):
         self.machine = machine
         self.source = source
         """Where the program came from, to save it again from the editor."""
+        self.name = source.name if source else "program.lst"
+        if source and source.is_relative_to(FOLDER):
+            self.source = None  # a demo stays as it is
+        self._note, self._note_left = "", 0.0
+        self._was_running = False
+
+    def note(self, words: str, seconds: float = 4) -> None:
+        """Under the picture, where a program cannot write."""
+        self._note, self._note_left = words, seconds
 
     def picture(self) -> Canvas:
         waiting = self.machine.state in ("ready", "line")
-        return self.machine.screen.picture(cursor=waiting)
+        canvas = self.machine.screen.picture(cursor=waiting)
+        stopped = self._note == STOPS and self.machine.state in ("ready", "left")
+        if self._note_left > 0 and not stopped:
+            return _with_note(canvas, self._note)
+        if self.machine.state == "ready":
+            return _with_note(canvas, "F1 HELP  ^E EDIT  ESC MENU")
+        return canvas
 
     def tick(self, seconds: float) -> None:
         machine, held = self.machine, self.app.held
+        self._note_left -= seconds
+        if machine.running_program and not self._was_running:
+            self.note(STOPS)
+        self._was_running = machine.running_program
         machine.greet()
         stick = 15
         for bit, name in enumerate(("up", "down", "left", "right")):
@@ -200,6 +227,15 @@ class Console(Screen):
             self.app.tone(voice, 0, 0)
 
     def on_key(self, key: Key) -> None:
+        if key.name in (
+            "ctrl+c",
+            "pause",
+            "ctrl+pause",
+        ):  # what people try, and it is what they mean
+            self.machine.break_key()
+            return
+        if self.machine.state == "run" and self.machine.running_program:
+            self.note(STOPS)
         if key.name in _SPECIAL:
             code, scan = _SPECIAL[key.name]
             waiting = self.machine.state in ("ready", "line")
@@ -229,6 +265,24 @@ class Console(Screen):
     def turbo(self) -> None:
         """Eight times as fast, or as fast as an Atari."""
         self.machine.fast = not self.machine.fast
+        self.note("EIGHT TIMES AS FAST" if self.machine.fast else "AS FAST AS AN ATARI")
+
+    @command("ctrl+v", "Paste")
+    def paste(self) -> None:
+        """A whole listing, or whatever could have been typed."""
+        lines = self.app.clipboard.get().replace("\r\n", "\n").split("\n")
+        first = next((line for line in lines if line.strip()), "")
+        if self.machine.state == "ready" and is_modern(first):
+            try:
+                self.machine.take([from_unicode(line) for line in lines])
+            except BasicError as error:
+                self.note(error.detail)
+                return
+            self.source = None
+            self.note("TAKEN. TYPE RUN")
+            return
+        for code in from_unicode("\n".join(line.strip() for line in lines)):
+            self.machine.press(ord(code))
 
     @command("ctrl+e", "Edit listing")
     def edit(self) -> None:
@@ -255,40 +309,76 @@ class Console(Screen):
 class Listing(EditorScreen):
     help_text = (
         "The program as text. ^RETURN runs it, and ESC goes back to READY with your "
-        "changes. Inverse letters are kept, and small letters outside quotes will do."
+        "changes. Inverse letters are kept, and small letters outside quotes will do. "
+        "If the first line is OPTION MODERN, lines need no numbers."
     )
 
     def __init__(self, console: Console) -> None:
         self.console = console
-        lines = console.machine.listing()
-        super().__init__("Listing", to_unicode(EOL.join(lines)))
+        self.refused = ""
+        machine = console.machine
+        super().__init__("Listing", to_unicode(EOL.join(machine.listing())))
+        if machine.stopped_line in machine.lines:
+            self._go_to(machine.stopped_line)
+
+    def _go_to(self, number: int) -> None:
+        self.editor.move(sorted(self.console.machine.lines).index(number), 0)
 
     def unsaved(self) -> bool:
         return False  # going back keeps the changes in the machine
 
     def _take(self) -> str:
         """Give the program to the machine. Returns what it cannot read."""
-        machine = self.console.machine
         if not self.editor.modified:
             return ""
+        machine = self.console.machine
+        lines = [from_unicode(line) for line in self.editor.lines]
+        if not is_modern(next((line for line in lines if line.strip(" ")), "")):
+            return self._take_old(lines)
+        try:
+            machine.take(lines)
+        except BasicError as error:
+            self.refused = error.detail
+            return error.detail
+        machine.link()
+        machine.clear_variables()
+        if not machine.trouble:
+            return ""
+        trouble = machine.trouble[0]
+        self._go_to(trouble.line)
+        return f"{trouble.detail} (here)"
+
+    def _take_old(self, lines: list[str]) -> str:
+        machine = self.console.machine
         wrong, last = [], 0
         machine.new()
-        for line in self.editor.lines:
-            words = line.strip()
+        for line in lines:
+            words = line.strip(" ")
             if words and not words[0].isdigit():
                 words = f"{last + 10} {words}"  # a line without a number gets one
             if not words:
                 continue
             try:
-                made = machine.enter_line(from_unicode(words))
+                made = machine.enter_line(words)
             except BasicError as error:
-                wrong.append(f"{words[:20]}: {error.detail}")
+                wrong.append(f"{to_unicode(words[:20])}: {error.detail}")
                 continue
             last = made.number if made else last
             if made and made.wrong:
                 wrong.append(f"Line {made.number}")
         machine.link()
-        return ", ".join(wrong)
+        return f"Cannot read: {', '.join(wrong)}" if wrong else ""
+
+    def _refused(self) -> bool:
+        """The machine cannot even hold the lines, so what is here would be lost."""
+        self.refused = ""
+        self._take()
+        if self.refused:
+            self.say(self.refused)
+        return bool(self.refused)
+
+    def back(self) -> bool:
+        return self._refused()
 
     def closed(self) -> None:
         self._take()
@@ -296,7 +386,7 @@ class Listing(EditorScreen):
     @command("ctrl+enter", "Run")
     def run(self) -> None:
         if wrong := self._take():
-            self.say(f"Cannot read: {wrong}")
+            self.say(wrong)
             return
         self.editor.modified = False
         self.close()
@@ -304,9 +394,10 @@ class Listing(EditorScreen):
 
     @command("ctrl+s", "Save")
     def save(self) -> None:
-        self._take()
+        if self._refused():  # other mistakes can be saved
+            return
         old = self.console.source
-        name = str(old.with_suffix(".lst")) if old else "program.lst"
+        name = str(old.with_suffix(".lst")) if old else self.console.name
         self.ask("Save the listing as?", self._save, name)
 
     def _save(self, name: str) -> None:
@@ -331,10 +422,86 @@ class Listing(EditorScreen):
             self.say(f"Saved {path.name}")
 
 
+class Programs(FilePicker):
+    """Programs in a folder, to run or to read."""
+
+    help_text = (
+        "RETURN opens a folder, or runs a program. E shows its listing first. U goes up "
+        "to the folder around this one, H to your home folder, and D to the demos."
+    )
+
+    def __init__(self, folder: Path) -> None:
+        super().__init__(folder, SUFFIXES)
+        self.editing = False
+
+    def go(self, folder: Path, select: Path | None = None) -> None:
+        super().go(folder, select)
+        if self.folder == FOLDER:
+            self.title = "Demos"
+
+    @command("e", "Edit")
+    def edit(self) -> None:
+        self.editing = True
+        self.activate()  # which hands the program over, if it is one
+        self.editing = False
+
+    @command("d", "Demos")
+    def demos(self) -> None:
+        self.go(FOLDER)
+
+
+class Words(Reader):
+    help_text = "All the words of the language, with the shortest way to type each."
+
+    def __init__(self) -> None:
+        super().__init__("Words and abbreviations", word_list())
+
+
+def word_list() -> str:
+    """Made from the language itself, so that it cannot be wrong."""
+    rows = [
+        'Every abbreviation of Atari BASIC works, as in 10 GR.0:POS.2,5:?"HI".',
+        "LIST writes them out.",
+        "",
+    ]
+    for word in sorted({w.replace("_", " ") for w in STATEMENTS} - {"?", "GO TO"}):
+        short = shortest(word)
+        also = " or ?" if word == "PRINT" else ""
+        rows.append(f"{word:<12}{short if short != word else ''}{also}")
+    rows += ["", "After OPTION MODERN there are these as well.", ""]
+    rows += _in_columns(sorted(set(MODERN_WORDS) - set(STATEMENTS)))
+    rows += ["", "And these functions.", ""]
+    rows += _in_columns(sorted([*FUNCTIONS, "INKEY$", "ERR", "ERR$"]))
+    return "\n".join(rows)
+
+
+def _in_columns(words: list[str]) -> list[str]:
+    return [
+        "".join(f"{w:<12}" for w in words[n : n + 3]) for n in range(0, len(words), 3)
+    ]
+
+
+def _with_note(canvas: Canvas, words: str) -> Canvas:
+    """Letters in the lower border."""
+    dots, left = bytearray(canvas.dots), (WIDTH - 8 * len(words)) // 2
+    ink = len(canvas.colors)
+    for down in range(8):
+        for at, letter in enumerate(words):
+            shape = glyph(letter, 8)[down]
+            for bit in range(8):
+                if shape & 128 >> bit:
+                    dots[(HEIGHT - 16 + down) * WIDTH + left + 8 * at + bit] = ink
+    dark = sum(canvas.colors[0]) < 380
+    color = (190, 190, 190) if dark else (40, 40, 40)
+    return Canvas(WIDTH, HEIGHT, bytes(dots), [*canvas.colors, color])
+
+
 class MainMenu(Menu):
     help_text = (
         "Runs programs for the Atari 400, 800, XL and XE: listings (.LST or text) and "
-        "files made with SAVE (.BAS). Try the demos, or start with an empty Atari."
+        "files made with SAVE (.BAS). Try the demos, or start with an empty Atari. A "
+        "program that begins with OPTION MODERN can use functions, blocks, lists, "
+        "dictionaries and assembler."
     )
 
     def __init__(self, folder: Path) -> None:
@@ -344,8 +511,9 @@ class MainMenu(Menu):
             [
                 Choice("S", "Start at READY", self.start),
                 Choice("D", "Demos", self.demos),
-                Choice("P", "Programs in this folder", self.pick),
+                Choice("P", "Programs in your folders", self.pick),
                 Choice("O", "Open by file name", self.ask_name),
+                Choice("W", "Words and abbreviations", self.words),
                 Choice("F11", "Full screen", self.full_screen),
                 Choice("Q", "Quit", self.leave),
             ],
@@ -358,23 +526,23 @@ class MainMenu(Menu):
         self.open(Console(self._machine()))
 
     def demos(self) -> None:
-        self.open(Picker("Demos", list(DEMOS)), self._demo)
-
-    def _demo(self, name: str) -> None:
-        machine = self._machine()
-        machine.load(DEMOS[name].encode("ascii"))
-        machine.run_command()
-        self.open(Console(machine))
+        self._browse(FOLDER)
 
     def pick(self) -> None:
-        try:
-            found = [p for p in self.folder.iterdir() if p.suffix.lower() in SUFFIXES]
-        except OSError as error:
-            self.say(f"Cannot read folder: {error.strerror}")
-            return
-        found.sort(key=lambda path: path.name.lower())
-        programs = Picker("Programs", found, lambda p, width: elide(p.name, width))
-        self.open(programs, self.load)
+        self._browse(self.folder)
+
+    def _browse(self, folder: Path) -> None:
+        programs = Programs(folder)
+
+        def chosen(path: Path) -> None:
+            if path.parent != FOLDER:
+                self.folder = path.parent
+            self.load(path, edit=programs.editing)
+
+        self.open(programs, chosen)
+
+    def words(self) -> None:
+        self.open(Words())
 
     def ask_name(self) -> None:
         self.ask("Which file?", self._named)
@@ -383,7 +551,7 @@ class MainMenu(Menu):
         if name.strip():
             self.load(Path(name.strip().strip('"')).expanduser())
 
-    def load(self, path: Path) -> None:
+    def load(self, path: Path, edit: bool = False) -> None:
         machine = self._machine(path.parent)
         try:
             wrong = machine.load(path.read_bytes())
@@ -398,7 +566,9 @@ class MainMenu(Menu):
             return
         console = Console(machine, path)
         self.open(console)
-        if wrong:
+        if edit:
+            console.edit()
+        elif wrong and not machine.outline.modern:
             lines = ", ".join(str(line.number) for line in wrong[:8])
             machine.write(0, f"CANNOT READ LINES {lines}{EOL}")
         else:
@@ -410,11 +580,16 @@ class MainMenu(Menu):
 
 def samples() -> list[Screen]:
     machine = Machine()
-    machine.load(DEMOS["Hello"].encode("ascii"))
+    machine.load(DEMOS["hello"].read_bytes())
     machine.run_command()
     machine.run(1)
     console = Console(machine)
-    return [console, Listing(console)]
+    return [
+        console,
+        Listing(console),
+        Programs(FOLDER),
+        Words(),
+    ]
 
 
 def build(path: Path | None = None) -> App:

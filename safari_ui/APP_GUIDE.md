@@ -95,6 +95,7 @@ def main() -> None:
 |---|---|
 | A list of things to do | `Menu(title, [Choice("C", "Create", self.create)])` |
 | Choose one of many | `self.open(Picker(title, names), self.chosen)` |
+| Choose a file | `self.open(FilePicker(folder, [".txt"]), self.load)`; people can walk to other folders |
 | Show text | `self.open(Reader(title, text))` |
 | Fill in a form | `self.open(FormScreen("Order", [TextField("name", required=True), ...]), self.ordered)`; the result is a dict |
 | Edit text | subclass `EditorScreen`, add a `ctrl+s` command, clear `editor.modified` |

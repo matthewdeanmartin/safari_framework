@@ -1,0 +1,163 @@
+ZP=203
+  BRK
+  PHP
+  CLC
+  PLP
+  SEC
+  RTI
+  PHA
+  CLI
+  RTS
+  PLA
+  SEI
+  DEY
+  TXA
+  TYA
+  TXS
+  TAY
+  TAX
+  CLV
+  TSX
+  INY
+  DEX
+  CLD
+  INX
+  NOP
+  SED
+HERE:
+  BPL HERE
+  BMI HERE
+  BVC HERE
+  BVS HERE
+  BCC HERE
+  BCS HERE
+  BNE HERE
+  BEQ HERE
+  ADC #$12
+  ADC $12
+  ADC $12,X
+  ADC $1234
+  ADC $1234,X
+  ADC $1234,Y
+  ADC ($12,X)
+  ADC ($12),Y
+  AND #$12
+  AND $12
+  AND $12,X
+  AND $1234
+  AND $1234,X
+  AND $1234,Y
+  AND ($12,X)
+  AND ($12),Y
+  ASL A
+  ASL $12
+  ASL $12,X
+  ASL $1234
+  ASL $1234,X
+  BIT $12
+  BIT $1234
+  CMP #$12
+  CMP $12
+  CMP $12,X
+  CMP $1234
+  CMP $1234,X
+  CMP $1234,Y
+  CMP ($12,X)
+  CMP ($12),Y
+  CPX #$12
+  CPX $12
+  CPX $1234
+  CPY #$12
+  CPY $12
+  CPY $1234
+  DEC $12
+  DEC $12,X
+  DEC $1234
+  DEC $1234,X
+  EOR #$12
+  EOR $12
+  EOR $12,X
+  EOR $1234
+  EOR $1234,X
+  EOR $1234,Y
+  EOR ($12,X)
+  EOR ($12),Y
+  INC $12
+  INC $12,X
+  INC $1234
+  INC $1234,X
+  LDA #$12
+  LDA $12
+  LDA $12,X
+  LDA $1234
+  LDA $1234,X
+  LDA $1234,Y
+  LDA ($12,X)
+  LDA ($12),Y
+  LDX #$12
+  LDX $12
+  LDX $12,Y
+  LDX $1234
+  LDX $1234,Y
+  LDY #$12
+  LDY $12
+  LDY $12,X
+  LDY $1234
+  LDY $1234,X
+  LSR A
+  LSR $12
+  LSR $12,X
+  LSR $1234
+  LSR $1234,X
+  ORA #$12
+  ORA $12
+  ORA $12,X
+  ORA $1234
+  ORA $1234,X
+  ORA $1234,Y
+  ORA ($12,X)
+  ORA ($12),Y
+  ROL A
+  ROL $12
+  ROL $12,X
+  ROL $1234
+  ROL $1234,X
+  ROR A
+  ROR $12
+  ROR $12,X
+  ROR $1234
+  ROR $1234,X
+  SBC #$12
+  SBC $12
+  SBC $12,X
+  SBC $1234
+  SBC $1234,X
+  SBC $1234,Y
+  SBC ($12,X)
+  SBC ($12),Y
+  STA $12
+  STA $12,X
+  STA $1234
+  STA $1234,X
+  STA $1234,Y
+  STA ($12,X)
+  STA ($12),Y
+  STX $12
+  STX $12,Y
+  STX $1234
+  STY $12
+  STY $12,X
+  STY $1234
+  JMP $1234
+  JMP ($1234)
+  JSR $1234
+  LDA #<AFTER
+  LDA #>AFTER
+  JMP AFTER
+  BNE AFTER
+  .BYTE 1,$FF,%101,"Hi"
+  .WORD AFTER,1000
+AFTER: RTS
+  ASL A
+  LDX AFTER,Y
+  LDA ZP

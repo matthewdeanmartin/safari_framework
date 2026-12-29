@@ -9,12 +9,23 @@ from __future__ import annotations
 import fnmatch
 import math
 import random
+import re
 from collections import deque
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Protocol
+from typing import Any, Protocol
 
+from safari_apps.basic.assembler import AssemblyError, assemble
 from safari_apps.basic.atascii import EOL, read_listing
+from safari_apps.basic.blocks import (
+    NOTHING,
+    Structure,
+    Trouble,
+    is_modern,
+    outline,
+    resolve,
+)
 from safari_apps.basic.cpu import CLOCK, CPU
 from safari_apps.basic.language import (
     ARITHMETIC_ERRORS,
@@ -24,14 +35,18 @@ from safari_apps.basic.language import (
     Text,
     compile_line,
 )
+from safari_apps.basic.modern import compile_modern
 from safari_apps.basic.numbers import ZERO, BasicError, to_int, trim
 from safari_apps.basic.screen import Screen
 from safari_apps.basic.tokens import is_saved, read_saved
+from safari_apps.basic.values import FreeText, Scope, as_number, as_text
 
 __all__ = ["Disk", "Machine", "MemoryDisk"]
 
 VARIABLES, TOP = 0x2000, 0x8000  # where strings live
 JIFFY = 1 / 60
+DEEPEST = 500  # functions that have called each other and are not done
+_NUMBERED = re.compile(r"\s*(\d+)\s?(.*)$", re.DOTALL)
 
 
 class Waiting(Exception):
@@ -143,6 +158,31 @@ class Loop:
 
 
 @dataclass
+class ItemLoop:
+    """FOR EACH."""
+
+    name: str
+    items: list[Any]
+    put: Callable[[Machine, Any], None]
+    back: int
+    at: int = 0
+
+
+@dataclass
+class Frame:
+    """A function that was called: where to go back to, and what the caller had."""
+
+    name: str
+    back: int
+    slot: int
+    numbers: dict[str, Any]
+    texts: dict[str, Any]
+    arrays: dict[str, Any]
+    stack: list[Loop | ItemLoop | int]
+    temps: dict[int, Any]
+
+
+@dataclass
 class Channel:
     """An open file or device."""
 
@@ -185,10 +225,25 @@ class Machine:
         self.entry = ""
         """The line being typed."""
         self._ahead: list[int] = []
-        self._prompted = False
+        self.prompted = False
         self.greeted = False
         self._clock_from = 0.0
         self._changed = True
+        self.outline = NOTHING
+        """What the program is made of, if it is a modern one."""
+        self.structure = Structure()
+        self.trouble: list[Trouble] = []
+        """What must be put right before a modern program can run."""
+        self.codes: dict[str, int] = {}
+        """Where in memory the ASM blocks are."""
+        self.frames: list[Frame] = []
+        self.temps: dict[int, Any] = {}
+        """Results of functions that the current statement called."""
+        self.error: BasicError | None = None
+        self.stopped_line = 0
+        """Where the last error was, for the editor."""
+        self._pause: float | None = None
+        self._direct_depth = 0
         self.message = ""
         self.running_program = False
         self.screen = Screen(self.memory)
@@ -357,11 +412,15 @@ class Machine:
     # -- variables -------------------------------------------------------
 
     def clear_variables(self) -> None:
-        self.numbers: dict[str, Decimal] = {}
-        self.texts: dict[str, TextVariable] = {}
+        self.numbers: dict[str, Any] = {}
+        """Also lists and dictionaries, in a modern program."""
+        self.texts: dict[str, TextVariable | FreeText] = {}
         self.arrays: dict[str, Array] = {}
         self._next_free = VARIABLES
-        self.stack: list[Loop | int] = []
+        self.stack: list[Loop | ItemLoop | int] = []
+        self.frames.clear()
+        self.temps = {}
+        self._install_codes()
         self.set_degrees(False)
         self.restore(0)
 
@@ -386,11 +445,23 @@ class Machine:
             raise BasicError(2)
         self.arrays[name] = Array(first, second)
 
-    def text(self, name: str) -> TextVariable:
+    def text(self, name: str) -> TextVariable | FreeText:
         found = self.texts.get(name)
         if found is None:
+            if self.outline.modern:
+                return FreeText(self)  # not kept: nothing was put into it
             raise BasicError(9)
         return found
+
+    def _text_to_change(self, name: str) -> TextVariable | FreeText:
+        """In a function that is its own variable, unless GLOBAL says otherwise."""
+        if not self.outline.modern:
+            return self.text(name)
+        texts = self.texts
+        own = texts.own(name) if isinstance(texts, Scope) else texts.get(name)
+        if own is None:
+            own = texts[name] = FreeText(self, self.text(name).read())
+        return own
 
     def array(self, name: str) -> Array:
         found = self.arrays.get(name)
@@ -399,15 +470,123 @@ class Machine:
         return found
 
     def assign(self, part: Part, words: Text, source: Part | None) -> None:
-        to = self.text(part.name)
+        to = self._text_to_change(part.name)
         first, last = part.bounds(self)
         whole = part.last is None
-        if source is not None and source.name == part.name:
+        if (
+            source is not None
+            and source.name == part.name
+            and isinstance(to, TextVariable)
+        ):
             start, _ = source.bounds(self)
             size = len(source.read(self))
             to.copy_within(first, last, to.address + start - 1, size, whole)
         else:
             to.write(first, last, words(self), whole)
+
+    @staticmethod
+    def _checked(name: str, value: Any) -> Any:
+        """A value for a name: strings go with $, everything else without."""
+        if name.endswith("$"):
+            return as_text(value)
+        if isinstance(value, str):
+            raise BasicError(3, f"{name} cannot hold a string, but {name}$ can")
+        return value
+
+    def put_words(self, put: Callable[[Machine, Any], None], words: str) -> None:
+        """READ into an item of a list, which takes strings as well."""
+        put(self, words)
+
+    # -- functions -------------------------------------------------------
+
+    def call_function(self, name: str, values: Sequence[Any], slot: int) -> None:
+        if len(self.frames) >= DEEPEST:
+            raise BasicError(2, f"{name} calls itself too often")
+        function = self.structure.functions[name]
+        numbers, texts = Scope(self._main(0)), Scope(self._main(1))
+        for wanted, value in zip(function.parameters, values, strict=True):
+            value = self._checked(wanted, value)
+            if wanted.endswith("$"):
+                texts[wanted] = FreeText(self, value)
+            else:
+                numbers[wanted] = value
+        frame = Frame(
+            name, self.pc, slot, self.numbers, self.texts, self.arrays, self.stack,
+            self.temps,
+        )  # fmt: skip
+        arrays = Scope(self._main(2))
+        self.frames.append(frame)
+        self.numbers, self.texts, self.arrays = numbers, texts, arrays
+        self.stack, self.temps = [], {}
+        self.pc = function.start
+
+    def _main(self, which: int) -> dict[str, Any]:
+        """The numbers, strings or arrays of the main program."""
+        top: Frame | Machine = self.frames[0] if self.frames else self
+        kinds: tuple[dict[str, Any], ...] = (top.numbers, top.texts, top.arrays)
+        return kinds[which]
+
+    def leave_function(self, value: Any = None) -> None:
+        if not self.frames:
+            raise BasicError(16, "RETURN with a value belongs in a FUNC")
+        name = self.frames[-1].name
+        if value is None:
+            value = "" if name.endswith("$") else ZERO
+        value = self._checked(name, value)
+        frame = self._pop_frame()
+        self.temps[frame.slot] = value
+        self.pc = frame.back
+
+    def _pop_frame(self) -> Frame:
+        frame = self.frames.pop()
+        self.numbers, self.texts, self.arrays = frame.numbers, frame.texts, frame.arrays
+        self.stack, self.temps = frame.stack, frame.temps
+        return frame
+
+    def _unwind(self, depth: int) -> None:
+        while len(self.frames) > depth:
+            self._pop_frame()
+
+    def share(self, names: Sequence[str]) -> None:
+        """GLOBAL: in this function, these are the main program's."""
+        for name in names:
+            for scope in (self.numbers, self.texts, self.arrays):
+                if isinstance(scope, Scope):
+                    scope.shared.add(name)
+
+    def key_now(self) -> str:
+        """INKEY$: a key if one was pressed, without waiting."""
+        if not self.keys:
+            return ""
+        self.memory[764] = 255
+        return chr(self.keys.popleft())
+
+    def pause(self, ticks: Decimal) -> None:
+        """Wait for so many sixtieths of a second, by running this statement again."""
+        if self._pause is None:
+            self._pause = self.clock + float(ticks) * JIFFY
+        if self.clock < self._pause:
+            self.pc -= 1
+        else:
+            self._pause = None
+
+    def _install_codes(self) -> None:
+        self.codes = {}
+        for name, numbers in self.outline.codes:
+            lines = [(n, self.lines[n].text) for n in numbers if n in self.lines]
+            try:
+                made = assemble(lines, self._next_free, self.codes)
+            except AssemblyError as error:
+                self.trouble.append(Trouble(error.line, error.detail))
+                continue
+            here = self._next_free
+            size = 0
+            while here + size in made.code:
+                size += 1
+            self._reserve(size)
+            for at, value in made.code.items():
+                self.memory[at] = value
+            self.codes[name] = made.start
 
     # -- data ------------------------------------------------------------
 
@@ -435,11 +614,37 @@ class Machine:
         """Put all lines in a row, ready to run."""
         if not self._changed:
             return
+        texts = [(number, self.lines[number].text) for number in sorted(self.lines)]
+        first = next((text for _, text in texts if text.strip(" ")), "")
+        found = outline(texts) if is_modern(first) else NOTHING
+        if found != self.outline:  # it may change how every line is read
+            self.outline = found
+            for number, text in texts:
+                self._keep(number, text, self.lines[number].numbered)
         self.code, self.owners, self.starts, self.ends = [], [], {}, []
         for number in sorted(self.lines):
             self._append(self.lines[number])
         self._append(Line(32768, "", [Statement("END", lambda m: m.end(), 0.1)]))
         self._changed = False
+        self.structure, self.trouble = Structure(), []
+        if self.outline.modern:
+            self.structure = resolve(self.code, self.owners)
+            self.trouble = [
+                Trouble(number, self.lines[number].statements[0].label)
+                for number, _ in texts
+                if self.lines[number].wrong
+            ]
+            # A line that cannot be read may have been the start of a block.
+            self.trouble = self.trouble or self.structure.trouble
+
+    def _keep(self, number: int, text: str, numbered: bool = True) -> Line:
+        if self.outline.modern:
+            line = compile_modern(number, text, self.outline)
+        else:
+            line = compile_line(number, text)
+        line.numbered = numbered
+        self.lines[number] = line
+        return line
 
     def _append(self, line: Line) -> None:
         self.starts[line.number] = len(self.code)
@@ -453,6 +658,13 @@ class Machine:
         number = to_int(line)
         if number not in self.lines:
             raise BasicError(12, f"There is no line {number}")
+        if self.outline.modern:
+            if self.owners[self.pc - 1] > 32768:  # typed at READY
+                self._unwind(0)
+            elif self.structure.body(self.pc - 1) != self.structure.body(
+                self.starts[number]
+            ):
+                raise BasicError(12, "GOTO and GOSUB stay inside their function")
         self.pc = self.starts[number]
         if not self.running_program:
             self.running_program = True
@@ -471,6 +683,9 @@ class Machine:
             if isinstance(top, int):
                 self.pc = top
                 return
+        if self.frames:
+            self.leave_function()
+            return
         raise BasicError(16)
 
     def pop(self) -> None:
@@ -479,6 +694,16 @@ class Machine:
 
     def push_loop(self, name: str, end: Decimal, step: Decimal) -> None:
         """Starting a loop again forgets the first time, and loops inside it."""
+        self.drop_loop(name)
+        self.stack.append(Loop(name, end, step, self.pc))
+
+    def push_items(
+        self, name: str, items: list[Any], put: Callable[[Machine, Any], None]
+    ) -> None:
+        self.drop_loop(name)
+        self.stack.append(ItemLoop(name, items, put, self.pc))
+
+    def drop_loop(self, name: str) -> None:
         for at in range(len(self.stack) - 1, -1, -1):
             entry = self.stack[at]
             if isinstance(entry, int):
@@ -486,18 +711,25 @@ class Machine:
             if entry.name == name:
                 del self.stack[at:]
                 break
-        self.stack.append(Loop(name, end, step, self.pc))
 
     def next_loop(self, name: str) -> None:
         while self.stack:
             loop = self.stack[-1]
             if isinstance(loop, int):
                 break
-            if loop.name != name:
+            if name and loop.name != name:
                 self.stack.pop()
                 continue
-            value = trim(self.numbers.get(name, ZERO) + loop.step)
-            self.numbers[name] = value
+            if isinstance(loop, ItemLoop):
+                loop.at += 1
+                if loop.at < len(loop.items):
+                    loop.put(self, loop.items[loop.at])
+                    self.pc = loop.back
+                else:
+                    self.stack.pop()
+                return
+            value = trim(as_number(self.numbers.get(loop.name, ZERO)) + loop.step)
+            self.numbers[loop.name] = value
             if value >= loop.end if loop.step < 0 else value <= loop.end:
                 self.pc = loop.back
             else:
@@ -528,6 +760,8 @@ class Machine:
                 self._failed(error, at)
             except ARITHMETIC_ERRORS:
                 self._failed(BasicError(11), at)
+            except RecursionError:  # a list with itself in it
+                self._failed(BasicError(2, "Lists inside each other without end"), at)
         if self.state != "run":
             self.clock = max(self.clock, until)
 
@@ -535,16 +769,40 @@ class Machine:
         line = self.owners[at]
         self.memory[195] = error.number
         self.memory[186], self.memory[187] = line & 255, line >> 8
+        self.error = error
+        self._pause = None
+        if self._caught(at):
+            return
         trap, self.trap = self.trap, None
         if trap is not None and trap in self.starts:
             self.running_program = True
+            body = self.structure.body(self.starts[trap])
+            while self.frames and self.frames[-1].name != body:
+                self._pop_frame()
             self.pc = self.starts[trap]
             return
         where = f" AT LINE {line}" if line < 32768 else ""
         self._note_stop()
         self._halt()
         self._say(f"ERROR-   {error.number}{where}")
+        self.stopped_line = line if line < 32768 else 0
+        if self.outline.modern:
+            self._say(error.detail)
         self.message = f"{error.detail} (error {error.number}{where.lower()})"
+
+    def _caught(self, at: int) -> bool:
+        """Go to the CATCH of the nearest TRY, here or in what called this function."""
+        for depth in range(len(self.frames), -1, -1):
+            around = [
+                catch for first, catch in self.structure.tries if first < at < catch
+            ]
+            if around:
+                self._unwind(depth)
+                self.pc = min(around) + 1
+                return True
+            if depth:
+                at = self.frames[depth - 1].back - 1
+        return False
 
     def _note_stop(self) -> None:
         """Remember the place for CONT, if it was in the program."""
@@ -553,11 +811,14 @@ class Machine:
 
     def _halt(self) -> None:
         """Back to READY."""
+        if not self.running_program:
+            self._unwind(self._direct_depth)
         self.running_program = False
+        self._pause = None
         self.state = "ready"
         self.greeted = False
         self.entry = ""
-        self._prompted = False
+        self.prompted = False
         self.typed.clear()
 
     def _say(self, words: str) -> None:
@@ -574,6 +835,7 @@ class Machine:
                 if number:
                     self.close(number)
             self.voices = [(0, 0, 0)] * 4
+            self._unwind(0)
         self._note_stop()
         self._halt()
 
@@ -606,6 +868,10 @@ class Machine:
             self.load_program(name)
         self.link()
         self.clear_variables()
+        self.stopped_line = 0
+        if self.trouble:
+            self.explain(self.trouble[0])
+            return
         for number in list(self.channels):
             if number:
                 self.close(number)
@@ -615,6 +881,14 @@ class Machine:
         self.running_program = True
         self.state = "run"
 
+    def explain(self, trouble: Trouble) -> None:
+        """Why the program does not start."""
+        self._halt()
+        self._say(f"ERROR-   17 AT LINE {trouble.line}")
+        self._say(trouble.detail)
+        self.stopped_line = trouble.line
+        self.message = f"{trouble.detail} (error 17 at line {trouble.line})"
+
     def leave(self) -> None:
         self._halt()
         self.state = "left"
@@ -623,13 +897,18 @@ class Machine:
         """A line that was typed: part of the program, or something to do now."""
         text = text.strip(" ")
         digits = len(text) - len(text.lstrip("0123456789"))
+        if is_modern(text):  # it belongs in the program, before everything else
+            text, digits = f"0 {text}", 1
         if digits:
-            self.enter_line(text)
+            self._typed_line(text)
             return
         if not text:
             return
         self.link()
-        line = compile_line(32769, text)
+        if self.outline.modern:
+            line = compile_modern(32769, text, self.outline)
+        else:
+            line = compile_line(32769, text)
         if line.wrong:
             self._say(f"ERROR-   {text}")
             return
@@ -639,17 +918,36 @@ class Machine:
         self.pc = after
         self._append(line)
         self._append(Line(32770, "", [Statement("END", lambda m: m.end(), 0.1)]))
+        if self.outline.modern:
+            found = resolve(self.code, self.owners, after, self.structure.functions)
+            if found.trouble:
+                self._say(f"ERROR-   {found.trouble[0].detail}")
+                return
+        self._direct_depth = len(self.frames)
         self.running_program = False
         self.state = "run"
 
     # -- the program -----------------------------------------------------
 
+    def _typed_line(self, text: str) -> None:
+        """As on the Atari, abbreviations are written out, and a wrong line is kept."""
+        line = self.enter_line(text)
+        if line is None:
+            return
+        self.link()
+        line = self.lines[line.number]
+        if line.wrong:
+            self._say(f"{line.number} ERROR-   {line.text}")
+        elif line.full != line.text:
+            line.text = line.full
+            self._changed = True
+
     def new(self) -> None:
         self.lines.clear()
         self._changed = True
-        self.clear_variables()
         self._stopped_at = None
         self.link()
+        self.clear_variables()
         self._halt()
 
     def enter_line(self, text: str) -> Line | None:
@@ -662,8 +960,9 @@ class Machine:
         if not words:
             self.lines.pop(number, None)
             return None
-        self.lines[number] = compile_line(number, words)
-        return self.lines[number]
+        old = self.lines.get(number)
+        bare = any(not line.numbered for line in self.lines.values())
+        return self._keep(number, words, old.numbered if old else not bare)
 
     def load(self, raw: bytes) -> list[Line]:
         """Take a program from a file of either kind. Returns the lines it cannot read."""
@@ -671,27 +970,42 @@ class Machine:
             lines = read_saved(raw) if is_saved(raw) else read_listing(raw)
         except ValueError as error:
             raise BasicError(21, str(error)) from error
+        self.take(lines)
+        return [line for line in self.lines.values() if line.wrong]
+
+    def take(self, lines: Sequence[str]) -> None:
+        """A whole program, in place of the old one."""
+        first = next((line for line in lines if line.strip(" ")), "")
+        modern = is_modern(_NUMBERED.sub(r"\2", first))
+        found = _numbered(lines) if modern else []  # may fail: the old one stays
         self.lines.clear()
-        for line in lines:
-            if line.strip(" ")[:1].isdigit():
-                self.enter_line(line.strip(" "))
+        self.outline = NOTHING
+        if modern:
+            for number, text, numbered in found:
+                self.lines[number] = Line(number, text, numbered=numbered)
+        else:
+            for line in lines:
+                if line.strip(" ")[:1].isdigit():
+                    self.enter_line(line.strip(" "))
         self._changed = True
         self._stopped_at = None
         self.link()
         self.clear_variables()
-        return [line for line in self.lines.values() if line.wrong]
 
-    def listing(self, first: int = 0, last: int = 32767) -> list[str]:
+    def listing(
+        self, first: int = 0, last: int = 32767, bare: bool = True
+    ) -> list[str]:
+        """``bare``: numbers that are only ours, in a modern program, are left out."""
         return [
-            f"{number} {self.lines[number].text}"
-            for number in sorted(self.lines)
-            if first <= number <= last
+            f"{number} {line.text}" if line.numbered or not bare else line.text
+            for number, line in sorted(self.lines.items())
+            if first <= number <= last and (bare or line.text)
         ]
 
     def list_program(self, name: str | None, first: int, last: int) -> None:
         lines = self.listing(first, last)
         if name is None:
-            for line in lines:
+            for line in self.listing(first, last, bare=False):
                 self.write(0, line + EOL)
         elif name.upper().startswith("P"):
             self.printed += [line + EOL for line in lines]
@@ -719,7 +1033,10 @@ class Machine:
             self._halt()
 
     def enter_program(self, name: str) -> None:
-        for line in read_listing(self._program_file(name)):
+        lines = read_listing(self._program_file(name))
+        if lines and is_modern(lines[0]):
+            self.take(lines)
+        for line in lines:
             if line.strip(" ")[:1].isdigit():
                 self.enter_line(line.strip(" "))
         self.link()
@@ -899,12 +1216,12 @@ class Machine:
         channel = self._open_channel(source)
         if channel.device in ("E", "K"):
             if len(self.typed) > skip:
-                self._prompted = False
+                self.prompted = False
                 return self.typed[skip]
-            if not self._prompted:
+            if not self.prompted:
                 if number != 16:
                     self.write(0, "?")
-                self._prompted = True
+                self.prompted = True
                 self.entry = ""
             self.state = "line"
             raise Waiting
@@ -980,3 +1297,36 @@ class Machine:
         else:
             pitch = value
         self.voices[voice] = (pitch, shape, volume)
+
+
+def _numbered(lines: Sequence[str]) -> list[tuple[int, str, bool]]:
+    """Give the lines of a modern program that have no number one.
+
+    10, 20, 30, or closer together where there is less room before the next number.
+    """
+    found: list[tuple[int, str, bool]] = []
+    waiting: list[str] = []
+    last = 0
+
+    def place(until: int) -> None:
+        step = min(10, (until - last) // (len(waiting) + 1))
+        if waiting and step < 1:
+            raise BasicError(17, f"No room for the lines after {last}")
+        for count, text in enumerate(waiting, 1):
+            found.append((last + count * step, text, False))
+        waiting.clear()
+
+    for line in lines:
+        match = _NUMBERED.match(line)
+        if match is None:
+            waiting.append(line.rstrip(" "))
+            continue
+        number = int(match[1])
+        if number > 32767:
+            raise BasicError(17, "Line numbers go up to 32767")
+        place(number)
+        if match[2].strip(" "):
+            found.append((number, match[2].rstrip(" "), True))
+        last = number
+    place(32768)
+    return found

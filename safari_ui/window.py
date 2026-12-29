@@ -58,6 +58,7 @@ _NAMES = {
     pygame.K_END: "end",
     pygame.K_PAGEUP: "pageup",
     pygame.K_PAGEDOWN: "pagedown",
+    pygame.K_PAUSE: "pause",  # the PC's Break key
     **{getattr(pygame, f"K_F{n}"): f"f{n}" for n in range(1, 13)},
 }
 _HELD = _NAMES | {

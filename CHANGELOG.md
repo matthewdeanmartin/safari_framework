@@ -16,3 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Widget Tour shows every part of the framework, and Specimen shows the letters.
 - F2 opens options shared by all apps: colors, columns, full screen, attract mode, splash screens and sounds.
 - Safari BASIC runs programs for the Atari 400, 800, XL and XE, from listings or files made with SAVE, with graphics, sound, players and small machine code. It starts at READY, too.
+- Safari BASIC has a modern half, switched on by OPTION MODERN in the first line: functions and procedures with their own variables, blocks, strings without DIM, lists, dictionaries, TRY and CATCH, and programs without line numbers.
+- Safari BASIC has a 6502 assembler, in ASM blocks, and docs/understanding_6502.md explains machine code from the beginning.
+- Safari BASIC browses folders for programs, shows the listings of its demos, takes a pasted listing, and lists all abbreviations. A running program says how to stop it, and Ctrl+C and Break stop it too.
+- FilePicker, a ready-made screen for choosing a file from any folder.

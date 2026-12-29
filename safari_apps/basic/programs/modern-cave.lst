@@ -1,0 +1,79 @@
+OPTION MODERN
+REM A SMALL ADVENTURE. ROOMS ARE DICTIONARIES, SO NO COUNTING THROUGH DATA LINES.
+
+CAVE = ["N": "RIVER", "TEXT": "A cave. Something drips."]
+RIVER = ["S": "CAVE", "E": "GATE", "TEXT": "A river under the ground."]
+GATE = ["W": "RIVER", "TEXT": "An iron gate. It is locked."]
+ROOMS = ["CAVE": CAVE, "RIVER": RIVER, "GATE": GATE]
+THINGS = ["LAMP": "CAVE", "KEY": "RIVER"]
+BAG = []
+HERE$ = "CAVE"
+DONE = 0
+
+GRAPHICS 0
+PRINT "Find the way out."
+PRINT "N S E W, TAKE THING, BAG, OPEN, QUIT"
+LOOK()
+WHILE NOT DONE
+  PRINT
+  INPUT "What now"; ANSWER$
+  WORDS = SPLIT(UPPER$(TRIM$(ANSWER$)), " ")
+  VERB$ = WORDS[0]
+  IF HAS(["N", "S", "E", "W"], VERB$) THEN
+    WALK(VERB$)
+  ELSEIF VERB$ = "TAKE" AND LEN(WORDS) > 1 THEN
+    TAKE(WORDS[1])
+  ELSEIF VERB$ = "BAG" THEN
+    PRINT "You carry: "; JOIN$(BAG, ", ")
+  ELSEIF VERB$ = "OPEN" THEN
+    DONE = OPENED()
+  ELSEIF VERB$ = "QUIT" THEN
+    DONE = 1
+  ELSE
+    PRINT "I do not know how to do that."
+  ENDIF
+WEND
+END
+
+PROC LOOK()
+  PRINT
+  ROOM = ROOMS[HERE$]
+  PRINT ROOM["TEXT"]
+  FOR EACH THING$ IN THINGS
+    IF THINGS[THING$] = HERE$ THEN PRINT "There is a "; THING$; " here."
+  NEXT
+ENDPROC
+
+PROC WALK(WAY$)
+  GLOBAL HERE$
+  ROOM = ROOMS[HERE$]
+  IF HAS(ROOM, WAY$) THEN
+    HERE$ = ROOM[WAY$]
+    LOOK()
+  ELSE
+    PRINT "There is only rock."
+  ENDIF
+ENDPROC
+
+PROC TAKE(THING$)
+  IF HAS(THINGS, THING$) AND THINGS[THING$] = HERE$ THEN
+    THINGS[THING$] = "BAG"
+    APPEND BAG, THING$
+    PRINT "Taken."
+  ELSE
+    PRINT "I see no "; THING$; "."
+  ENDIF
+ENDPROC
+
+FUNC OPENED()
+  IF HERE$ <> "GATE" THEN
+    PRINT "There is nothing to open."
+    RETURN 0
+  ENDIF
+  IF NOT HAS(BAG, "KEY") THEN
+    PRINT "You need a key."
+    RETURN 0
+  ENDIF
+  PRINT "The gate opens. Daylight! You are out."
+  RETURN 1
+ENDFUNC

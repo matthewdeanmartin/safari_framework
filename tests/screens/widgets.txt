@@ -342,7 +342,7 @@
 |                                                                                |
 |  Chosen: nothing yet                                                           |
 |                                                                                |
-|                                                                                |
+|  O opens a FilePicker.                                                         |
 |                                                                                |
 |                                                                                |
 |                                                                                |
@@ -359,7 +359,7 @@
 |                                                                                |
 |                                                                                |
 |A screen that returns what was chosen                                           |
-| F1  Help  ESC  Back  RETURN  Pick  ^N  Next  F11  Full screen                  |  inverse: ['F1', 'ESC', 'RETURN', '^N', 'F11']
+| F1  Help  ESC  Back  O  File  RETURN  Pick  ^N  Next  F11  Full screen         |  inverse: ['F1', 'ESC', 'O', 'RETURN', '^N', 'F11']
 +--------------------------------------------------------------------------------+
 
 === 6 PickerStop, 40 columns
@@ -370,7 +370,7 @@
 |                                        |
 |  Chosen: nothing yet                   |
 |                                        |
-|                                        |
+|  O opens a FilePicker.                 |
 |                                        |
 |                                        |
 |                                        |
@@ -387,7 +387,7 @@
 |                                        |
 |                                        |
 |A screen that returns what was chosen   |
-| F1  Help  ESC  Back  RETURN  Pick      |  inverse: ['F1', 'ESC', 'RETURN']
+| F1  Help  ESC  Back  O  File           |  inverse: ['F1', 'ESC', 'O']
 +----------------------------------------+
 
 === 7 Questions, 80 columns

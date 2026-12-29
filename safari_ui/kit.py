@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from collections.abc import Callable, Sequence
+from pathlib import Path
 
 from safari_ui.app import Choice, Screen, command
-from safari_ui.grid import Area
+from safari_ui.grid import Area, column
 from safari_ui.keys import Key
 from safari_ui.parts import ListBox, TextEdit
 
-__all__ = ["EditorScreen", "Menu", "Picker"]
+__all__ = ["EditorScreen", "FilePicker", "Menu", "Picker"]
 
 
 class Menu(Screen):
@@ -82,6 +85,88 @@ class Picker[T](Screen):
 
     def on_key(self, key: Key) -> None:
         self.list.on_key(key)
+
+
+class FilePicker(Picker[Path]):
+    """Choose a file, from this folder or any other. The result is its path."""
+
+    help_text = (
+        "RETURN opens a folder or chooses a file. U or BACKSPACE goes up to the folder "
+        "around this one, and H to your home folder."
+    )
+
+    def __init__(self, folder: Path, suffixes: Sequence[str] = ()) -> None:
+        """Only files with these endings, such as ".txt", or all if there are none."""
+        super().__init__("", [], self._row)
+        self.folder = folder.absolute()
+        self.suffixes = tuple(suffix.lower() for suffix in suffixes)
+        self.go(folder)
+
+    def _row(self, path: Path, width: int) -> str:
+        folder = path in self._folders
+        name = ".." if path == self.folder.parent else path.name or str(path)
+        return f"{column(name, width - 6)} {'<DIR>' if folder else ''}"
+
+    def go(self, folder: Path, select: Path | None = None) -> None:
+        """Show another folder."""
+        folder = folder.absolute()
+        folders, files = [], []
+        try:
+            for path in folder.iterdir():
+                if path.name.startswith("."):
+                    continue
+                if path.is_dir():
+                    folders.append(path)
+                elif not self.suffixes or path.suffix.lower() in self.suffixes:
+                    files.append(path)
+        except OSError as error:
+            if self._app:
+                self.say(f"Cannot open {folder.name}: {error.strerror}")
+            if folder != self.folder:
+                return
+        folders.sort(key=lambda path: path.name.lower())
+        files.sort(key=lambda path: path.name.lower())
+        above = [folder.parent] if folder.parent != folder else _other_drives(folder)
+        self.folder, self.title = folder, str(folder)
+        self._folders = {*above, *folders}
+        items = [*above, *folders, *files]
+        first = min(len(above) + (len(folders) if files else 0), len(items) - 1)
+        self.list.set_items(items, items.index(select) if select in items else first)
+
+    def status(self) -> str:
+        count = len(self.list.items) - len(self._folders)
+        return f"{count} file{'' if count == 1 else 's'}"
+
+    @command("enter", "Open")
+    def activate(self) -> None:
+        path = self.list.selected
+        if path is None:
+            return
+        if path in self._folders:
+            self.go(path, self.folder if path == self.folder.parent else None)
+        else:
+            self.close(path)
+
+    @command("u", "Up")
+    def up(self) -> None:
+        self.go(self.folder.parent, self.folder)
+
+    @command("h", "Home")
+    def home(self) -> None:
+        self.go(Path.home())
+
+    def on_key(self, key: Key) -> None:
+        if key.name == "backspace":
+            self.up()
+        else:
+            super().on_key(key)
+
+
+def _other_drives(here: Path) -> list[Path]:
+    """On Windows, there is something beside the top folder."""
+    if sys.platform != "win32":
+        return []
+    return [drive for name in os.listdrives() if (drive := Path(name)) != here]
 
 
 class EditorScreen(Screen):

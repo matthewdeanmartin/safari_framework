@@ -27,6 +27,9 @@ make run-specimen   # the font and block graphics
 F1 is help, F2 is options, ESC goes back, F9 switches between 40 and 80 columns, F10 changes colors, F11 is full
 screen.
 
+Safari BASIC has guides: [modern BASIC](docs/modern_basic.md), and
+[understanding the 6502](docs/understanding_6502.md).
+
 - `safari_ui/` is the framework.
 - `safari_apps/` holds the apps.
 

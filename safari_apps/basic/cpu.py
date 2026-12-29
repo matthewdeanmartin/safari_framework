@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Protocol
 
-__all__ = ["CLOCK", "CPU", "Bus"]
+__all__ = ["CLOCK", "CPU", "MODES", "Bus"]
 
 CLOCK = 1_789_773  # steps of the clock in a second
 _HOME = 0xFFF0  # the address that a routine returns to when it is done
@@ -27,7 +27,7 @@ class Bus(Protocol):
 
 # Each letter pair is a way to find the value: a accumulator, # immediate, z zero page,
 # zx and zy with an index, m memory, mx and my with an index, ix (zp,X), iy (zp),Y.
-_MODES = {
+MODES = {
     "ADC": "69# 65z 75zx 6Dm 7Dmx 79my 61ix 71iy",
     "AND": "29# 25z 35zx 2Dm 3Dmx 39my 21ix 31iy",
     "ASL": "0Aa 06z 16zx 0Em 1Emx",
@@ -82,7 +82,7 @@ class CPU:
         self.pc = 0
         self.cycles = 0
         self._table: dict[int, Callable[[], None]] = {}
-        for name, ways in _MODES.items():
+        for name, ways in MODES.items():
             for way in ways.split():
                 self._table[int(way[:2], 16)] = self._made(name, way[2:])
         for code, (flag, wanted) in _BRANCHES.items():

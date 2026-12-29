@@ -16,12 +16,12 @@ from safari_apps.basic.language import (
     SyntaxProblem,
     Text,
 )
-from safari_apps.basic.numbers import ONE, BasicError, read_number, show_number, to_int
+from safari_apps.basic.numbers import ONE, BasicError, read_number, to_int
 
 if TYPE_CHECKING:
     from safari_apps.basic.machine import Machine
 
-__all__ = ["STATEMENT_READERS"]
+__all__ = ["STATEMENT_READERS", "read_input"]
 
 
 def _simple(act: Run) -> Callable[[Parser], Run]:
@@ -80,11 +80,8 @@ def _print(p: Parser, usual: int = 0) -> Run:
         if (mark := p.peek()) in (",", ";"):
             p.at += 1
             pieces.append(mark)
-        elif p._text_ahead() and (words := _plain_string(p)):
-            pieces.append(words)
         else:
-            number = p.number()
-            pieces.append(_shown(number))
+            pieces.append(p.piece())
     open_end = bool(pieces) and isinstance(pieces[-1], str)
 
     def act(m: Machine) -> None:
@@ -108,21 +105,7 @@ def _print(p: Parser, usual: int = 0) -> Run:
     return act
 
 
-def _shown(number: Number) -> Text:
-    return lambda m: show_number(number(m))
-
-
-def _plain_string(p: Parser) -> Text | None:
-    """A string to print. None if it is the start of a comparison: A$="X"."""
-    start = p.at
-    words = p.string()
-    if p.peek() in ("=", "<", ">") and p.peek():
-        p.at = start
-        return None
-    return words
-
-
-def _input(p: Parser) -> Run:
+def read_input(p: Parser) -> Run:
     channel = _channel(p, 0)
     if p.peek() in (",", ";") and p.peek():
         p.at += 1
@@ -162,6 +145,7 @@ def _place(p: Parser) -> tuple[bool, Callable[[Machine, str], None]]:
         part = p._part()
         return True, lambda m, words: m.assign(part, lambda _: words, None)
     put = p.number_place()
+    anything = p.anything
 
     def put_number(m: Machine, words: str) -> None:
         clean = words.strip(" ")
@@ -169,6 +153,9 @@ def _place(p: Parser) -> tuple[bool, Callable[[Machine, str], None]]:
         clean = clean[1:].lstrip(" ") if clean[:1] in ("+", "-") else clean
         found = read_number(clean.upper())
         if found is None or clean[found[1] :].strip(" "):
+            if anything:
+                m.put_words(put, words)
+                return
             raise BasicError(8)
         put(m, found[0] * sign)
 
@@ -452,7 +439,7 @@ STATEMENT_READERS: dict[str, Callable[[Parser], Run | Statement]] = {
     "DATA": _data,
     "PRINT": _print,
     "LPRINT": lambda p: _print(p, usual=-1),
-    "INPUT": _input,
+    "INPUT": read_input,
     "READ": _read,
     "RESTORE": _restore,
     "LET": lambda p: p._let(),

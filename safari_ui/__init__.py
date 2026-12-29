@@ -27,7 +27,7 @@ from safari_ui.forms import (
 )
 from safari_ui.grid import Area, Style, column, elide
 from safari_ui.keys import Key
-from safari_ui.kit import EditorScreen, Menu, Picker
+from safari_ui.kit import EditorScreen, FilePicker, Menu, Picker
 from safari_ui.mouse import Mouse
 from safari_ui.parts import (
     LineEdit,
@@ -53,6 +53,7 @@ __all__ = [
     "DateField",
     "EditorScreen",
     "Field",
+    "FilePicker",
     "Form",
     "FormScreen",
     "Heading",

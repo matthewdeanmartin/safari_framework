@@ -6,8 +6,10 @@
 
 1. **If it runs on an Atari, it runs here, with the same output.** An emulated Atari is the judge.
 2. **Graphics, sound, players and small machine code count.** Old programs are full of them.
-3. **Anything new must be switched on,** so that a listing never changes its meaning by accident. (Not
-   built yet: functions, blocks and strings without DIM.)
+3. **Anything new must be switched on,** by `OPTION MODERN` in the first line, so that a listing never
+   changes its meaning by accident. With it on, the old rules still hold: all questions are asked again in
+   that mode, and `CHANGED` in `tests/test_modern_basic.py` lists the four answers that differ. What is new:
+   [docs/modern_basic.md](../docs/modern_basic.md).
 4. **A program from a stranger cannot hurt.** It writes only to a disk folder of its own, and its machine
    code runs in 64K of pretend memory.
 
@@ -19,6 +21,10 @@
 | `machine.py` | memory, variables, channels, the clock; runs without ever waiting |
 | `screen.py` | the screen in memory, and what the graphics chips made of it |
 | `cpu.py` | the 6502, for `USR` and routines that run 60 times a second |
+| `modern.py`, `values.py` | what `OPTION MODERN` adds to the language; lists, dictionaries, scopes |
+| `blocks.py` | which ENDIF belongs to which IF; finds mistakes before the program starts |
+| `assembler.py` | `ASM` blocks; uses the processor's own table of instructions |
+| `programs/` | the demos |
 | `tokens.py` | reading files made with SAVE |
 | `numbers.py`, `atascii.py` | ten decimal digits; the Atari's letters |
 
@@ -38,6 +44,15 @@ MSYS_NO_PATHCONV=1 docker run -v "$(pwd -W)/tests/basic:/questions" atari-judge 
 The Atari is atari800 with AltirraOS and Altirra BASIC, which are free. Altirra BASIC is not the original:
 it is about three times as fast, and has its own small errors in powers and angles. Where we differ on
 purpose, `ON_PURPOSE` in `tests/test_basic.py` says why.
+
+The assembler has a judge as well: `every_instruction.bin` is what ca65 made of `every_instruction.asm`.
+
+## How a function can wait
+
+Nothing in the machine may block, and a statement that waits for a key is run again when there is one. So
+a call in the middle of an expression becomes a statement of its own, put before the one it is in
+(`pending` in `modern.py`). It leaves its result in `machine.temps`. If `AND` or `OR` makes a call
+unnecessary, a `TEST` statement steps over it.
 
 ## Trying real programs
 

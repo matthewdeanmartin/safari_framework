@@ -55,7 +55,7 @@ exe: ## Build the standalone program in dist-exe/Safari, and check it
 	@uv run --isolated --locked --no-default-groups --group exe pyinstaller packaging/safari.py \
 		--name Safari --onedir --windowed --noconfirm --log-level ERROR \
 		--distpath dist-exe --workpath build/exe --specpath build/exe \
-		--collect-all safari_ui --collect-submodules safari_apps --copy-metadata safari-framework \
+		--collect-all safari_ui --collect-all safari_apps --copy-metadata safari-framework \
 		--collect-all enchant --collect-submodules keyring.backends --copy-metadata keyring
 	@SAFARI_HOME=build/exe/home ./dist-exe/Safari/Safari --check build/exe/check.json || \
 		{ cat build/exe/check.json; exit 1; }

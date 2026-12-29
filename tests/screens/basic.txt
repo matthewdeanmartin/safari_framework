@@ -5,13 +5,13 @@
 |                                                                                |
 |                                                                                |
 |                                                                                |
-|                                                                                |
-|                          S    Start at READY                                   |  inverse: ['S    Start at READY']
-|                          D    Demos                                            |
-|                          P    Programs in this folder                          |
-|                          O    Open by file name                                |
-|                          F11  Full screen                                      |
-|                          Q    Quit                                             |
+|                         S    Start at READY                                    |  inverse: ['S    Start at READY']
+|                         D    Demos                                             |
+|                         P    Programs in your folders                          |
+|                         O    Open by file name                                 |
+|                         W    Words and abbreviations                           |
+|                         F11  Full screen                                       |
+|                         Q    Quit                                              |
 |                                                                                |
 |                                                                                |
 |                                                                                |
@@ -33,13 +33,13 @@
 |                                        |
 |                                        |
 |                                        |
-|                                        |
-|      S    Start at READY               |  inverse: ['S    Start at READY']
-|      D    Demos                        |
-|      P    Programs in this folder      |
-|      O    Open by file name            |
-|      F11  Full screen                  |
-|      Q    Quit                         |
+|     S    Start at READY                |  inverse: ['S    Start at READY']
+|     D    Demos                         |
+|     P    Programs in your folders      |
+|     O    Open by file name             |
+|     W    Words and abbreviations       |
+|     F11  Full screen                   |
+|     Q    Quit                          |
 |                                        |
 |                                        |
 |                                        |
@@ -116,11 +116,125 @@
 | F1  Help  ESC  Back  ^RETURN  Run      |  inverse: ['F1', 'ESC', '^RETURN']
 +----------------------------------------+
 
-=== 3 _Help, 80 columns
+=== 3 Programs, 80 columns
++--------------------------------------------------------------------------------+
+| Demos                                                                  7 files |  inverse: ['Demos                                                                  7 files']
+|..                                                                         <DIR>|
+|flying-saucer.lst                                                               |  inverse: ['flying-saucer.lst']
+|guess.lst                                                                       |
+|hello.lst                                                                       |
+|joystick-doodle.lst                                                             |
+|modern-cave.lst                                                                 |
+|modern-machine-code.lst                                                         |
+|rainbow-lines.lst                                                               |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  E  Edit  D  Demos  RETURN  Open  U  Up  H  Home           |  inverse: ['F1', 'ESC', 'E', 'D', 'RETURN', 'U', 'H']
++--------------------------------------------------------------------------------+
+
+=== 3 Programs, 40 columns
++----------------------------------------+
+| Demos                          7 files |  inverse: ['Demos                          7 files']
+|..                                 <DIR>|
+|flying-saucer.lst                       |  inverse: ['flying-saucer.lst']
+|guess.lst                               |
+|hello.lst                               |
+|joystick-doodle.lst                     |
+|modern-cave.lst                         |
+|modern-machine-code.lst                 |
+|rainbow-lines.lst                       |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  E  Edit  D  Demos |  inverse: ['F1', 'ESC', 'E', 'D']
++----------------------------------------+
+
+=== 4 Words, 80 columns
++--------------------------------------------------------------------------------+
+| Words and abbreviations                                                        |  inverse: ['Words and abbreviations']
+|Every abbreviation of Atari BASIC works, as in 10 GR.0:POS.2,5:?"HI".           |
+|LIST writes them out.                                                           |
+|                                                                                |
+|BYE         B.                                                                  |
+|CLOAD       CLOA.                                                               |
+|CLOSE       CL.                                                                 |
+|CLR                                                                             |
+|COLOR       C.                                                                  |
+|COM                                                                             |
+|CONT        CON.                                                                |
+|CSAVE       CS.                                                                 |
+|DATA        D.                                                                  |
+|DEG         DE.                                                                 |
+|DIM         DI.                                                                 |
+|DOS         DO.                                                                 |
+|DRAWTO      DR.                                                                 |
+|END                                                                             |
+|ENTER       E.                                                                  |
+|FOR         F.                                                                  |
+|GET         GE.                                                                 |
+|GOSUB       GOS.                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  F11  Full screen                                          |  inverse: ['F1', 'ESC', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 4 Words, 40 columns
++----------------------------------------+
+| Words and abbreviations                |  inverse: ['Words and abbreviations']
+|Every abbreviation of Atari BASIC works,|
+|as in 10 GR.0:POS.2,5:?"HI".            |
+|LIST writes them out.                   |
+|                                        |
+|BYE         B.                          |
+|CLOAD       CLOA.                       |
+|CLOSE       CL.                         |
+|CLR                                     |
+|COLOR       C.                          |
+|COM                                     |
+|CONT        CON.                        |
+|CSAVE       CS.                         |
+|DATA        D.                          |
+|DEG         DE.                         |
+|DIM         DI.                         |
+|DOS         DO.                         |
+|DRAWTO      DR.                         |
+|END                                     |
+|ENTER       E.                          |
+|FOR         F.                          |
+|GET         GE.                         |
+|                                        |
+| F1  Help  ESC  Back  F11  Full screen  |  inverse: ['F1', 'ESC', 'F11']
++----------------------------------------+
+
+=== 5 _Help, 80 columns
 +--------------------------------------------------------------------------------+
 | Help: Safari BASIC                                                             |  inverse: ['Help: Safari BASIC']
 |Runs programs for the Atari 400, 800, XL and XE: listings (.LST or text) and    |
-|files made with SAVE (.BAS). Try the demos, or start with an empty Atari.       |
+|files made with SAVE (.BAS). Try the demos, or start with an empty Atari. A     |
+|program that begins with OPTION MODERN can use functions, blocks, lists,        |
+|dictionaries and assembler.                                                     |
 |                                                                                |
 |This screen                                                                     |
 |  RETURN     Choose                                                             |
@@ -139,18 +253,19 @@
 |                                                                                |
 |                                                                                |
 |                                                                                |
-|                                                                                |
-|                                                                                |
 | ESC  Back                                                                      |  inverse: ['ESC']
 +--------------------------------------------------------------------------------+
 
-=== 3 _Help, 40 columns
+=== 5 _Help, 40 columns
 +----------------------------------------+
 | Help: Safari BASIC                     |  inverse: ['Help: Safari BASIC']
 |Runs programs for the Atari 400, 800, XL|
 |and XE: listings (.LST or text) and     |
 |files made with SAVE (.BAS). Try the    |
-|demos, or start with an empty Atari.    |
+|demos, or start with an empty Atari. A  |
+|program that begins with OPTION MODERN  |
+|can use functions, blocks, lists,       |
+|dictionaries and assembler.             |
 |                                        |
 |This screen                             |
 |  RETURN     Choose                     |
@@ -162,9 +277,6 @@
 |  F9         40 or 80 columns           |
 |  F10        Change colors              |
 |  F11        Full screen                |
-|                                        |
-|                                        |
-|                                        |
 |                                        |
 |                                        |
 |                                        |
