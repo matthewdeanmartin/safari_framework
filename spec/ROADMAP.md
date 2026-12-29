@@ -27,6 +27,7 @@ Atari. Two things are built side by side:
 | 2026-12-28 | Mail merge after all, as part of a card file with good forms, and on CSV files. Still no dBase. |
 | 2026-12-28 | Modern keys and habits (`^S`, `^C`, SHIFT to select) with Atari looks and flow. |
 | 2026-12-28 | No `.env` files. Secrets live in the system credential store, or arrive through `keynest run`. |
+| 2026-12-28 | Safari BASIC first runs old programs exactly, judged by an emulated Atari. Modern additions come second and must be switched on. |
 | 2026-12-28 | Mouse yes. Joysticks and other rare hardware no. |
 
 ## Milestones
@@ -152,9 +153,21 @@ Cards in plain CSV files, after Synfile+ and the Home Filing Manager.
 - [x] Address labels, US and A4, skipping those already used, and envelopes.
 - [ ] Totals and reports. Fields worked out from others.
 
+### 11. Safari BASIC (Atari BASIC built 2026-12-28)
+
+How it works and how it is judged: [ops/basic.md](../ops/basic.md).
+
+- [x] Runs programs for the Atari 400, 800, XL and XE: listings and files made with SAVE, with graphics,
+  sound, players, redefined letters and small machine code. About 450 old programs were tried.
+- [x] READY, the joystick on the arrow keys, START, SELECT and OPTION, a listing editor, five demos.
+- [ ] New things, switched on by the program: strings without DIM, blocks for IF and loops, procedures
+  and functions with their own variables.
+- [ ] Replace the interpreter in Safari Writer, part of which goes back to a GPL program.
+- [ ] Turbo-BASIC XL. Color changes in the middle of the picture.
+
 ### Later
 
-Slides, BASIC and the REPL. Each gets the
+Slides. Each gets the
 same keep/change/drop review before any code moves.
 
 ## Wish list

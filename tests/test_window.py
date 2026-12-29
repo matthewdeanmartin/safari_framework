@@ -1,10 +1,13 @@
 """Pixels and key translation. Needs no display."""
 
+import itertools
+
 import pygame
 import pytest
 
-from safari_ui import App, EditorScreen, Reader, window
+from safari_ui import App, Canvas, EditorScreen, Reader, Screen, window
 from safari_ui.font import glyph, has_glyph
+from safari_ui.grid import Grid
 from safari_ui.palette import PALETTES, attract
 from safari_ui.settings import Settings
 from safari_ui.window import _to_key, paint, save_png
@@ -244,3 +247,126 @@ def test_attract_colors_are_never_bright():
         for step in range(1, 40):
             colors = attract(palette, step)
             assert max(*colors.paper, *colors.ink) <= 128
+
+
+@pytest.fixture
+def pretend_speaker(monkeypatch):
+    monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
+    pygame.mixer.quit()
+    yield
+    pygame.mixer.quit()
+
+
+def test_beeps_and_held_tones(pretend_speaker):
+    beeper = window._Beeper()
+    beeper([(440, 20), (0, 10), (880, 20)])
+    assert len(beeper._wave([(440, 100)])) == 2 * 2205
+    tones = window._Tones(beeper)
+    tones(1, 440.0, 0.5, False)
+    channel = pygame.mixer.Channel(1)
+    assert channel.get_busy()
+    playing = channel.get_sound()
+    tones(1, 440.0, 0.5, False)  # the same again changes nothing
+    assert channel.get_sound() is playing
+    tones(1, 440.0, 0.5, True)
+    assert channel.get_sound() is not playing
+    tones(1, 0.0, 0.0, False)
+    assert not channel.get_busy()
+
+
+def test_a_tone_ends_where_it_begins(pretend_speaker):
+    beeper = window._Beeper()
+    beeper.wake()
+    raw = window._Tones(beeper)._wave(440, False).get_raw()
+    samples = [
+        int.from_bytes(raw[n : n + 2], "little", signed=True)
+        for n in range(0, len(raw), 2)
+    ]
+    assert samples[0] == -samples[-1]  # so there is no click when it goes round
+    ups = sum(a < b for a, b in itertools.pairwise(samples))
+    assert abs(ups / (len(samples) / 22050) - 440) < 25
+
+
+def test_a_canvas_is_painted_dot_for_dot():
+    canvas = Canvas(
+        3, 2, bytes([0, 1, 2, 2, 1, 0]), [(1, 2, 3), (40, 50, 60), (7, 8, 9)]
+    )
+    grid = Grid(80)
+    grid.picture = canvas
+    surface = paint(grid, PALETTES[0])
+    assert surface.get_size() == (3, 2)
+    assert surface.get_at((1, 0))[:3] == (40, 50, 60)
+    assert surface.get_at((0, 1))[:3] == (7, 8, 9)
+
+
+def test_a_moving_screen_moves_and_sees_held_keys(monkeypatch, pretend_speaker):
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    pygame.display.quit()
+    moved = []
+
+    class Moving(Screen):
+        title = "M"
+        frames = 60
+
+        def tick(self, seconds):
+            moved.append((round(seconds, 3), set(self.app.held)))
+            self.app.play([(440, 1)])
+            if len(moved) == 5:
+                self.app.quit()
+
+    app = App("M", Moving())
+    app.display.sound = True
+    monkeypatch.setattr(pygame.key, "get_focused", lambda: True)
+    monkeypatch.setattr(
+        pygame.key,
+        "get_pressed",
+        lambda: {code: code == pygame.K_LEFT for code in window._HELD},
+    )
+    window.run(app)
+    assert len(moved) == 5
+    assert all(held == {"left"} for _, held in moved)
+    assert all(0 < seconds <= 0.051 for seconds, _ in moved)
+
+
+def test_the_window_follows_the_app(monkeypatch, private_home):
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    pygame.display.quit()
+    pygame.display.init()
+    app = App("Host", EditorScreen("T"))
+    session = window._Session(app)
+    pygame.event.clear()
+
+    def give(*events):
+        for event in events:
+            pygame.event.post(event)
+        session.step()
+
+    give(pygame.Event(pygame.KEYDOWN, key=pygame.K_F11, mod=0))
+    assert session.fullscreen
+    assert Settings.load().fullscreen
+    give(pygame.Event(pygame.KEYDOWN, key=pygame.K_F11, mod=0))
+    assert not session.fullscreen
+    app.launch(App("Guest", Reader("G", "")))
+    give(pygame.Event(pygame.MOUSEMOTION, pos=(5, 5), rel=(1, 1), buttons=(1, 0, 0)))
+    assert pygame.display.get_caption()[0] == "Guest"
+    session.first, session.last = 1.0, 1.0  # typed long ago
+    session.step()
+    assert session.first == 0.0
+
+
+def test_a_crash_still_gives_a_chance_to_keep_work(monkeypatch):
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    kept = []
+
+    class Bad(EditorScreen):
+        frames = 30
+
+        def tick(self, seconds):
+            raise RuntimeError("guru meditation")
+
+        def idle(self):
+            kept.append(True)
+
+    with pytest.raises(RuntimeError, match="guru"):
+        window.run(App("T", Bad("T")))
+    assert kept

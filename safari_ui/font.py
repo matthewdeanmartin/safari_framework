@@ -10,7 +10,9 @@ from __future__ import annotations
 from functools import cache
 from importlib import resources
 
-__all__ = ["glyph", "has_glyph"]
+__all__ = ["glyph", "has_glyph", "inverse_of"]
+
+_INVERSE = 0xF0000  # a private part of Unicode
 
 MISSING = {
     8: (0x00, 0x7E, 0x42, 0x42, 0x42, 0x42, 0x7E, 0x00),
@@ -62,7 +64,18 @@ def _squeeze(code: int, rows: tuple[int, ...]) -> tuple[int, ...]:
     return rows[:drop] + rows[drop + 1 :]
 
 
+def inverse_of(char: str) -> str:
+    """The same character in inverse, as a character of its own; and back again.
+
+    For text in which inverse letters are different letters, as they were on the Atari.
+    """
+    code = ord(char)
+    return chr(code - _INVERSE if code >= _INVERSE else code + _INVERSE)
+
+
 def has_glyph(char: str) -> bool:
+    if ord(char) >= _INVERSE:
+        char = chr(ord(char) - _INVERSE)
     return ord(char) in _table(8) and ord(char) in _table(16)
 
 
@@ -71,6 +84,8 @@ def glyph(char: str, height: int) -> tuple[int, ...]:
 
     Heights are 8 for 40 columns, and 16 or 15 for 80.
     """
+    if ord(char) >= _INVERSE:
+        return tuple(row ^ 255 for row in glyph(inverse_of(char), height))
     if height == 15:
         return _squeeze(ord(char), glyph(char, 16))
     return _table(height).get(ord(char), MISSING[height])

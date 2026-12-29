@@ -1,0 +1,447 @@
+"""Safari BASIC: an Atari that starts at READY."""
+
+from __future__ import annotations
+
+import sys
+from functools import partial
+from pathlib import Path
+
+from safari_apps.basic.atascii import EOL, from_unicode, to_unicode
+from safari_apps.basic.demos import DEMOS
+from safari_apps.basic.machine import Machine, MemoryDisk
+from safari_apps.basic.numbers import BasicError
+from safari_ui import (
+    App,
+    AppInfo,
+    Canvas,
+    Choice,
+    EditorScreen,
+    Key,
+    Menu,
+    Picker,
+    Reader,
+    Screen,
+    command,
+    data_folder,
+    elide,
+    run,
+    write_safely,
+)
+
+__all__ = ["APP", "build", "main", "samples"]
+
+SUFFIXES = (".bas", ".lst", ".atb")
+# The number of a key in the Atari's keyboard, which programs read from address 764.
+_SCAN = dict(
+    zip(
+        "lj;kopu-+*ivcbxz4362510,./mn/reywqtw97908fhdgsa",
+        [
+            0,
+            1,
+            2,
+            5,
+            8,
+            10,
+            11,
+            14,
+            6,
+            7,
+            13,
+            16,
+            18,
+            21,
+            22,
+            23,
+            24,
+            26,
+            27,
+            30,
+            29,
+            31,
+            50,
+        ]
+        + [
+            32,
+            34,
+            38,
+            37,
+            35,
+            38,
+            40,
+            42,
+            43,
+            46,
+            47,
+            45,
+            46,
+            48,
+            51,
+            50,
+            48,
+            53,
+            56,
+            57,
+        ]
+        + [58, 61, 62, 63],
+        strict=False,
+    )
+)
+_SPECIAL = {
+    "enter": (0x9B, 12),
+    "backspace": (126, 52),
+    "tab": (127, 44),
+    "up": (28, 142),
+    "down": (29, 143),
+    "left": (30, 134),
+    "right": (31, 135),
+}
+
+
+class FolderDisk(MemoryDisk):
+    """Reads from the program's own folder, but writes only to a disk of our own.
+
+    A program from a stranger can keep its high scores, and cannot touch your files.
+    """
+
+    def __init__(self, own: Path, beside: Path | None = None) -> None:
+        super().__init__()
+        self.own = own
+        self.beside = beside
+
+    def _find(self, name: str) -> Path | None:
+        for folder in (self.own, self.beside):
+            if folder is None or not folder.is_dir():
+                continue
+            for path in folder.iterdir():
+                if path.name.upper() == name and path.is_file():
+                    return path
+        return None
+
+    def read(self, name: str) -> bytes | None:
+        path = self._find(name)
+        try:
+            return path.read_bytes() if path else None
+        except OSError as error:
+            raise BasicError(144, error.strerror or "") from error
+
+    def write(self, name: str, data: bytes) -> None:
+        try:
+            self.own.mkdir(parents=True, exist_ok=True)
+            write_safely(self.own / name, data)
+        except OSError as error:
+            raise BasicError(144, error.strerror or "") from error
+
+    def delete(self, name: str) -> None:
+        try:
+            (self.own / name).unlink(missing_ok=True)
+        except OSError as error:
+            raise BasicError(144, error.strerror or "") from error
+
+    def names(self) -> list[str]:
+        found = set()
+        for folder in (self.own, self.beside):
+            if folder is not None and folder.is_dir():
+                found |= {
+                    path.name.upper() for path in folder.iterdir() if path.is_file()
+                }
+        return sorted(found)
+
+
+class Console(Screen):
+    """The Atari itself. It fills the window; F1 lists its keys."""
+
+    frames = 30
+    title = "Safari BASIC"
+    help_text = (
+        "An Atari with BASIC. At READY, type a line with a number to add it to the "
+        'program, or without one to do it now: RUN, LIST, NEW, SAVE "D:NAME", LOAD '
+        '"D:NAME". ESC stops a program, and at READY it leaves. The arrow keys are the '
+        "joystick, and SPACE or CTRL is its button. F2, then F, turns sounds on. What a "
+        "program writes to disk goes to a folder of its own, never over your files."
+    )
+
+    def __init__(self, machine: Machine, source: Path | None = None) -> None:
+        self.machine = machine
+        self.source = source
+        """Where the program came from, to save it again from the editor."""
+
+    def picture(self) -> Canvas:
+        waiting = self.machine.state in ("ready", "line")
+        return self.machine.screen.picture(cursor=waiting)
+
+    def tick(self, seconds: float) -> None:
+        machine, held = self.machine, self.app.held
+        machine.greet()
+        stick = 15
+        for bit, name in enumerate(("up", "down", "left", "right")):
+            if name in held:
+                stick &= ~(1 << bit)
+        machine.memory[632] = stick
+        machine.memory[644] = 0 if held & {"space", "ctrl"} else 1
+        keys = 7
+        for bit, name in enumerate(("f5", "f4", "f3")):
+            if name in held:
+                keys &= ~(1 << bit)
+        machine.memory[53279] = keys
+        machine.memory[53775] = 251 if held - {"ctrl", "shift"} else 255
+        machine.run(seconds * (8 if machine.fast else 1))
+        self._sound()
+        if machine.state == "left":
+            self.close()
+
+    def _sound(self) -> None:
+        for voice, (pitch, shape, volume) in enumerate(self.machine.voices):
+            clear = shape in (10, 14)
+            hertz = 31960 / (pitch + 1) if clear else 6000 / (pitch / 8 + 1)
+            self.app.tone(voice, hertz, volume / 30 if shape & 1 == 0 else 0, not clear)
+
+    def closed(self) -> None:
+        for voice in range(4):
+            self.app.tone(voice, 0, 0)
+
+    def on_key(self, key: Key) -> None:
+        if key.name in _SPECIAL:
+            code, scan = _SPECIAL[key.name]
+            waiting = self.machine.state in ("ready", "line")
+            if not waiting or key.name in ("enter", "backspace"):
+                self.machine.press(code, scan)
+        elif len(key.text) == 1:
+            code = ord(from_unicode(key.text))
+            low = key.text.lower()
+            self.machine.press(
+                code, _SCAN.get(low, 33) + (64 if low != key.text else 0)
+            )
+
+    def unsaved(self) -> bool:
+        return False
+
+    def ready(self) -> bool:
+        return self.machine.state == "ready"
+
+    def back(self) -> bool:
+        """ESC is the BREAK key while a program runs."""
+        if self.machine.state in ("ready", "left"):
+            return False
+        self.machine.break_key()
+        return True
+
+    @command("ctrl+t", "Turbo")
+    def turbo(self) -> None:
+        """Eight times as fast, or as fast as an Atari."""
+        self.machine.fast = not self.machine.fast
+
+    @command("ctrl+e", "Edit listing")
+    def edit(self) -> None:
+        self.machine.break_key()
+        self.closed()
+        self.open(Listing(self))
+
+    @command("ctrl+o", "Printer")
+    def printer(self) -> None:
+        """What LPRINT wrote."""
+        words = to_unicode("".join(self.machine.printed)) or "Nothing was printed."
+        self.open(Reader("Printer", words))
+
+    @command("f3", "OPTION")
+    def option(self) -> None: ...
+
+    @command("f4", "SELECT")
+    def select(self) -> None: ...
+
+    @command("f5", "START")
+    def start(self) -> None: ...
+
+
+class Listing(EditorScreen):
+    help_text = (
+        "The program as text. ^RETURN runs it, and ESC goes back to READY with your "
+        "changes. Inverse letters are kept, and small letters outside quotes will do."
+    )
+
+    def __init__(self, console: Console) -> None:
+        self.console = console
+        lines = console.machine.listing()
+        super().__init__("Listing", to_unicode(EOL.join(lines)))
+
+    def unsaved(self) -> bool:
+        return False  # going back keeps the changes in the machine
+
+    def _take(self) -> str:
+        """Give the program to the machine. Returns what it cannot read."""
+        machine = self.console.machine
+        if not self.editor.modified:
+            return ""
+        wrong, last = [], 0
+        machine.new()
+        for line in self.editor.lines:
+            words = line.strip()
+            if words and not words[0].isdigit():
+                words = f"{last + 10} {words}"  # a line without a number gets one
+            if not words:
+                continue
+            try:
+                made = machine.enter_line(from_unicode(words))
+            except BasicError as error:
+                wrong.append(f"{words[:20]}: {error.detail}")
+                continue
+            last = made.number if made else last
+            if made and made.wrong:
+                wrong.append(f"Line {made.number}")
+        machine.link()
+        return ", ".join(wrong)
+
+    def closed(self) -> None:
+        self._take()
+
+    @command("ctrl+enter", "Run")
+    def run(self) -> None:
+        if wrong := self._take():
+            self.say(f"Cannot read: {wrong}")
+            return
+        self.editor.modified = False
+        self.close()
+        self.console.machine.run_command()
+
+    @command("ctrl+s", "Save")
+    def save(self) -> None:
+        self._take()
+        old = self.console.source
+        name = str(old.with_suffix(".lst")) if old else "program.lst"
+        self.ask("Save the listing as?", self._save, name)
+
+    def _save(self, name: str) -> None:
+        path = Path(name.strip()).expanduser()
+        if not name.strip() or not path.name or path.is_dir():
+            self.say("Not saved: that is not a file name")
+        elif path.exists() and path != self.console.source:
+            self.confirm(f"Replace {path.name}?", partial(self._write, path))
+        else:
+            self._write(path)
+
+    def _write(self, path: Path) -> None:
+        """In the Atari's own letters, so that a real one can ENTER it."""
+        lines = self.console.machine.listing()
+        data = "".join(line + EOL for line in lines).encode("latin-1", "replace")
+        try:
+            write_safely(path, data)
+        except OSError as error:
+            self.say(f"Not saved: {error.strerror}")
+        else:
+            self.console.source = path
+            self.say(f"Saved {path.name}")
+
+
+class MainMenu(Menu):
+    help_text = (
+        "Runs programs for the Atari 400, 800, XL and XE: listings (.LST or text) and "
+        "files made with SAVE (.BAS). Try the demos, or start with an empty Atari."
+    )
+
+    def __init__(self, folder: Path) -> None:
+        self.folder = folder
+        super().__init__(
+            "Safari BASIC",
+            [
+                Choice("S", "Start at READY", self.start),
+                Choice("D", "Demos", self.demos),
+                Choice("P", "Programs in this folder", self.pick),
+                Choice("O", "Open by file name", self.ask_name),
+                Choice("F11", "Full screen", self.full_screen),
+                Choice("Q", "Quit", self.leave),
+            ],
+        )
+
+    def _machine(self, beside: Path | None = None) -> Machine:
+        return Machine(FolderDisk(data_folder("basic") / "disk", beside))
+
+    def start(self) -> None:
+        self.open(Console(self._machine()))
+
+    def demos(self) -> None:
+        self.open(Picker("Demos", list(DEMOS)), self._demo)
+
+    def _demo(self, name: str) -> None:
+        machine = self._machine()
+        machine.load(DEMOS[name].encode("ascii"))
+        machine.run_command()
+        self.open(Console(machine))
+
+    def pick(self) -> None:
+        try:
+            found = [p for p in self.folder.iterdir() if p.suffix.lower() in SUFFIXES]
+        except OSError as error:
+            self.say(f"Cannot read folder: {error.strerror}")
+            return
+        found.sort(key=lambda path: path.name.lower())
+        programs = Picker("Programs", found, lambda p, width: elide(p.name, width))
+        self.open(programs, self.load)
+
+    def ask_name(self) -> None:
+        self.ask("Which file?", self._named)
+
+    def _named(self, name: str) -> None:
+        if name.strip():
+            self.load(Path(name.strip().strip('"')).expanduser())
+
+    def load(self, path: Path) -> None:
+        machine = self._machine(path.parent)
+        try:
+            wrong = machine.load(path.read_bytes())
+        except OSError as error:
+            self.say(f"Cannot open {path.name}: {error.strerror}")
+            return
+        except BasicError as error:
+            self.say(f"{path.name}: {error.detail}")
+            return
+        if not machine.lines:
+            self.say(f"{path.name} has no numbered lines")
+            return
+        console = Console(machine, path)
+        self.open(console)
+        if wrong:
+            lines = ", ".join(str(line.number) for line in wrong[:8])
+            machine.write(0, f"CANNOT READ LINES {lines}{EOL}")
+        else:
+            machine.run_command()
+
+    def leave(self) -> None:
+        self.app.quit()
+
+
+def samples() -> list[Screen]:
+    machine = Machine()
+    machine.load(DEMOS["Hello"].encode("ascii"))
+    machine.run_command()
+    machine.run(1)
+    console = Console(machine)
+    return [console, Listing(console)]
+
+
+def build(path: Path | None = None) -> App:
+    menu = MainMenu(Path.cwd())
+    app = App("Safari BASIC", menu)
+    if path and path.is_file():
+        menu.load(path)
+    elif path and path.is_dir():
+        menu.folder = path
+    return app
+
+
+ART = """
+1111111111111111
+1..............1
+1.2222.........1
+1..............1
+1.22.22222.....1
+1.22.222.......1
+1.3............1
+1111111111111111
+.11..........11.
+1111111111111111
+"""
+
+APP = AppInfo("Safari BASIC", "Old programs and new", build, SUFFIXES, ART)
+
+
+def main() -> None:
+    run(APP.start(Path(sys.argv[1]) if len(sys.argv) > 1 else None))

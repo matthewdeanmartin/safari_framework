@@ -38,6 +38,18 @@ class Robot:
                 raise TimeoutError("a background job did not finish")
             time.sleep(0.005)
 
+    def play(self, seconds: float, *held: str) -> Robot:
+        """Let a moving screen run for a while, with some keys held down."""
+        front = self.app.front
+        front.held.clear()
+        front.held.update(held)
+        frames = front.screen.frames
+        for _ in range(round(seconds * frames)):
+            if front.running and front.screen.frames:
+                front.screen.tick(1 / frames)
+        front.held.clear()
+        return self
+
     def type(self, text: str) -> Robot:
         return self.press(*["enter" if char == "\n" else char for char in text])
 

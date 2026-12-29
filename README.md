@@ -19,6 +19,7 @@ make run-memo       # Memo Pad: one memo, never lost
 make run-reader     # Safari Reader, for EPUB and other books
 make run-fed        # Safari Fed, a calm Mastodon client, with a demo
 make run-file       # Safari File: cards, and letters to everyone on them
+make run-basic      # Safari BASIC: old Atari programs, and an Atari at READY
 make run-widgets    # a tour of every widget
 make run-specimen   # the font and block graphics
 ```

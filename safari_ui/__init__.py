@@ -8,6 +8,7 @@ from safari_ui.app import App, Choice, Reader, Screen, command
 from safari_ui.apps import AppInfo, installed_apps
 from safari_ui.document import Outline, headings, html_page, preview
 from safari_ui.folders import data_folder, write_safely
+from safari_ui.font import glyph, inverse_of
 from safari_ui.forms import (
     ChoiceField,
     DateField,
@@ -39,13 +40,14 @@ from safari_ui.parts import (
     TextView,
     lay_out,
 )
-from safari_ui.picture import Picture
+from safari_ui.picture import Canvas, Picture
 from safari_ui.plain import plain
 
 __all__ = [
     "App",
     "AppInfo",
     "Area",
+    "Canvas",
     "Choice",
     "ChoiceField",
     "DateField",
@@ -83,9 +85,11 @@ __all__ = [
     "command",
     "data_folder",
     "elide",
+    "glyph",
     "headings",
     "html_page",
     "installed_apps",
+    "inverse_of",
     "lay_out",
     "plain",
     "preview",

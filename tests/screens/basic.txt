@@ -1,0 +1,173 @@
+=== 0 MainMenu, 80 columns
++--------------------------------------------------------------------------------+
+| Safari BASIC                                                                   |  inverse: ['Safari BASIC']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                          S    Start at READY                                   |  inverse: ['S    Start at READY']
+|                          D    Demos                                            |
+|                          P    Programs in this folder                          |
+|                          O    Open by file name                                |
+|                          F11  Full screen                                      |
+|                          Q    Quit                                             |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Choose  F11  Full screen                          |  inverse: ['F1', 'ESC', 'RETURN', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 0 MainMenu, 40 columns
++----------------------------------------+
+| Safari BASIC                           |  inverse: ['Safari BASIC']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|      S    Start at READY               |  inverse: ['S    Start at READY']
+|      D    Demos                        |
+|      P    Programs in this folder      |
+|      O    Open by file name            |
+|      F11  Full screen                  |
+|      Q    Quit                         |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Choose    |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 1 Console, 80 columns
+(a picture; use --png to see it)
+
+=== 1 Console, 40 columns
+(a picture; use --png to see it)
+
+=== 2 Listing, 80 columns
++--------------------------------------------------------------------------------+
+| Listing                                                                    1:1 |  inverse: ['Listing                                                                    1:1']
+|10 REM THE FIRST PROGRAM ANYONE EVER TYPED                                      |  inverse: ['1']
+|20 DIM NAME$(20)                                                                |
+|30 PRINT "WHAT IS YOUR NAME";                                                   |
+|40 INPUT NAME$                                                                  |
+|50 IF NAME$="" THEN NAME$="NOBODY"                                              |
+|60 FOR I=1 TO 10                                                                |
+|70 PRINT "HELLO ";NAME$;"! ";                                                   |
+|80 NEXT I                                                                       |
+|90 PRINT :PRINT "NOW TYPE LIST AND CHANGE ME."                                  |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^RETURN  Run  ^S  Save  ^F  Find  ^G  Again  ^R  Replace  |  inverse: ['F1', 'ESC', '^RETURN', '^S', '^F', '^G', '^R']
++--------------------------------------------------------------------------------+
+
+=== 2 Listing, 40 columns
++----------------------------------------+
+| Listing                            1:1 |  inverse: ['Listing                            1:1']
+|10 REM THE FIRST PROGRAM ANYONE EVER    |  inverse: ['1']
+|TYPED                                   |
+|20 DIM NAME$(20)                        |
+|30 PRINT "WHAT IS YOUR NAME";           |
+|40 INPUT NAME$                          |
+|50 IF NAME$="" THEN NAME$="NOBODY"      |
+|60 FOR I=1 TO 10                        |
+|70 PRINT "HELLO ";NAME$;"! ";           |
+|80 NEXT I                               |
+|90 PRINT :PRINT "NOW TYPE LIST AND      |
+|CHANGE ME."                             |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^RETURN  Run      |  inverse: ['F1', 'ESC', '^RETURN']
++----------------------------------------+
+
+=== 3 _Help, 80 columns
++--------------------------------------------------------------------------------+
+| Help: Safari BASIC                                                             |  inverse: ['Help: Safari BASIC']
+|Runs programs for the Atari 400, 800, XL and XE: listings (.LST or text) and    |
+|files made with SAVE (.BAS). Try the demos, or start with an empty Atari.       |
+|                                                                                |
+|This screen                                                                     |
+|  RETURN     Choose                                                             |
+|                                                                                |
+|Everywhere                                                                      |
+|  F1         Help                                                               |
+|  F2         Options                                                            |
+|  ESC        Go back                                                            |
+|  F9         40 or 80 columns                                                   |
+|  F10        Change colors                                                      |
+|  F11        Full screen                                                        |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| ESC  Back                                                                      |  inverse: ['ESC']
++--------------------------------------------------------------------------------+
+
+=== 3 _Help, 40 columns
++----------------------------------------+
+| Help: Safari BASIC                     |  inverse: ['Help: Safari BASIC']
+|Runs programs for the Atari 400, 800, XL|
+|and XE: listings (.LST or text) and     |
+|files made with SAVE (.BAS). Try the    |
+|demos, or start with an empty Atari.    |
+|                                        |
+|This screen                             |
+|  RETURN     Choose                     |
+|                                        |
+|Everywhere                              |
+|  F1         Help                       |
+|  F2         Options                    |
+|  ESC        Go back                    |
+|  F9         40 or 80 columns           |
+|  F10        Change colors              |
+|  F11        Full screen                |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| ESC  Back                              |  inverse: ['ESC']
++----------------------------------------+

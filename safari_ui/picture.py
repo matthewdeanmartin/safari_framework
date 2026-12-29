@@ -8,13 +8,27 @@ from __future__ import annotations
 
 import colorsys
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from safari_ui.font import glyph
 from safari_ui.palette import Rgb
 
-__all__ = ["HEIGHT", "WIDTH", "Picture"]
+__all__ = ["HEIGHT", "WIDTH", "Canvas", "Picture"]
 
 WIDTH, HEIGHT = 160, 96
+
+
+@dataclass(frozen=True)
+class Canvas:
+    """A picture of any size: one byte for each dot, and what color each number is.
+
+    For programs that make whole pictures themselves, many times a second.
+    """
+
+    width: int
+    height: int
+    dots: bytes
+    colors: Sequence[Rgb]
 
 
 class Picture:

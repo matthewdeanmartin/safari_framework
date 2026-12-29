@@ -22,7 +22,7 @@ from safari_ui.keys import Key, key_label
 from safari_ui.mouse import Mouse, MouseHandler
 from safari_ui.palette import PALETTES, Palette
 from safari_ui.parts import LineEdit, Paragraph, TextView
-from safari_ui.picture import Picture
+from safari_ui.picture import Canvas, Picture
 from safari_ui.settings import Settings
 from safari_ui.splash import JINGLE, SECONDS, splash
 
@@ -67,6 +67,8 @@ class Screen:
     help_text = ""
     """Shown by F1, above the automatic list of keys."""
 
+    frames = 0
+    """How many times a second ``tick`` is called while this screen is in front."""
     ask_to_quit = True
     """Whether ESC on an app's first screen asks before quitting."""
 
@@ -97,7 +99,7 @@ class Screen:
         """Short text for the right end of the title bar."""
         return ""
 
-    def picture(self) -> Picture | None:
+    def picture(self) -> Picture | Canvas | None:
         """Return a picture to show it instead of letters. The frame goes as well."""
         return None
 
@@ -108,6 +110,13 @@ class Screen:
     def unsaved(self) -> bool:
         """If True, the framework asks before leaving this screen."""
         return False
+
+    def back(self) -> bool:
+        """ESC was pressed. Return True if it was for something inside this screen."""
+        return False
+
+    def tick(self, seconds: float) -> None:
+        """Move on by this much time. Only for screens with ``frames``."""
 
     def idle(self) -> None:
         """Called once when the user pauses after pressing keys. Keep it quick."""
@@ -300,6 +309,10 @@ class App:
         self.live = False
         """Whether there is a window, and so time for a splash screen."""
         self.player: Callable[[Sequence[tuple[int, int]]], None] = lambda notes: None
+        self.toner: Callable[[int, float, float, bool], None] = lambda *how: None
+        self.held: set[str] = set()
+        """The names of the keys that are down right now, such as "left" and "space"."""
+        self._ticked = 0.0
         self._splash_from = 0.0
         self.message = ""
         self.clipboard = Clipboard()
@@ -410,20 +423,39 @@ class App:
         if self._guest:
             return self._guest.next_tick()
         if not self._splash_from:
-            return None
+            frames = self.screen.frames if self._stack else 0
+            return self._ticked + 1 / frames if frames else None
         step = 0.06 if self.display.splash == "Pictures" else SECONDS
         return min(time.monotonic() + step, self._splash_from + SECONDS)
 
     def tick(self) -> None:
         if self._guest:
-            self._guest.tick()
-        elif time.monotonic() >= self._splash_from + SECONDS:
-            self._splash_from = 0.0
+            self._hand_over(App.tick)
+            return
+        now = time.monotonic()
+        if self._splash_from:
+            if now >= self._splash_from + SECONDS:
+                self._splash_from = 0.0
+        elif self._stack and (frames := self.screen.frames):
+            # After a pause, such as another screen, do not try to catch up.
+            passed = min(now - self._ticked, 3 / frames)
+            if passed >= 0.9 / frames:
+                self._ticked = now
+                self.screen.tick(passed)
 
     def play(self, notes: Sequence[tuple[int, int]]) -> None:
         """Beep: (pitch in hertz, milliseconds) after each other. 0 hertz is silence."""
         if self.display.sound:
             self.player(notes)
+
+    def tone(
+        self, voice: int, hertz: float, loudness: float, rough: bool = False
+    ) -> None:
+        """Hold a tone until told otherwise. ``loudness`` is 0 to 1, and 0 is silence.
+
+        There are four voices, 0 to 3. ``rough`` is noise in place of a clear tone.
+        """
+        self.toner(voice, hertz, loudness if self.display.sound else 0.0, rough)
 
     # -- launching other apps --------------------------------------------
 
@@ -433,6 +465,8 @@ class App:
         guest.clipboard = self.clipboard
         guest.wake = lambda: self.wake()
         guest.player = self.player
+        guest.toner = self.toner
+        guest.held = self.held
         guest.live = self.live
         self._guest = guest
         guest.begin()
@@ -519,6 +553,8 @@ class App:
             screen.on_key(key)
 
     def _back(self, screen: Screen) -> None:
+        if screen.back():
+            return
         if len(self._stack) == 1:
             if screen.unsaved() or not screen.ask_to_quit:
                 self.quit()

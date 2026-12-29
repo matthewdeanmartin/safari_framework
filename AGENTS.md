@@ -29,6 +29,11 @@ columns.
 If an app needs something the framework lacks, do not work around it in the app. Add it to
 `safari_ui` if a second app would plausibly use it; otherwise keep it as a small class in the app.
 
+## Safari BASIC
+
+Read [ops/basic.md](ops/basic.md) first. An emulated Atari decides what is right, not memory. Never commit
+other people's programs, and do not copy from the old `safari_basic`.
+
 ## Changing the framework
 
 - Do not add colors per character, borders, panels or overlapping windows. The

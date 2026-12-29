@@ -115,6 +115,10 @@ def main() -> None:
 | Keep a recovery copy | override `idle()` (the user paused) and `closed()` (they left on purpose) |
 | Find a place for the app's own files | `data_folder("recipes")`, and `write_safely(path, data)` so that a power cut cannot leave half a file |
 | Show a picture | override `picture()` and return a `Picture`: 160x96, four colors, `rainbow` for more |
+| Move things | set `frames = 30` and override `tick(seconds)`; `self.app.held` has the keys that are down; in tests, `robot.play(2, "left")` |
+| Make every dot yourself | return a `Canvas` from `picture()` |
+| Hold a tone | `self.app.tone(voice, hertz, loudness)`, until told otherwise |
+| Use ESC for something first | override `back()` and return True when it was yours |
 | Beep | `self.app.play([(440, 100)])`, heard only if the user wants sounds |
 | Leave without a question on ESC | `ask_to_quit = False`, when nothing can be lost |
 | Lay out long text yourself | `lay_out(paragraphs, width)` gives `Row`s; Safari Reader builds its pages on it |

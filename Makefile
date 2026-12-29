@@ -4,7 +4,7 @@
 
 ##@ Start here
 
-.PHONY: help install run run-writer run-memo run-file run-widgets run-reader run-fed run-specimen new-app guide test coverage screens monkey deep monkey-short mutants lint mypy format changelog check exe
+.PHONY: help install run run-writer run-memo run-file run-basic run-widgets run-reader run-fed run-specimen new-app guide test coverage screens monkey deep monkey-short mutants lint mypy format changelog check exe
 help: ## List the jobs (this screen)
 	@echo "Usage: make <job>"
 	@awk 'BEGIN {FS = ":.*## "} /^##@ / {printf "\n%s\n", substr($$0, 5)} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -25,6 +25,9 @@ run-memo: ## One memo, always saved
 
 run-file: ## Cards and mail merge
 	@uv run safari-file
+
+run-basic: ## An Atari that starts at READY
+	@uv run safari-basic
 
 run-widgets: ## A tour of every widget
 	@uv run safari-widgets

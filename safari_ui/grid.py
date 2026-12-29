@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Literal
 from safari_ui.mouse import Mouse, MouseHandler
 
 if TYPE_CHECKING:
-    from safari_ui.picture import Picture
+    from safari_ui.picture import Canvas, Picture
 
 __all__ = ["ROWS", "Area", "Grid", "Style", "column", "elide"]
 
@@ -37,7 +37,7 @@ def _visible(char: str) -> str:
     """Map control characters to something that occupies one cell."""
     if char == "\t":
         return "→"
-    return char if char.isprintable() else "�"
+    return char if char.isprintable() or ord(char) >= 0xF0000 else "�"
 
 
 class Grid:
@@ -50,7 +50,7 @@ class Grid:
         self.inverse = [[False] * columns for _ in range(ROWS)]
         self.styles: list[list[Style]] = [[""] * columns for _ in range(ROWS)]
         """Bold and underline: for the words of a document, never for controls."""
-        self.picture: Picture | None = None
+        self.picture: Picture | Canvas | None = None
         """If set, this is shown instead of the letters."""
         self.handlers: list[tuple[Area, MouseHandler]] = []
         """What wants the mouse, and where. Rebuilt with every drawing."""

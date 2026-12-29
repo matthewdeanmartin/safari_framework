@@ -15,3 +15,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Safari File keeps cards in CSV files, finds them by form, and prints merged letters, address labels and envelopes.
 - Widget Tour shows every part of the framework, and Specimen shows the letters.
 - F2 opens options shared by all apps: colors, columns, full screen, attract mode, splash screens and sounds.
+- Safari BASIC runs programs for the Atari 400, 800, XL and XE, from listings or files made with SAVE, with graphics, sound, players and small machine code. It starts at READY, too.

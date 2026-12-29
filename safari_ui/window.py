@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import random
 import time
 from array import array
 from collections.abc import Sequence
@@ -26,7 +27,7 @@ from safari_ui.mouse import Mouse
 from safari_ui.palette import Palette, Rgb, attract
 from safari_ui.picture import HEIGHT as picture_height
 from safari_ui.picture import WIDTH as picture_width
-from safari_ui.picture import Picture
+from safari_ui.picture import Canvas, Picture
 from safari_ui.settings import Settings
 
 __all__ = ["fit", "paint", "run", "save_png"]
@@ -59,6 +60,13 @@ _NAMES = {
     pygame.K_PAGEDOWN: "pagedown",
     **{getattr(pygame, f"K_F{n}"): f"f{n}" for n in range(1, 13)},
 }
+_HELD = _NAMES | {
+    pygame.K_SPACE: "space",
+    pygame.K_LCTRL: "ctrl",
+    pygame.K_RCTRL: "ctrl",
+    pygame.K_LSHIFT: "shift",
+    pygame.K_RSHIFT: "shift",
+}
 _TAKES_SHIFT = {
     "tab",
     "up",
@@ -88,6 +96,13 @@ def _cell(char: str, height: int, style: Style, ink: Rgb, paper: Rgb) -> pygame.
     return cell
 
 
+def _paint_canvas(canvas: Canvas) -> pygame.Surface:
+    size = (canvas.width, canvas.height)
+    surface = pygame.image.frombuffer(canvas.dots, size, "P")
+    surface.set_palette(list(canvas.colors))
+    return surface.convert(32)
+
+
 def _paint_picture(picture: Picture) -> pygame.Surface:
     surface = pygame.Surface((picture_width, picture_height), depth=32)
     with pygame.PixelArray(surface) as pixels:
@@ -103,6 +118,8 @@ def paint(grid: Grid, palette: Palette, height: int = 0) -> pygame.Surface:
 
     A height of 15 gives 640x360, which fills a 16:9 screen exactly.
     """
+    if isinstance(grid.picture, Canvas):
+        return _paint_canvas(grid.picture)
     if grid.picture:
         return _paint_picture(grid.picture)
     height = height or (8 if grid.columns == 40 else 16)
@@ -210,13 +227,17 @@ class _Beeper:
 
     def __call__(self, notes: Sequence[tuple[int, int]]) -> None:
         with contextlib.suppress(pygame.error):
-            if not self._ready:
-                pygame.mixer.init(self.RATE, -16, 1, 512)
-                self._ready = True
+            self.wake()
             wanted = tuple(notes)
             if wanted not in self._made:
                 self._made[wanted] = pygame.mixer.Sound(buffer=self._wave(wanted))
             self._made[wanted].play()
+
+    def wake(self) -> None:
+        if not self._ready:
+            pygame.mixer.init(self.RATE, -16, 1, 512)
+            pygame.mixer.set_reserved(4)  # for tones that are held
+            self._ready = True
 
     def _wave(self, notes: Sequence[tuple[int, int]]) -> bytes:
         wave = array("h")
@@ -227,6 +248,49 @@ class _Beeper:
                 high = int(2 * pitch * n / self.RATE) % 2 == 0
                 wave.append((level if high else -level) if pitch else 0)
         return wave.tobytes()
+
+
+class _Tones:
+    """Four voices that hold a tone each. A tone is a short wave, played round and round."""
+
+    def __init__(self, beeper: _Beeper) -> None:
+        self._beeper = beeper
+        self._now: dict[int, tuple[float, float, bool]] = {}
+        self._waves: dict[tuple[int, bool], pygame.mixer.Sound] = {}
+
+    def __call__(self, voice: int, hertz: float, loudness: float, rough: bool) -> None:
+        wanted = (
+            (hertz, loudness, rough)
+            if loudness > 0 and hertz > 0
+            else (0.0, 0.0, False)
+        )
+        if self._now.get(voice, (0.0, 0.0, False)) == wanted:
+            return
+        self._now[voice] = wanted
+        with contextlib.suppress(pygame.error):
+            self._beeper.wake()
+            channel = pygame.mixer.Channel(voice)
+            if not wanted[1]:
+                channel.stop()
+                return
+            channel.play(self._wave(round(hertz), rough), loops=-1)
+            channel.set_volume(min(loudness, 1.0))
+
+    def _wave(self, hertz: int, rough: bool) -> pygame.mixer.Sound:
+        if (hertz, rough) not in self._waves:
+            rate, loud = _Beeper.RATE, _Beeper.LOUDNESS
+            # A whole number of waves, so that the end meets the beginning.
+            count = max(1, hertz // 10)
+            length = max(round(count * rate / max(hertz, 1)), 2)
+            level = [random.choice((-loud, loud)) for _ in range(2 * count + 2)]
+            wave = array("h")
+            for n in range(length):
+                half = 2 * count * n // length
+                wave.append(level[half] if rough else loud if half % 2 else -loud)
+            if len(self._waves) > 400:
+                self._waves.clear()
+            self._waves[hertz, rough] = pygame.mixer.Sound(buffer=wave.tobytes())
+        return self._waves[hertz, rough]
 
 
 class _SystemClipboard(Clipboard):
@@ -287,7 +351,9 @@ class _Session:
         if saved := Settings.load():
             app.display = saved
         app.live = True
-        app.player = _Beeper()
+        beeper = _Beeper()
+        app.player = beeper
+        app.toner = _Tones(beeper)
         app.begin()
         self.fullscreen = app.display.fullscreen
         self.window = _open_window(None if self.fullscreen else self.size)
@@ -334,12 +400,23 @@ class _Session:
             waited = pygame.event.wait(max(wait, 1) if due else 0)
             handled = [self._handle(e) for e in [waited, *pygame.event.get()]]
             if tick is not None:
+                self._look_at_keys()
                 self.app.tick()
             elif not any(handled):
                 return
         self._follow()
         dim = attract(self.app.palette, self.attracting) if self.attracting else None
         self.view = _present(self.window, self.app, dim)
+
+    def _look_at_keys(self) -> None:
+        """Which keys are down, for screens that move."""
+        down = pygame.key.get_pressed()
+        held = self.app.front.held
+        held.clear()
+        if pygame.key.get_focused():
+            held.update(name for code, name in _HELD.items() if down[code])
+        if held:
+            self._awake()
 
     def _awake(self) -> bool:
         """Someone is here. Returns whether that changes the screen."""

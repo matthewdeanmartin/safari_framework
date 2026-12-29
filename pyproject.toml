@@ -35,6 +35,7 @@ safari = "safari_apps.dos.app:main"
 safari-write = "safari_apps.writer.app:main"
 safari-fed = "safari_apps.fed.app:main"
 safari-memo = "safari_apps.memo.app:main"
+safari-basic = "safari_apps.basic.app:main"
 safari-file = "safari_apps.cards.app:main"
 safari-widgets = "safari_apps.widgets.app:main"
 safari-reader = "safari_apps.reader.app:main"
@@ -44,6 +45,7 @@ safari-specimen = "safari_apps.specimen.app:main"
 dos = "safari_apps.dos.app:APP"
 fed = "safari_apps.fed.app:APP"
 memo = "safari_apps.memo.app:APP"
+basic = "safari_apps.basic.app:APP"
 cards = "safari_apps.cards.app:APP"
 reader = "safari_apps.reader.app:APP"
 widgets = "safari_apps.widgets.app:APP"
@@ -110,6 +112,9 @@ exclude_also = ["raise NotImplementedError", "if TYPE_CHECKING:", "def main\\(\\
 
 [tool.ruff.lint]
 extend-select = ["C901", "D205", "D209"]
+
+[tool.ruff.lint.per-file-ignores]
+"safari_apps/basic/*" = ["SIM905"]  # word lists read better as text
 
 [tool.ruff.lint.mccabe]
 max-complexity = 15
