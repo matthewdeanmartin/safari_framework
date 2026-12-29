@@ -135,8 +135,10 @@ class NewPost:
 
     @property
     def fingerprint(self) -> str:
-        """The same for the same post, so that a server can drop a second copy when we
-        try again, and different once anything was edited."""
+        """The same for the same post, and different once anything was edited.
+
+        So a server can drop a second copy when we try again.
+        """
         parts = (self.key, self.text, self.reply_to, self.visibility, self.warning)
         return hashlib.sha256("\0".join(parts).encode("utf-8")).hexdigest()
 

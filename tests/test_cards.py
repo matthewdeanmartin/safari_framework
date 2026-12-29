@@ -192,3 +192,47 @@ def test_create_a_file(tmp_path, monkeypatch):
 
 def test_columns_have_words():
     assert Column("x", "Choice", " a, ,b ").words == ["a", "b"]
+
+
+def test_changes_by_others_are_noticed_after_our_own_save_too(book):
+    file = CardFile.load(book)
+    file.save()
+    file.save()  # our own change is not someone else's
+    book.write_text("Name\nSomebody else was here, writing\n")
+    with pytest.raises(CardProblem, match="Another program"):
+        file.save()
+
+
+@pytest.mark.parametrize(
+    ("rule", "fits"), [("<5", False), ("<=5", True), (">5", False), (">=5", True)]
+)
+def test_the_edge_of_a_comparison(rule, fits):
+    assert matches(rule, "5") is fits
+
+
+def test_line_ends_inside_a_card_are_kept_as_they_were(tmp_path):
+    path = tmp_path / "x.csv"
+    path.write_bytes(b'Name,Notes\r\nAnn,"one\r\ntwo\nthree"\r\n')
+    CardFile.load(path).save()
+    assert b'"one\r\ntwo\nthree"' in path.read_bytes()
+
+
+def test_three_columns_of_one_name(tmp_path):
+    path = tmp_path / "x.csv"
+    path.write_text("A,A,A\n1,2,3\n")
+    assert [c.name for c in CardFile.load(path).columns] == ["A", "A 2", "A 3"]
+
+
+def test_only_lines_of_nothing_but_names_disappear():
+    assert fill("Hi {{x}}\n{{x}}\n\nBye", {"x": ""}) == "Hi \n\nBye"
+
+
+def test_people_named_nan_can_be_sorted(tmp_path):
+    """Found by Hypothesis: "nan" is a number to Python, and cannot be compared."""
+    path = tmp_path / "family.csv"
+    path.write_text("Name\nZoe\nNan\nInfinity\nAnn\n")
+    robot = opened(path).press("s", "enter")
+    names = [line.strip() for line in robot.lines[1:5]]
+    assert names == ["Ann", "Infinity", "Nan", "Zoe"]
+    robot.press("f").type(">b").press("enter")
+    assert robot.lines[0].endswith("3 of 4 found")

@@ -1,0 +1,167 @@
+=== 0 MainMenu, 80 columns
++--------------------------------------------------------------------------------+
+| Safari DOS                                                                     |  inverse: ['Safari DOS']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                  1    Memo Pad       One memo, always saved                    |  inverse: ['1    Memo Pad       One memo, always saved']
+|                  2    Safari Fed     Mastodon, calmly                          |
+|                  3    Safari File    Cards and mail merge                      |
+|                  4    Safari Reader  Read books, page by page                  |
+|                  5    Safari Writer  Write .txt and .md files                  |
+|                  6    Specimen       Look at the letters                       |
+|                  7    Widget Tour    See every widget                          |
+|                  D    Disk directory                                           |
+|                  H    Home folder                                              |
+|                  O    Options                                                  |
+|                  F11  Full screen                                              |
+|                  Q    Quit                                                     |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Choose  F11  Full screen                          |  inverse: ['F1', 'ESC', 'RETURN', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 0 MainMenu, 40 columns
++----------------------------------------+
+| Safari DOS                             |  inverse: ['Safari DOS']
+|                                        |
+|                                        |
+|                                        |
+| 1    Memo Pad       One memo, always s…|  inverse: ['1    Memo Pad       One memo, always s…']
+| 2    Safari Fed     Mastodon, calmly  …|
+| 3    Safari File    Cards and mail mer…|
+| 4    Safari Reader  Read books, page b…|
+| 5    Safari Writer  Write .txt and .md…|
+| 6    Specimen       Look at the letter…|
+| 7    Widget Tour    See every widget  …|
+| D    Disk directory                   …|
+| H    Home folder                      …|
+| O    Options                          …|
+| F11  Full screen                      …|
+| Q    Quit                             …|
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Choose    |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 1 Directory, 80 columns
++--------------------------------------------------------------------------------+
+| C:\safari                                                              4 items |  inverse: ['C:\\safari                                                              4 items']
+|letters                                                                   <DIR> |  inverse: ['letters                                                                   <DIR>']
+|a very long name for a file about nothing much.txt                           12 |
+|Ærøskøbing.md                                                               48K |
+|holiday.mov                                                                  2G |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Open  V  View  U  Up  C  Copy  R  Rename          |  inverse: ['F1', 'ESC', 'RETURN', 'V', 'U', 'C', 'R']
++--------------------------------------------------------------------------------+
+
+=== 1 Directory, 40 columns
++----------------------------------------+
+| C:\safari                      4 items |  inverse: ['C:\\safari                      4 items']
+|letters                           <DIR> |  inverse: ['letters                           <DIR>']
+|a very long name for a file abo…     12 |
+|Ærøskøbing.md                       48K |
+|holiday.mov                          2G |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Open      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 2 _Help, 80 columns
++--------------------------------------------------------------------------------+
+| Help: Safari DOS                                                               |  inverse: ['Help: Safari DOS']
+|Press a number to start an app, or a letter to look after files.                |
+|                                                                                |
+|This screen                                                                     |
+|  RETURN     Choose                                                             |
+|                                                                                |
+|Everywhere                                                                      |
+|  F1         Help                                                               |
+|  F2         Options                                                            |
+|  ESC        Go back                                                            |
+|  F9         40 or 80 columns                                                   |
+|  F10        Change colors                                                      |
+|  F11        Full screen                                                        |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| ESC  Back                                                                      |  inverse: ['ESC']
++--------------------------------------------------------------------------------+
+
+=== 2 _Help, 40 columns
++----------------------------------------+
+| Help: Safari DOS                       |  inverse: ['Help: Safari DOS']
+|Press a number to start an app, or a    |
+|letter to look after files.             |
+|                                        |
+|This screen                             |
+|  RETURN     Choose                     |
+|                                        |
+|Everywhere                              |
+|  F1         Help                       |
+|  F2         Options                    |
+|  ESC        Go back                    |
+|  F9         40 or 80 columns           |
+|  F10        Change colors              |
+|  F11        Full screen                |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| ESC  Back                              |  inverse: ['ESC']
++----------------------------------------+

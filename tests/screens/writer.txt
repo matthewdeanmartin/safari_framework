@@ -1,0 +1,335 @@
+=== 0 MainMenu, 80 columns
++--------------------------------------------------------------------------------+
+| Safari Writer                                                                  |  inverse: ['Safari Writer']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                        C    Create a document                                  |  inverse: ['C    Create a document']
+|                        E    Edit a file in this folder                         |
+|                        O    Open by file name                                  |
+|                        R    Recover unsaved work                               |
+|                        F11  Full screen                                        |
+|                        Q    Quit                                               |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Choose  F11  Full screen                          |  inverse: ['F1', 'ESC', 'RETURN', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 0 MainMenu, 40 columns
++----------------------------------------+
+| Safari Writer                          |  inverse: ['Safari Writer']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|    C    Create a document              |  inverse: ['C    Create a document']
+|    E    Edit a file in this folder     |
+|    O    Open by file name              |
+|    R    Recover unsaved work           |
+|    F11  Full screen                    |
+|    Q    Quit                           |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Choose    |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 1 Writer, 80 columns
++--------------------------------------------------------------------------------+
+| letter.md                                                                  1:1 |  inverse: ['letter.md                                                                  1:1']
+|# Dear Atari                                                                    |  bold: ['Dear', 'Atari']
+|                                                                                |
+|Thank you for the 24 lines. I have **one** complaint, and it is *small*: the    |  inverse: ['**', '**', '*', '*']  bold: ['one']  underline: ['small']
+|`BREAK` key was next to nothing in particular, and I still pressed it.          |  inverse: ['`', '`']
+|                                                                                |
+|- [Manuals](https://example.com/manuals) with actual jokes                      |  inverse: ['-', '[', '](', ')']
+|- A cursor that waited politely                                                 |  inverse: ['-']
+|                                                                                |
+|> The document was the screen.                                                  |  inverse: ['>']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^S  Save  ^W  Save as  ^P  Preview  ^E  Export HTML       |  inverse: ['F1', 'ESC', '^S', '^W', '^P', '^E']
++--------------------------------------------------------------------------------+
+
+=== 1 Writer, 40 columns
++----------------------------------------+
+| letter.md                          1:1 |  inverse: ['letter.md                          1:1']
+|# Dear Atari                            |  bold: ['Dear', 'Atari']
+|                                        |
+|Thank you for the 24 lines. I have      |
+|**one** complaint, and it is *small*:   |  inverse: ['**', '**', '*', '*']  bold: ['one']  underline: ['small']
+|the                                     |
+|`BREAK` key was next to nothing in      |  inverse: ['`', '`']
+|particular, and I still pressed it.     |
+|                                        |
+|-                                       |  inverse: ['-']
+|[Manuals](https://example.com/manuals)  |  inverse: ['[', '](', ')']
+|with actual jokes                       |
+|- A cursor that waited politely         |  inverse: ['-']
+|                                        |
+|> The document was the screen.          |  inverse: ['>']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^S  Save          |  inverse: ['F1', 'ESC', '^S']
++----------------------------------------+
+
+=== 2 Writer, 80 columns
++--------------------------------------------------------------------------------+
+| letter.md                                                                  2:1 |  inverse: ['letter.md                                                                  2:1']
+|Dear Atari                                                                      |  bold: ['Dear', 'Atari']
+|                                                                                |  inverse: ['(blank)']
+|Thank you for the 24 lines. I have one complaint, and it is small: the          |  bold: ['one']  underline: ['small']
+|`BREAK` key was next to nothing in particular, and I still pressed it.          |
+|                                                                                |
+|- [Manuals] with actual jokes                                                   |
+|- A cursor that waited politely                                                 |
+|                                                                                |
+|> The document was the screen.                                                  |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^S  Save  ^W  Save as  ^P  Preview  ^E  Export HTML       |  inverse: ['F1', 'ESC', '^S', '^W', '^P', '^E']
++--------------------------------------------------------------------------------+
+
+=== 2 Writer, 40 columns
++----------------------------------------+
+| letter.md                          2:1 |  inverse: ['letter.md                          2:1']
+|Dear Atari                              |  bold: ['Dear', 'Atari']
+|                                        |  inverse: ['(blank)']
+|Thank you for the 24 lines. I have one  |  bold: ['one']
+|complaint, and it is small: the         |  underline: ['small']
+|`BREAK` key was next to nothing in      |
+|particular, and I still pressed it.     |
+|                                        |
+|- [Manuals] with actual jokes           |
+|- A cursor that waited politely         |
+|                                        |
+|> The document was the screen.          |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^S  Save          |  inverse: ['F1', 'ESC', '^S']
++----------------------------------------+
+
+=== 3 Writer, 80 columns
++--------------------------------------------------------------------------------+
+| a-long-file-name-for-a-shopping-list.txt                                   1:1 |  inverse: ['a-long-file-name-for-a-shopping-list.txt                                   1:1']
+|Eggs                                                                            |  inverse: ['E']
+|Åpples                                                                          |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^S  Save  ^W  Save as  ^P  Preview  ^E  Export HTML       |  inverse: ['F1', 'ESC', '^S', '^W', '^P', '^E']
++--------------------------------------------------------------------------------+
+
+=== 3 Writer, 40 columns
++----------------------------------------+
+| a-long-file-name-for-a-shopping-l… 1:1 |  inverse: ['a-long-file-name-for-a-shopping-l… 1:1']
+|Eggs                                    |  inverse: ['E']
+|Åpples                                  |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^S  Save          |  inverse: ['F1', 'ESC', '^S']
++----------------------------------------+
+
+=== 4 Preview, 80 columns
++--------------------------------------------------------------------------------+
+| Preview: letter.md                                                             |  inverse: ['Preview: letter.md']
+|       Dear Atari                                                               |  bold: ['Dear', 'Atari']
+|                                                                                |
+|       Thank you for the 24 lines. I have one complaint, and it is small:       |  bold: ['one']  underline: ['small']
+|       the BREAK key was next to nothing in particular, and I still             |
+|       pressed it.                                                              |
+|                                                                                |
+|       •  Manuals [1] with actual jokes                                         |
+|       •  A cursor that waited politely                                         |
+|                                                                                |
+|           The document was the screen.                                         |
+|                                                                                |
+|       [1] https://example.com/manuals                                          |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  F11  Full screen                                          |  inverse: ['F1', 'ESC', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 4 Preview, 40 columns
++----------------------------------------+
+| Preview: letter.md                     |  inverse: ['Preview: letter.md']
+|Dear Atari                              |  bold: ['Dear', 'Atari']
+|                                        |
+|Thank you for the 24 lines. I have one  |  bold: ['one']
+|complaint, and it is small: the BREAK   |  underline: ['small']
+|key was next to nothing in particular,  |
+|and I still pressed it.                 |
+|                                        |
+|•  Manuals [1] with actual jokes        |
+|•  A cursor that waited politely        |
+|                                        |
+|    The document was the screen.        |
+|                                        |
+|[1] https://example.com/manuals         |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  F11  Full screen  |  inverse: ['F1', 'ESC', 'F11']
++----------------------------------------+
+
+=== 5 _Help, 80 columns
++--------------------------------------------------------------------------------+
+| Help: Safari Writer                                                            |  inverse: ['Help: Safari Writer']
+|Safari Writer edits .txt and .md files. Press a letter to choose.               |
+|                                                                                |
+|This screen                                                                     |
+|  RETURN     Choose                                                             |
+|                                                                                |
+|Everywhere                                                                      |
+|  F1         Help                                                               |
+|  F2         Options                                                            |
+|  ESC        Go back                                                            |
+|  F9         40 or 80 columns                                                   |
+|  F10        Change colors                                                      |
+|  F11        Full screen                                                        |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| ESC  Back                                                                      |  inverse: ['ESC']
++--------------------------------------------------------------------------------+
+
+=== 5 _Help, 40 columns
++----------------------------------------+
+| Help: Safari Writer                    |  inverse: ['Help: Safari Writer']
+|Safari Writer edits .txt and .md files. |
+|Press a letter to choose.               |
+|                                        |
+|This screen                             |
+|  RETURN     Choose                     |
+|                                        |
+|Everywhere                              |
+|  F1         Help                       |
+|  F2         Options                    |
+|  ESC        Go back                    |
+|  F9         40 or 80 columns           |
+|  F10        Change colors              |
+|  F11        Full screen                |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| ESC  Back                              |  inverse: ['ESC']
++----------------------------------------+

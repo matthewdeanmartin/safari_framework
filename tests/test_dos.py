@@ -122,3 +122,24 @@ def test_a_tenth_app_goes_under_more(monkeypatch, disk):
     monkeypatch.setattr(dos, "installed_apps", lambda: apps)
     robot = Robot(dos.build(disk)).press("m", "end", "enter")
     assert robot.app.front.name == "App 11"
+
+
+def test_order_by_name_and_by_size(tmp_path):
+    (tmp_path / "zoo").mkdir()
+    for name, size in (("b", 10), ("a", 5), ("C", 2000)):
+        (tmp_path / name).write_bytes(b"x" * size)
+    robot = directory(tmp_path)
+    assert [line.split()[0] for line in robot.lines[1:5]] == ["zoo", "a", "b", "C"]
+    robot.press("s")
+    assert [line.split() for line in robot.lines[1:5]] == [
+        ["zoo", "<DIR>"],
+        ["C", "2K"],
+        ["b", "10"],
+        ["a", "5"],
+    ]
+
+
+def test_a_file_of_just_the_limit_can_be_read(tmp_path):
+    path = tmp_path / "x.log"
+    path.write_bytes(b"x" * files.READ_LIMIT)
+    assert len(files.read_text(path)) == files.READ_LIMIT

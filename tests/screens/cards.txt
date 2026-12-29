@@ -1,0 +1,615 @@
+=== 0 Files, 80 columns
++--------------------------------------------------------------------------------+
+| Safari File                                                                    |  inverse: ['Safari File']
+|                                                                                |
+| No card files yet.                                                             |
+|                                                                                |
+| C creates one, O opens a CSV file,                                             |
+| and T makes a sample to try.                                                   |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Open  O  Other file  C  Create  T  Try sample     |  inverse: ['F1', 'ESC', 'RETURN', 'O', 'C', 'T']
++--------------------------------------------------------------------------------+
+
+=== 0 Files, 40 columns
++----------------------------------------+
+| Safari File                            |  inverse: ['Safari File']
+|                                        |
+| No card files yet.                     |
+|                                        |
+| C creates one, O opens a CSV file,     |
+| and T makes a sample to try.           |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Open      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 1 CardIndex, 80 columns
++--------------------------------------------------------------------------------+
+| Address book                                                           4 cards |  inverse: ['Address book                                                           4 cards']
+|Mary                Johnson             456 West Avenue                         |  inverse: ['Mary                Johnson             456 West Avenue']
+|Otto                Dvořák              12 Player Lane      Missile Base 2      |
+|Ada                 Okafor              9 Cartridge Road                        |
+|Sam                 Lee                 700 Joystick Court  Apt 4               |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Open  C  Create  F  Find  A  All  M  Merge        |  inverse: ['F1', 'ESC', 'RETURN', 'C', 'F', 'A', 'M']
++--------------------------------------------------------------------------------+
+
+=== 1 CardIndex, 40 columns
++----------------------------------------+
+| Address book                   4 cards |  inverse: ['Address book                   4 cards']
+|Mary                Johnson             |  inverse: ['Mary                Johnson']
+|Otto                Dvořák              |
+|Ada                 Okafor              |
+|Sam                 Lee                 |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Open      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 2 CardScreen, 80 columns
++--------------------------------------------------------------------------------+
+| Mary Johnson                                                               1/4 |  inverse: ['Mary Johnson                                                               1/4']
+|                                                                                |
+|   First name  Mary                                                             |
+|    Last name  Johnson                                                          |
+|       Street  456 West Avenue                                                  |
+|     Street 2                                                                   |
+|         City  Phoenix                                                          |
+|        State  AZ                                                               |
+|          Zip  85001                                                            |
+|        Group  User group                                                       |
+|        Since  1983-04-02                                                       |
+| Holiday card  Yes                                                              |
+|        Notes  Runs the BBS.                                                    |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  N  Next  P  Previous  E  Edit  F11  Full screen           |  inverse: ['F1', 'ESC', 'N', 'P', 'E', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 2 CardScreen, 40 columns
++----------------------------------------+
+| Mary Johnson                       1/4 |  inverse: ['Mary Johnson                       1/4']
+|                                        |
+|   First name  Mary                     |
+|    Last name  Johnson                  |
+|       Street  456 West Avenue          |
+|     Street 2                           |
+|         City  Phoenix                  |
+|        State  AZ                       |
+|          Zip  85001                    |
+|        Group  User group               |
+|        Since  1983-04-02               |
+| Holiday card  Yes                      |
+|        Notes  Runs the BBS.            |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  N  Next           |  inverse: ['F1', 'ESC', 'N']
++----------------------------------------+
+
+=== 3 EditCard, 80 columns
++--------------------------------------------------------------------------------+
+| Edit card                                                              1 of 11 |  inverse: ['Edit card                                                              1 of 11']
+|                                                                                |
+|   First name  Otto                                                             |  inverse: ['(blank)']  underline: ['Otto']
+|    Last name  Dvořák                                                           |  underline: ['Dvořák']
+|       Street  12 Player Lane                                                   |  underline: ['12', 'Player', 'Lane']
+|     Street 2  Missile Base 2                                                   |  underline: ['Missile', 'Base', '2']
+|         City  Reno                                                             |  underline: ['Reno']
+|        State  NV                                                               |  underline: ['NV']
+|          Zip  89501                                                            |  underline: ['89501']
+|        Group    Friend                                                         |
+|        Since  1985-11-20                                                       |  underline: ['1985-11-20']
+| Holiday card   Yes                                                             |
+|        Notes  (empty)                                                          |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^S  Save  ^V  Paste  F11  Full screen                     |  inverse: ['F1', 'ESC', '^S', '^V', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 3 EditCard, 40 columns
++----------------------------------------+
+| Edit card                      1 of 11 |  inverse: ['Edit card                      1 of 11']
+|                                        |
+|   First name  Otto                     |  inverse: ['(blank)']  underline: ['Otto']
+|    Last name  Dvořák                   |  underline: ['Dvořák']
+|       Street  12 Player Lane           |  underline: ['12', 'Player', 'Lane']
+|     Street 2  Missile Base 2           |  underline: ['Missile', 'Base', '2']
+|         City  Reno                     |  underline: ['Reno']
+|        State  NV                       |  underline: ['NV']
+|          Zip  89501                    |  underline: ['89501']
+|        Group    Friend                 |
+|        Since  1985-11-20               |  underline: ['1985-11-20']
+| Holiday card   Yes                     |
+|        Notes  (empty)                  |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^S  Save          |  inverse: ['F1', 'ESC', '^S']
++----------------------------------------+
+
+=== 4 Query, 80 columns
++--------------------------------------------------------------------------------+
+| Find cards                                                             1 of 11 |  inverse: ['Find cards                                                             1 of 11']
+|                                                                                |
+|   First name                                                                   |  inverse: ['(blank)']
+|    Last name                                                                   |
+|       Street                                                                   |
+|     Street 2                                                                   |
+|         City                                                                   |
+|        State  NV                                                               |  underline: ['NV']
+|          Zip                                                                   |
+|        Group                                                                   |
+|        Since                                                                   |
+| Holiday card                                                                   |
+|        Notes                                                                   |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|Part of a word, or =all  !not  >more  <less  a|b  (F1 for more)                 |
+| F1  Help  ESC  Back  RETURN  Search  ^V  Paste  F11  Full screen               |  inverse: ['F1', 'ESC', 'RETURN', '^V', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 4 Query, 40 columns
++----------------------------------------+
+| Find cards                     1 of 11 |  inverse: ['Find cards                     1 of 11']
+|                                        |
+|   First name                           |  inverse: ['(blank)']
+|    Last name                           |
+|       Street                           |
+|     Street 2                           |
+|         City                           |
+|        State  NV                       |  underline: ['NV']
+|          Zip                           |
+|        Group                           |
+|        Since                           |
+| Holiday card                           |
+|        Notes                           |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|Part of a word, or =all  !not  >more  <…|
+| F1  Help  ESC  Back  RETURN  Search    |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 5 Letters, 80 columns
++--------------------------------------------------------------------------------+
+| Letters: Holiday letter                                                    1/4 |  inverse: ['Letters: Holiday letter                                                    1/4']
+|       December 28, 2026                                                        |
+|                                                                                |
+|       Mary Johnson                                                             |
+|       456 West Avenue                                                          |
+|       Phoenix, AZ 85001                                                        |
+|                                                                                |
+|       Dear Mary,                                                               |
+|                                                                                |
+|       It is time for the holiday letter. This year the drive belt broke        |  bold: ['holiday', 'letter']
+|       only once, and we wrote this in Safari Writer.                           |  underline: ['Safari', 'Writer']
+|                                                                                |
+|       If you are ever near our town, bring a cartridge.                        |
+|                                                                                |
+|       Yours,                                                                   |
+|                                                                                |
+|       The family                                                               |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  N  Next  P  Previous  ^E  Export HTML  F11  Full screen   |  inverse: ['F1', 'ESC', 'N', 'P', '^E', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 5 Letters, 40 columns
++----------------------------------------+
+| Letters: Holiday letter            1/4 |  inverse: ['Letters: Holiday letter            1/4']
+|December 28, 2026                       |
+|                                        |
+|Mary Johnson                            |
+|456 West Avenue                         |
+|Phoenix, AZ 85001                       |
+|                                        |
+|Dear Mary,                              |
+|                                        |
+|It is time for the holiday letter. This |  bold: ['holiday', 'letter']
+|year the drive belt broke only once, and|
+|we wrote this in Safari Writer.         |  underline: ['Safari', 'Writer']
+|                                        |
+|If you are ever near our town, bring a  |
+|cartridge.                              |
+|                                        |
+|Yours,                                  |
+|                                        |
+|The family                              |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  N  Next           |  inverse: ['F1', 'ESC', 'N']
++----------------------------------------+
+
+=== 6 Layout, 80 columns
++--------------------------------------------------------------------------------+
+| Card layout                                                                    |  inverse: ['Card layout']
+|First name               Text                                                   |  inverse: ['First name               Text']
+|Last name                Text                                                   |
+|Street                   Text                                                   |
+|Street 2                 Text                                                   |
+|City                     Text                                                   |
+|State                    Text                                                   |
+|Zip                      Text                                                   |
+|Group                    Choice                                                 |
+|Since                    Date                                                   |
+|Holiday card             Yes or no                                              |
+|Notes                    Notes                                                  |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Change  C  Create  U  Move up  D  Take off        |  inverse: ['F1', 'ESC', 'RETURN', 'C', 'U', 'D']
++--------------------------------------------------------------------------------+
+
+=== 6 Layout, 40 columns
++----------------------------------------+
+| Card layout                            |  inverse: ['Card layout']
+|First name               Text           |  inverse: ['First name               Text']
+|Last name                Text           |
+|Street                   Text           |
+|Street 2                 Text           |
+|City                     Text           |
+|State                    Text           |
+|Zip                      Text           |
+|Group                    Choice         |
+|Since                    Date           |
+|Holiday card             Yes or no      |
+|Notes                    Notes          |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Change    |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 7 LabelForm, 80 columns
++--------------------------------------------------------------------------------+
+| Labels and envelopes                                                    1 of 4 |  inverse: ['Labels and envelopes                                                    1 of 4']
+|                                                                                |
+|         Paper  ◄ 30 on US Letter (Avery 5160) ►                                |  inverse: ['◄ 30 on US Letter (Avery 5160) ►']
+| Address lines  {{First name}} {{Last name}} {{Street}} {{Street 2}} {{City}}…  |
+|   Labels used  0                                                               |  underline: ['0']
+|  Your address  (empty)                                                         |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^S  Save  ^V  Paste  F11  Full screen                     |  inverse: ['F1', 'ESC', '^S', '^V', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 7 LabelForm, 40 columns
++----------------------------------------+
+| Labels and envelopes            1 of 4 |  inverse: ['Labels and envelopes            1 of 4']
+|                                        |
+|         Paper  ◄ 30 on US Letter (… ►  |  inverse: ['◄ 30 on US Letter (… ►']
+| Address lines  {{First name}} {{Last…  |
+|   Labels used  0                       |  underline: ['0']
+|  Your address  (empty)                 |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^S  Save          |  inverse: ['F1', 'ESC', '^S']
++----------------------------------------+
+
+=== 8 Addresses, 80 columns
++--------------------------------------------------------------------------------+
+| Envelope, DL                                                               1/1 |  inverse: ['Envelope, DL                                                               1/1']
+|       Mary Johnson                                                             |
+|       456 West Avenue                                                          |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^E  Export HTML  N  Next  P  Previous  F11  Full screen   |  inverse: ['F1', 'ESC', '^E', 'N', 'P', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 8 Addresses, 40 columns
++----------------------------------------+
+| Envelope, DL                       1/1 |  inverse: ['Envelope, DL                       1/1']
+|Mary Johnson                            |
+|456 West Avenue                         |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^E  Export HTML   |  inverse: ['F1', 'ESC', '^E']
++----------------------------------------+
+
+=== 9 FieldForm, 80 columns
++--------------------------------------------------------------------------------+
+| Field                                                                   1 of 3 |  inverse: ['Field                                                                   1 of 3']
+|                                                                                |
+|    Name  Group                                                                 |  inverse: ['(blank)']  underline: ['Group']
+|    Kind    Choice                                                              |
+| Choices  Family, Friend, User group                                            |  underline: ['Family,', 'Friend,', 'User', 'group']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^S  Save  ^V  Paste  F11  Full screen                     |  inverse: ['F1', 'ESC', '^S', '^V', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 9 FieldForm, 40 columns
++----------------------------------------+
+| Field                           1 of 3 |  inverse: ['Field                           1 of 3']
+|                                        |
+|    Name  Group                         |  inverse: ['(blank)']  underline: ['Group']
+|    Kind    Choice                      |
+| Choices  Family, Friend, User group    |  underline: ['Family,', 'Friend,', 'User', 'group']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^S  Save          |  inverse: ['F1', 'ESC', '^S']
++----------------------------------------+
+
+=== 10 _Help, 80 columns
++--------------------------------------------------------------------------------+
+| Help: Safari File                                                              |  inverse: ['Help: Safari File']
+|The card files you have used, latest first. They are ordinary CSV files, which  |
+|spreadsheets also read. T makes a small address book and a letter to try.       |
+|                                                                                |
+|This screen                                                                     |
+|  RETURN     Open                                                               |
+|  O          Other file                                                         |
+|  C          Create                                                             |
+|  T          Try sample                                                         |
+|  D          Take off                                                           |
+|  Q          Quit                                                               |
+|                                                                                |
+|Everywhere                                                                      |
+|  F1         Help                                                               |
+|  F2         Options                                                            |
+|  ESC        Go back                                                            |
+|  F9         40 or 80 columns                                                   |
+|  F10        Change colors                                                      |
+|  F11        Full screen                                                        |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| ESC  Back                                                                      |  inverse: ['ESC']
++--------------------------------------------------------------------------------+
+
+=== 10 _Help, 40 columns
++----------------------------------------+
+| Help: Safari File                      |  inverse: ['Help: Safari File']
+|The card files you have used, latest    |
+|first. They are ordinary CSV files,     |
+|which spreadsheets also read. T makes a |
+|small address book and a letter to try. |
+|                                        |
+|This screen                             |
+|  RETURN     Open                       |
+|  O          Other file                 |
+|  C          Create                     |
+|  T          Try sample                 |
+|  D          Take off                   |
+|  Q          Quit                       |
+|                                        |
+|Everywhere                              |
+|  F1         Help                       |
+|  F2         Options                    |
+|  ESC        Go back                    |
+|  F9         40 or 80 columns           |
+|  F10        Change colors              |
+|  F11        Full screen                |
+|                                        |
+|                                        |
+| ESC  Back                              |  inverse: ['ESC']
++----------------------------------------+

@@ -2,7 +2,14 @@ import os
 
 import keyring
 import pytest
+from hypothesis import settings
 from keyring.backend import KeyringBackend
+
+# Every day the same examples, so that a push never fails by chance. HYPOTHESIS_PROFILE=deep,
+# which the weekly checks use, looks for new ones, and for longer.
+settings.register_profile("everyday", derandomize=True, deadline=None)
+settings.register_profile("deep", max_examples=3000, deadline=None)
+settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "everyday"))
 
 
 class FakeKeyring(KeyringBackend):

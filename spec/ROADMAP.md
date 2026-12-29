@@ -175,6 +175,7 @@ same keep/change/drop review before any code moves.
 
 - [x] GitHub Actions (tests on Linux, Windows and macOS; releases), all locked, and a changelog kept
   with `kaclm`.
+- [x] Quality gates: [ops/quality.md](../ops/quality.md).
 - [ ] The one-time steps in [ops/changelog_and_release.md](../ops/changelog_and_release.md).
 
 ## How we work

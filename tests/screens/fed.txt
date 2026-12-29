@@ -1,0 +1,447 @@
+=== 0 Start, 80 columns
++--------------------------------------------------------------------------------+
+| Safari Fed                                                                     |  inverse: ['Safari Fed']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                         S    Sign in to read                                   |  inverse: ['S    Sign in to read']
+|                         P    Sign in to read and post                          |
+|                         D    Demo, without an account                          |
+|                         F11  Full screen                                       |
+|                         Q    Quit                                              |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Choose  F11  Full screen                          |  inverse: ['F1', 'ESC', 'RETURN', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 0 Start, 40 columns
++----------------------------------------+
+| Safari Fed                             |  inverse: ['Safari Fed']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|     S    Sign in to read               |  inverse: ['S    Sign in to read']
+|     P    Sign in to read and post      |
+|     D    Demo, without an account      |
+|     F11  Full screen                   |
+|     Q    Quit                          |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Choose    |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 1 Mailbox, 80 columns
++--------------------------------------------------------------------------------+
+| Home                                                                     5 new |  inverse: ['Home                                                                     5 new']
+|  marguerite     Low tide at 6:10 this morning. Found a chiton the size of…  12m|  inverse: ['marguerite     Low tide at 6:10 this morning. Found a chiton the size of…  12m']
+|● bram           @you The 1050 drive lives! It was the belt. It is always …  25m|
+|● ottoline       New essay: “Every tool teaches its user how to think.” 4,…   1h|
+|● kestrel        [Bird death]                                                 2h|
+|● marguerite       @bram We used the other forty for margins, thank you ve…   2h|
+|● bram           Unpopular opinion: 40 columns was enough. We used the res…   3h|
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  G  Get new  M  More  A  All read  RETURN  Read            |  inverse: ['F1', 'ESC', 'G', 'M', 'A', 'RETURN']
++--------------------------------------------------------------------------------+
+
+=== 1 Mailbox, 40 columns
++----------------------------------------+
+| Home                             5 new |  inverse: ['Home                             5 new']
+|  margueri… Low tide at 6:10 this …  12m|  inverse: ['margueri… Low tide at 6:10 this …  12m']
+|● bram      @you The 1050 drive li…  25m|
+|● ottoline  New essay: “Every tool…   1h|
+|● kestrel   [Bird death]              2h|
+|● margueri…   @bram We used the ot…   2h|
+|● bram      Unpopular opinion: 40 …   3h|
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  G  Get new        |  inverse: ['F1', 'ESC', 'G']
++----------------------------------------+
+
+=== 2 PostReader, 80 columns
++--------------------------------------------------------------------------------+
+| marguerite@tidepool.example                                           12m  1/6 |  inverse: ['marguerite@tidepool.example                                           12m  1/6']
+|       Marguerite                                                               |  bold: ['Marguerite']
+|                                                                                |
+|       Low tide at 6:10 this morning. Found a chiton the size of my             |
+|       thumb, holding on to its rock with great conviction.                     |
+|                                                                                |
+|       I have been thinking about its work ethic all day.                       |
+|                                                                                |
+|       [Image: A small oval chiton on wet grey rock, beside a thumb.]           |
+|                                                                                |
+|       3 replies   14 boosts   41 favorites                                     |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  N  Next  P  Previous  T  Thread  W  Who  O  Open  V  View |  inverse: ['F1', 'ESC', 'N', 'P', 'T', 'W', 'O', 'V']
++--------------------------------------------------------------------------------+
+
+=== 2 PostReader, 40 columns
++----------------------------------------+
+| marguerite@tidepool.example   12m  1/6 |  inverse: ['marguerite@tidepool.example   12m  1/6']
+|Marguerite                              |  bold: ['Marguerite']
+|                                        |
+|Low tide at 6:10 this morning. Found a  |
+|chiton the size of my thumb, holding on |
+|to its rock with great conviction.      |
+|                                        |
+|I have been thinking about its work     |
+|ethic all day.                          |
+|                                        |
+|[Image: A small oval chiton on wet grey |
+|rock, beside a thumb.]                  |
+|                                        |
+|3 replies   14 boosts   41 favorites    |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  N  Next           |  inverse: ['F1', 'ESC', 'N']
++----------------------------------------+
+
+=== 3 Compose, 80 columns
++--------------------------------------------------------------------------------+
+| Reply to bram                                            to everyone  494 left |  inverse: ['Reply to bram                                            to everyone  494 left']
+|@bram@sectors.example                                                           |  inverse: ['(blank)']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^RETURN  Publish  ^S  Save  ^T  Who sees  ^N  Warning     |  inverse: ['F1', 'ESC', '^RETURN', '^S', '^T', '^N']
++--------------------------------------------------------------------------------+
+
+=== 3 Compose, 40 columns
++----------------------------------------+
+| Reply to bram    to everyone  494 left |  inverse: ['Reply to bram    to everyone  494 left']
+|@bram@sectors.example                   |  inverse: ['(blank)']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^RETURN  Publish  |  inverse: ['F1', 'ESC', '^RETURN']
++----------------------------------------+
+
+=== 4 PersonScreen, 80 columns
++--------------------------------------------------------------------------------+
+| bram@sectors.example                                                           |  inverse: ['bram@sectors.example']
+|       Bram                                                                     |  bold: ['Bram']
+|                                                                                |
+|       I am invented, but I have opinions.                                      |
+|                                                                                |
+|                                                                                |
+|       2 posts   0 following   0 followers                                      |
+|       You follow them                                                          |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Posts  F  Follow  O  Open  F11  Full screen       |  inverse: ['F1', 'ESC', 'RETURN', 'F', 'O', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 4 PersonScreen, 40 columns
++----------------------------------------+
+| bram@sectors.example                   |  inverse: ['bram@sectors.example']
+|Bram                                    |  bold: ['Bram']
+|                                        |
+|I am invented, but I have opinions.     |
+|                                        |
+|                                        |
+|2 posts   0 following   0 followers     |
+|You follow them                         |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Posts     |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 5 Thread, 80 columns
++--------------------------------------------------------------------------------+
+| Thread                                                                 2 posts |  inverse: ['Thread                                                                 2 posts']
+|  bram           Unpopular opinion: 40 columns was enough. We used the res…   3h|  inverse: ['bram           Unpopular opinion: 40 columns was enough. We used the res…   3h']
+|  marguerite       @bram We used the other forty for margins, thank you ve…   2h|
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Read  F11  Full screen                            |  inverse: ['F1', 'ESC', 'RETURN', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 5 Thread, 40 columns
++----------------------------------------+
+| Thread                         2 posts |  inverse: ['Thread                         2 posts']
+|  bram      Unpopular opinion: 40 …   3h|  inverse: ['bram      Unpopular opinion: 40 …   3h']
+|  margueri…   @bram We used the ot…   2h|
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Read      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 6 Mailboxes, 80 columns
++--------------------------------------------------------------------------------+
+| Safari Fed                                                                demo |  inverse: ['Safari Fed                                                                demo']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                          Home                   5 new                          |  inverse: ['Home                   5 new']
+|                          Mentions                                              |
+|                          Saved                                                 |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Open  F  Find  C  Compose  D  Drafts              |  inverse: ['F1', 'ESC', 'RETURN', 'F', 'C', 'D']
++--------------------------------------------------------------------------------+
+
+=== 6 Mailboxes, 40 columns
++----------------------------------------+
+| Safari Fed                        demo |  inverse: ['Safari Fed                        demo']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|      Home                   5 new      |  inverse: ['Home                   5 new']
+|      Mentions                          |
+|      Saved                             |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Open      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 7 _Help, 80 columns
++--------------------------------------------------------------------------------+
+| Help: Safari Fed                                                               |  inverse: ['Help: Safari Fed']
+|Sign in to read, and the server is asked for permission to read and nothing     |
+|more. Sign in to post, and Fed can also publish, favorite, boost, save and      |
+|follow. The sign-in is kept in your system's credential store.                  |
+|                                                                                |
+|This screen                                                                     |
+|  RETURN     Choose                                                             |
+|                                                                                |
+|Everywhere                                                                      |
+|  F1         Help                                                               |
+|  F2         Options                                                            |
+|  ESC        Go back                                                            |
+|  F9         40 or 80 columns                                                   |
+|  F10        Change colors                                                      |
+|  F11        Full screen                                                        |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| ESC  Back                                                                      |  inverse: ['ESC']
++--------------------------------------------------------------------------------+
+
+=== 7 _Help, 40 columns
++----------------------------------------+
+| Help: Safari Fed                       |  inverse: ['Help: Safari Fed']
+|Sign in to read, and the server is asked|
+|for permission to read and nothing more.|
+|Sign in to post, and Fed can also       |
+|publish, favorite, boost, save and      |
+|follow. The sign-in is kept in your     |
+|system's credential store.              |
+|                                        |
+|This screen                             |
+|  RETURN     Choose                     |
+|                                        |
+|Everywhere                              |
+|  F1         Help                       |
+|  F2         Options                    |
+|  ESC        Go back                    |
+|  F9         40 or 80 columns           |
+|  F10        Change colors              |
+|  F11        Full screen                |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| ESC  Back                              |  inverse: ['ESC']
++----------------------------------------+

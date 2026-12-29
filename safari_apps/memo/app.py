@@ -42,7 +42,21 @@ class MemoFile:
     def load(self) -> str:
         """Raises OSError if there is a memo but it cannot be read."""
         self._known = self.path.read_bytes() if self.path.exists() else b""
-        return self._known.decode("utf-8", errors="replace")
+        try:
+            return self._known.decode("utf-8-sig")
+        except UnicodeDecodeError:  # another program saved it in its own way
+            self._put_aside(self._known)
+            return self._known.decode("cp1252", errors="replace")
+
+    def _put_aside(self, raw: bytes) -> Path:
+        """Keep what we are about to replace and did not write ourselves."""
+        name, number = f"memo-{time.strftime('%Y%m%d-%H%M%S')}", 1
+        path = self.folder / f"{name}.txt"
+        while path.exists():
+            number += 1
+            path = self.folder / f"{name}-{number}.txt"
+        write_safely(path, raw)
+        return path
 
     def save(self, text: str) -> str:
         """Save the memo. Returns where another window's text went, if there was any."""
@@ -51,9 +65,7 @@ class MemoFile:
         now = self.path.read_bytes() if self.path.exists() else b""
         new = text.encode("utf-8")
         if now not in (self._known, new):  # a second Memo Pad has been writing
-            other = self.folder / f"memo-{time.strftime('%Y%m%d-%H%M%S')}.txt"
-            write_safely(other, now)
-            aside = str(other)
+            aside = str(self._put_aside(now))
         write_safely(self.path, new)
         self._known = new
         return aside

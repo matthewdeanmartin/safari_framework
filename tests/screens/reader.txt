@@ -1,0 +1,391 @@
+=== 0 Shelf, 80 columns
++--------------------------------------------------------------------------------+
+| Safari Reader                                                          0 books |  inverse: ['Safari Reader                                                          0 books']
+|                                                                                |
+| The shelf is empty.                                                            |
+|                                                                                |
+| G gets free books: Project Gutenberg.                                          |
+| O opens a book by its file name.                                               |
+| L looks for books in a folder.                                                 |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Read  O  Open  G  Gutenberg  L  Look  D  Take off |  inverse: ['F1', 'ESC', 'RETURN', 'O', 'G', 'L', 'D']
++--------------------------------------------------------------------------------+
+
+=== 0 Shelf, 40 columns
++----------------------------------------+
+| Safari Reader                  0 books |  inverse: ['Safari Reader                  0 books']
+|                                        |
+| The shelf is empty.                    |
+|                                        |
+| G gets free books: Project Gutenberg.  |
+| O opens a book by its file name.       |
+| L looks for books in a folder.         |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Read      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 1 Shelf, 80 columns
++--------------------------------------------------------------------------------+
+| Safari Reader                                                          2 books |  inverse: ['Safari Reader                                                          2 books']
+|A Tale of Two Televisions                        C. Dixels                 41%  |  inverse: ['A Tale of Two Televisions                        C. Dixels                 41%']
+|Great Explanations                               C. Dixels                 new  |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Read  O  Open  G  Gutenberg  L  Look  D  Take off |  inverse: ['F1', 'ESC', 'RETURN', 'O', 'G', 'L', 'D']
++--------------------------------------------------------------------------------+
+
+=== 1 Shelf, 40 columns
++----------------------------------------+
+| Safari Reader                  2 books |  inverse: ['Safari Reader                  2 books']
+|A Tale of Two Televisions           41% |  inverse: ['A Tale of Two Televisions           41%']
+|Great Explanations                  new |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Read      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 2 BookScreen, 80 columns
++--------------------------------------------------------------------------------+
+| A Tale of Two Televisions                            0%  2 min left in chapter |  inverse: ['A Tale of Two Televisions                            0%  2 min left in chapter']
+|        The Period                                                              |  bold: ['The', 'Period']
+|                                                                                |
+|        It was the best of screens, it was the worst of screens, it was         |
+|        the age of forty columns, it was the age of eighty, it was the          |
+|        epoch of the cartridge, it was the epoch of the cassette, it was        |
+|        the season of Sound, it was the season of Silence.                      |
+|                                                                                |
+|        It was the best of screens, it was the worst of screens, it was         |
+|        the age of forty columns, it was the age of eighty, it was the          |
+|        epoch of the cartridge, it was the epoch of the cassette, it was        |
+|        the season of Sound, it was the season of Silence.                      |
+|                                                                                |
+|        It was the best of screens, it was the worst of screens, it was         |
+|        the age of forty columns, it was the age of eighty, it was the          |
+|        epoch of the cartridge, it was the epoch of the cassette, it was        |
+|        the season of Sound, it was the season of Silence.                      |
+|                                                                                |
+|        It was the best of screens, it was the worst of screens, it was         |
+|        the age of forty columns, it was the age of eighty, it was the          |
+|        epoch of the cartridge, it was the epoch of the cassette, it was        |
+|        the season of Sound, it was the season of Silence.                      |
+|                                                                                |
+| F1  Help  ESC  Back  N  Next  P  Previous  T  Contents  B  Bookmark            |  inverse: ['F1', 'ESC', 'N', 'P', 'T', 'B']
++--------------------------------------------------------------------------------+
+
+=== 2 BookScreen, 40 columns
++----------------------------------------+
+| A Tale of T… 0%  2 min left in chapter |  inverse: ['A Tale of T… 0%  2 min left in chapter']
+| The Period                             |  bold: ['The', 'Period']
+|                                        |
+| It was the best of screens, it was the |
+| worst of screens, it was the age of    |
+| forty columns, it was the age of       |
+| eighty, it was the epoch of the        |
+| cartridge, it was the epoch of the     |
+| cassette, it was the season of Sound,  |
+| it was the season of Silence.          |
+|                                        |
+| It was the best of screens, it was the |
+| worst of screens, it was the age of    |
+| forty columns, it was the age of       |
+| eighty, it was the epoch of the        |
+| cartridge, it was the epoch of the     |
+| cassette, it was the season of Sound,  |
+| it was the season of Silence.          |
+|                                        |
+| It was the best of screens, it was the |
+| worst of screens, it was the age of    |
+| forty columns, it was the age of       |
+|                                        |
+| F1  Help  ESC  Back  N  Next           |  inverse: ['F1', 'ESC', 'N']
++----------------------------------------+
+
+=== 3 Categories, 80 columns
++--------------------------------------------------------------------------------+
+| Project Gutenberg                                                              |  inverse: ['Project Gutenberg']
+| Top 100 yesterday                                                              |  inverse: ['Top 100 yesterday']
+| Adventure                                     Literature                       |
+| American Literature                           Literature                       |
+| British Literature                            Literature                       |
+| French Literature                             Literature                       |
+| German Literature                             Literature                       |
+| Russian Literature                            Literature                       |
+| Classics of Literature                        Literature                       |
+| Biographies                                   Literature                       |
+| Novels                                        Literature                       |
+| Short Stories                                 Literature                       |
+| Poetry                                        Literature                       |
+| Plays/Films/Dramas                            Literature                       |
+| Romance                                       Literature                       |
+| Science-Fiction & Fantasy                     Literature                       |
+| Crime, Thrillers & Mystery                    Literature                       |
+| Mythology, Legends & Folklore                 Literature                       |
+| Humour                                        Literature                       |
+| Children & Young Adult Reading                Literature                       |
+| Literature - Other                            Literature                       |
+| Engineering & Technology                      Science & Technology             |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Look  F  Find  F11  Full screen                   |  inverse: ['F1', 'ESC', 'RETURN', 'F', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 3 Categories, 40 columns
++----------------------------------------+
+| Project Gutenberg                      |  inverse: ['Project Gutenberg']
+| Top 100 yesterday                      |  inverse: ['Top 100 yesterday']
+| Adventure                              |
+| American Literature                    |
+| British Literature                     |
+| French Literature                      |
+| German Literature                      |
+| Russian Literature                     |
+| Classics of Literature                 |
+| Biographies                            |
+| Novels                                 |
+| Short Stories                          |
+| Poetry                                 |
+| Plays/Films/Dramas                     |
+| Romance                                |
+| Science-Fiction & Fantasy              |
+| Crime, Thrillers & Mystery             |
+| Mythology, Legends & Folklore          |
+| Humour                                 |
+| Children & Young Adult Reading         |
+| Literature - Other                     |
+| Engineering & Technology               |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Look      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 4 Catalog, 80 columns
++--------------------------------------------------------------------------------+
+| Science-Fiction & Fantasy                                              3 books |  inverse: ['Science-Fiction & Fantasy                                              3 books']
+|Frankenstein; or, The modern Prometheus  Mary Shelley          113,381 ████████ |  inverse: ['Frankenstein; or, The modern Prometheus  Mary Shelley          113,381 ████████']
+|Dracula                                  Bram Stoker            73,047 █████▏   |
+|The Time Machine                         H. G. Wells            42,349 ███      |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Look  M  More  F11  Full screen                   |  inverse: ['F1', 'ESC', 'RETURN', 'M', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 4 Catalog, 40 columns
++----------------------------------------+
+| Science-Fiction & Fantasy      3 books |  inverse: ['Science-Fiction & Fantasy      3 books']
+|Frankenstein; or, The modern P… 113,381 |  inverse: ['Frankenstein; or, The modern P… 113,381']
+|Dracula                          73,047 |
+|The Time Machine                 42,349 |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Look      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 5 BookPage, 80 columns
++--------------------------------------------------------------------------------+
+| The Time Machine                                                               |  inverse: ['The Time Machine']
+|       The Time Machine                                                         |  bold: ['The', 'Time', 'Machine']
+|       Wells, H. G.                                                             |
+|                                                                                |
+|       Fetched 42,349 times in the last 30 days                                 |
+|                                                                                |
+|       It was the best of screens, it was the worst of screens, it was          |
+|       the age of forty columns, it was the age of eighty, it was the           |
+|       epoch of the cartridge, it was the epoch of the cassette, it was         |
+|       the season of Sound, it was the season of Silence.                       |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Get  L  Like this  F11  Full screen               |  inverse: ['F1', 'ESC', 'RETURN', 'L', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 5 BookPage, 40 columns
++----------------------------------------+
+| The Time Machine                       |  inverse: ['The Time Machine']
+|The Time Machine                        |  bold: ['The', 'Time', 'Machine']
+|Wells, H. G.                            |
+|                                        |
+|Fetched 42,349 times in the last 30 days|
+|                                        |
+|It was the best of screens, it was the  |
+|worst of screens, it was the age of     |
+|forty columns, it was the age of eighty,|
+|it was the epoch of the cartridge, it   |
+|was the epoch of the cassette, it was   |
+|the season of Sound, it was the season  |
+|of Silence.                             |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Get       |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 6 _Help, 80 columns
++--------------------------------------------------------------------------------+
+| Help: Safari Reader                                                            |  inverse: ['Help: Safari Reader']
+|The books you have opened, latest first. RETURN goes on reading where you were. |
+|O opens EPUB, HTML, Markdown and text files. Safari DOS can open books too.     |
+|                                                                                |
+|This screen                                                                     |
+|  RETURN     Read                                                               |
+|  O          Open                                                               |
+|  G          Gutenberg                                                          |
+|  L          Look                                                               |
+|  D          Take off                                                           |
+|  Q          Quit                                                               |
+|                                                                                |
+|Everywhere                                                                      |
+|  F1         Help                                                               |
+|  F2         Options                                                            |
+|  ESC        Go back                                                            |
+|  F9         40 or 80 columns                                                   |
+|  F10        Change colors                                                      |
+|  F11        Full screen                                                        |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| ESC  Back                                                                      |  inverse: ['ESC']
++--------------------------------------------------------------------------------+
+
+=== 6 _Help, 40 columns
++----------------------------------------+
+| Help: Safari Reader                    |  inverse: ['Help: Safari Reader']
+|The books you have opened, latest first.|
+|RETURN goes on reading where you were. O|
+|opens EPUB, HTML, Markdown and text     |
+|files. Safari DOS can open books too.   |
+|                                        |
+|This screen                             |
+|  RETURN     Read                       |
+|  O          Open                       |
+|  G          Gutenberg                  |
+|  L          Look                       |
+|  D          Take off                   |
+|  Q          Quit                       |
+|                                        |
+|Everywhere                              |
+|  F1         Help                       |
+|  F2         Options                    |
+|  ESC        Go back                    |
+|  F9         40 or 80 columns           |
+|  F10        Change colors              |
+|  F11        Full screen                |
+|                                        |
+|                                        |
+| ESC  Back                              |  inverse: ['ESC']
++----------------------------------------+

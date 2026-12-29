@@ -196,8 +196,10 @@ def _to_key(event: pygame.Event) -> Key | None:
 
 
 class _Beeper:
-    """Square waves, which is what the Atari's sound chip made. Silent if there is no
-    sound device."""
+    """Square waves, which is what the Atari's sound chip made.
+
+    Silent if there is no sound device.
+    """
 
     RATE = 22050
     LOUDNESS = 2600  # of 32767

@@ -82,3 +82,22 @@ def test_an_unreadable_place_is_ignored(private_home):
     for text in ("{}", "[99, 99]", "x"):
         write_safely(private_home / "memo" / "place.json", text.encode())
         build().render()
+
+
+def test_a_memo_from_an_old_editor_is_read_and_its_original_kept(memo):
+    """Found through mutation testing: the first key used to destroy it."""
+    memo.parent.mkdir()
+    memo.write_bytes("Café".encode("cp1252"))
+    robot = Robot(build())
+    assert robot.lines[1] == "  Café"
+    robot.press("end").type("!")
+    assert memo.read_text("utf-8") == "Café!"
+    (kept,) = memo.parent.glob("memo-*.txt")
+    assert kept.read_bytes() == "Café".encode("cp1252")
+
+
+def test_one_memo_pad_leaves_one_memo(memo):
+    robot = Robot(build()).type("abc").press("ctrl+l").type("d")
+    robot.app.idle()
+    names = sorted(path.name for path in memo.parent.iterdir())
+    assert names == ["cleared.txt", "memo.txt", "place.json"]

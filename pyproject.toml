@@ -62,10 +62,12 @@ include = ["/safari_ui", "/safari_apps", "/tests", "/README.md", "/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.179.0",
     "keepachangelog-manager-fork>=6.13.0",
     "mastodon-mock[test]>=0.9.0",
     "mypy>=1.19.0",
     "pytest>=8.0.0",
+    "pytest-cov>=7.1.0",
     "pytest-randomly>=4.0.1",
     "ruff>=0.11.0",
     "types-Send2Trash",
@@ -93,19 +95,30 @@ changelog = "CHANGELOG.md"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["safari_ui", "safari_apps"]
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 91
+exclude_also = ["raise NotImplementedError", "if TYPE_CHECKING:", "def main\\(\\) -> None:"]
+
+[tool.ruff.lint]
+extend-select = ["C901", "D205", "D209"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
 
 [tool.mypy]
 python_version = "3.15"
-files = ["safari_ui", "safari_apps"]
-check_untyped_defs = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-strict_equality = true
-warn_return_any = true
-warn_redundant_casts = true
+files = ["safari_ui", "safari_apps", "packaging", "scripts"]
+strict = true
 warn_unreachable = true
-warn_unused_ignores = true
-show_error_codes = true
 
 [[tool.mypy.overrides]]
 module = ["enchant", "mastodon", "mastodon.*"]

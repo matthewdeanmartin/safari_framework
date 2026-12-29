@@ -180,7 +180,9 @@ class _Page:
         self.indents.append(" " * len(self.bullet))
 
 
-def preview(text: str, breaks: bool = False) -> list[Paragraph]:
+def preview(  # noqa: C901 - flat: one case for each kind of token
+    text: str, breaks: bool = False
+) -> list[Paragraph]:
     """The document laid out for reading, with its links listed at the end."""
     page = _Page()
     tokens = _markdown(breaks).parse(text)

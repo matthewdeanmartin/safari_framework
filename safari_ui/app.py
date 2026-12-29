@@ -346,8 +346,13 @@ class App:
         self._stack.append((screen, then))
 
     def close(self, screen: Screen, result: Any = None) -> None:
-        if screen is not self.screen:
-            raise RuntimeError("only the top screen can close")
+        if screen not in self.screens:
+            raise RuntimeError("this screen is not open")
+        # A background job may finish a screen while help or a question is on top of
+        # it. Those go too, without a result.
+        while self.screen is not screen:
+            above, _ = self._stack.pop()
+            above.closed()
         _, then = self._stack.pop()
         screen.closed()
         if not self._stack:

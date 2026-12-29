@@ -72,6 +72,19 @@ def test_one_job_at_a_time():
     assert slow.got == ["done"]
 
 
+def test_a_job_may_close_its_screen_while_help_is_open():
+    """Found by the monkey: F1 while a post was being published."""
+    slow, got = Slow(), []
+    app = App("T", Reader("Root", ""))
+    app.open(slow, got.append)
+    robot = Robot(app)
+    slow.work("Publishing", lambda: "made", lambda made: slow.close(made))
+    robot.press("f1")
+    robot.wait()
+    assert got == ["made"]
+    assert robot.lines[0].startswith(" Root")
+
+
 def test_a_launched_app_can_work_too():
     host, slow = App("Host", Reader("H", "")), Slow()
     guest = App("Guest", slow)

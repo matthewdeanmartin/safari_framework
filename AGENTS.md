@@ -44,7 +44,10 @@ tokens. Tests use a fake credential store and `mastodon_mock`, never a real acco
 
 - User-visible changes get a changelog entry: [ops/changelog_and_release.md](ops/changelog_and_release.md).
 - After changing a workflow: `gh actions-lock --no-interactive`, then `actionlint`.
-- `make check` before calling work done. `make` lists the jobs.
+- `make check` before calling work done. What it checks, and why: [ops/quality.md](ops/quality.md).
+- A screen changed on purpose? `make screens`, then read `git diff tests/screens` as a review.
+- A bug found by the monkey, Hypothesis or a mutant becomes an ordinary test.
+- `make` lists the jobs.
 - Always `uv run ...`, never bare `python`. Git Bash syntax.
 - Commit once per sprint (one conversational round), after `make check` passes. This is a standing
   rule from the maintainer. No co-author or AI attribution lines. Push only when asked.

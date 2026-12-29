@@ -1,0 +1,1181 @@
+=== 0 Tour, 80 columns
++--------------------------------------------------------------------------------+
+| Widget tour                                                                    |  inverse: ['Widget tour']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                             N    Next, next, next                              |  inverse: ['N    Next, next, next']
+|                             L    List of pages                                 |
+|                             F11  Full screen                                   |
+|                             Q    Quit                                          |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  RETURN  Choose  F11  Full screen                          |  inverse: ['F1', 'ESC', 'RETURN', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 0 Tour, 40 columns
++----------------------------------------+
+| Widget tour                            |  inverse: ['Widget tour']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|         N    Next, next, next          |  inverse: ['N    Next, next, next']
+|         L    List of pages             |
+|         F11  Full screen               |
+|         Q    Quit                      |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  RETURN  Choose    |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 1 Letters, 80 columns
++--------------------------------------------------------------------------------+
+| Letters: normal, inverse, bold, underline                                 1/19 |  inverse: ['Letters: normal, inverse, bold, underline                                 1/19']
+|                                                                                |
+|  Normal text at the left                                                       |
+|                                                                and at the right|
+|                               and in the middle                                |
+|                                                                                |
+|  Inverse is for selections and keys                                            |  inverse: ['Inverse is for selections and keys']
+|                                                                                |
+|  Bold and underline are for documents                                          |  bold: ['Bold']  underline: ['underline']
+|                                                                                |
+|  Graphics:  ▖▗▘▝ ◢◣◥◤ ♠♥♦♣                                                     |
+|                                                                                |
+|  ▁▂▃▄▅▆▇█▇▆▅▄▃▂▁                                                               |
+|                                                                                |
+|  Emoji have names: :party popper:                                              |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|area.text, center, right, flip and style                                        |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 1 Letters, 40 columns
++----------------------------------------+
+| Letters: normal, inverse, bold, … 1/19 |  inverse: ['Letters: normal, inverse, bold, … 1/19']
+|                                        |
+|  Normal text at the left               |
+|                        and at the right|
+|           and in the middle            |
+|                                        |
+|  Inverse is for selections and keys    |  inverse: ['Inverse is for selections and keys']
+|                                        |
+|  Bold and underline are for documents  |  bold: ['Bold']  underline: ['underline']
+|                                        |
+|  Graphics:  ▖▗▘▝ ◢◣◥◤ ♠♥♦♣             |
+|                                        |
+|  ▁▂▃▄▅▆▇█▇▆▅▄▃▂▁                       |
+|                                        |
+|  Emoji have names: :party popper:      |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|area.text, center, right, flip and style|
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 2 Lists, 80 columns
++--------------------------------------------------------------------------------+
+| ListBox                                                                   2/19 |  inverse: ['ListBox                                                                   2/19']
+|                                                                                |
+|  Item number 1                                                                 |  inverse: ['Item number 1']
+|  Item number 2                                                                 |
+|  Item number 3                                                                 |
+|  Item number 4                                                                 |
+|  Item number 5                                                                 |
+|  Item number 6                                                                 |
+|  Item number 7                                                                 |
+|  Item number 8                                                                 |
+|  Item number 9                                                                 |
+|  Item number 10                                                                |
+|  Item number 11                                                                |
+|  Item number 12                                                                |
+|  Item number 13                                                                |
+|  Item number 14                                                                |
+|  Item number 15                                                                |
+|  Item number 16                                                                |
+|  Item number 17                                                                |
+|  Item number 18                                                                |
+|  Item number 19                                                                |
+|  Item number 20                                                                |
+|Arrows, page keys, wheel and mouse all work                                     |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 2 Lists, 40 columns
++----------------------------------------+
+| ListBox                           2/19 |  inverse: ['ListBox                           2/19']
+|                                        |
+|  Item number 1                         |  inverse: ['Item number 1']
+|  Item number 2                         |
+|  Item number 3                         |
+|  Item number 4                         |
+|  Item number 5                         |
+|  Item number 6                         |
+|  Item number 7                         |
+|  Item number 8                         |
+|  Item number 9                         |
+|  Item number 10                        |
+|  Item number 11                        |
+|  Item number 12                        |
+|  Item number 13                        |
+|  Item number 14                        |
+|  Item number 15                        |
+|  Item number 16                        |
+|  Item number 17                        |
+|  Item number 18                        |
+|  Item number 19                        |
+|  Item number 20                        |
+|Arrows, page keys, wheel and mouse all …|
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 3 Columns, 80 columns
++--------------------------------------------------------------------------------+
+| ListBox with columns                                                      3/19 |  inverse: ['ListBox with columns                                                      3/19']
+|                                                                                |
+|  Star Raiders                                               1979  ★★★★★★★★★    |  inverse: ['Star Raiders                                               1979  ★★★★★★★★★']
+|  Miner 2049er                                               1982  ★★★★★★★★     |
+|  M.U.L.E.                                                   1983  ★★★★★★★★★★   |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|row= makes the line, so it adapts to the width: try F9                          |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 3 Columns, 40 columns
++----------------------------------------+
+| ListBox with columns              3/19 |  inverse: ['ListBox with columns              3/19']
+|                                        |
+|  Star Raiders       1979  ★★★★★★★★★    |  inverse: ['Star Raiders       1979  ★★★★★★★★★']
+|  Miner 2049er       1982  ★★★★★★★★     |
+|  M.U.L.E.           1983  ★★★★★★★★★★   |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|row= makes the line, so it adapts to th…|
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 4 Tags, 80 columns
++--------------------------------------------------------------------------------+
+| TagBox                                                                    4/19 |  inverse: ['TagBox                                                                    4/19']
+|                                                                                |
+|    README.TXT                                                                  |  inverse: ['README.TXT']
+|    REPORT.DAT                                                                  |
+|    ADDRESS.DAT                                                                 |
+|    CONFIG.SYS                                                                  |
+|    BACKUP.BAK                                                                  |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|  0 files selected                                                              |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|SPACE marks items, to do something with all of them                             |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 4 Tags, 40 columns
++----------------------------------------+
+| TagBox                            4/19 |  inverse: ['TagBox                            4/19']
+|                                        |
+|    README.TXT                          |  inverse: ['README.TXT']
+|    REPORT.DAT                          |
+|    ADDRESS.DAT                         |
+|    CONFIG.SYS                          |
+|    BACKUP.BAK                          |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|  0 files selected                      |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|SPACE marks items, to do something with…|
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 5 MenuStop, 80 columns
++--------------------------------------------------------------------------------+
+| Menu                                                                      5/19 |  inverse: ['Menu                                                                      5/19']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                         The first screen of most apps                          |
+|                                                                                |
+|                               C  Create file                                   |  inverse: ['C  Create file']
+|                               E  Edit file                                     |
+|                               V  Verify spelling                               |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|A letter picks, and so do the arrows and RETURN                                 |
+| F1  Help  ESC  Back  ^N  Next  RETURN  Choose  F11  Full screen                |  inverse: ['F1', 'ESC', '^N', 'RETURN', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 5 MenuStop, 40 columns
++----------------------------------------+
+| Menu                              5/19 |  inverse: ['Menu                              5/19']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|     The first screen of most apps      |
+|                                        |
+|           C  Create file               |  inverse: ['C  Create file']
+|           E  Edit file                 |
+|           V  Verify spelling           |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|A letter picks, and so do the arrows an…|
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 6 PickerStop, 80 columns
++--------------------------------------------------------------------------------+
+| Picker                                                                    6/19 |  inverse: ['Picker                                                                    6/19']
+|                                                                                |
+|  RETURN opens a picker.                                                        |
+|                                                                                |
+|  Chosen: nothing yet                                                           |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|A screen that returns what was chosen                                           |
+| F1  Help  ESC  Back  RETURN  Pick  ^N  Next  F11  Full screen                  |  inverse: ['F1', 'ESC', 'RETURN', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 6 PickerStop, 40 columns
++----------------------------------------+
+| Picker                            6/19 |  inverse: ['Picker                            6/19']
+|                                        |
+|  RETURN opens a picker.                |
+|                                        |
+|  Chosen: nothing yet                   |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|A screen that returns what was chosen   |
+| F1  Help  ESC  Back  RETURN  Pick      |  inverse: ['F1', 'ESC', 'RETURN']
++----------------------------------------+
+
+=== 7 Questions, 80 columns
++--------------------------------------------------------------------------------+
+| Questions                                                                 7/19 |  inverse: ['Questions                                                                 7/19']
+|                                                                                |
+|  A  ask for a line of text                                                     |
+|  C  confirm: yes or no                                                         |
+|  R  choose: a few answers                                                      |
+|  S  several in turn, as DOS did                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|They use this line, so you still see what they are about                        |
+| F1  Help  ESC  Back  A  Ask  C  Confirm  R  Retry  S  Sequence  ^N  Next       |  inverse: ['F1', 'ESC', 'A', 'C', 'R', 'S', '^N']
++--------------------------------------------------------------------------------+
+
+=== 7 Questions, 40 columns
++----------------------------------------+
+| Questions                         7/19 |  inverse: ['Questions                         7/19']
+|                                        |
+|  A  ask for a line of text             |
+|  C  confirm: yes or no                 |
+|  R  choose: a few answers              |
+|  S  several in turn, as DOS did        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|They use this line, so you still see wh…|
+| F1  Help  ESC  Back  A  Ask  C  Confirm|  inverse: ['F1', 'ESC', 'A', 'C']
++----------------------------------------+
+
+=== 8 Lines, 80 columns
++--------------------------------------------------------------------------------+
+| LineEdit                                                                  8/19 |  inverse: ['LineEdit                                                                  8/19']
+|                                                                                |
+|  Change me                                                                     |  inverse: ['(blank)']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|One line of text                                                                |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 8 Lines, 40 columns
++----------------------------------------+
+| LineEdit                          8/19 |  inverse: ['LineEdit                          8/19']
+|                                        |
+|  Change me                             |  inverse: ['(blank)']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|One line of text                        |
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 9 Reading, 80 columns
++--------------------------------------------------------------------------------+
+| TextView and Paragraph                                                    9/19 |  inverse: ['TextView and Paragraph                                                    9/19']
+|                                                                                |
+|               A heading                                                        |  bold: ['A', 'heading']
+|                                                                                |
+|               The document filled the screen, because there was                |
+|               no room for more. The document filled the screen,                |
+|               because there was no room for more. The document                 |
+|               filled the screen, because there was no room for                 |
+|               more.                                                            |
+|                                                                                |
+|               •  The document filled the screen, because there                 |
+|                  was no room for more. The document filled the                 |
+|                  screen, because there was no room for more.                   |
+|               •  The document filled the screen, because there                 |
+|                  was no room for more. The document filled the                 |
+|                  screen, because there was no room for more.                   |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|Wrapped text with styles, hanging indents and a comfortable width               |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 9 Reading, 40 columns
++----------------------------------------+
+| TextView and Paragraph            9/19 |  inverse: ['TextView and Paragraph            9/19']
+|                                        |
+|  A heading                             |  bold: ['A', 'heading']
+|                                        |
+|  The document filled the screen,       |
+|  because there was no room for more.   |
+|  The document filled the screen,       |
+|  because there was no room for more.   |
+|  The document filled the screen,       |
+|  because there was no room for more.   |
+|                                        |
+|  •  The document filled the screen,    |
+|     because there was no room for      |
+|     more. The document filled the      |
+|     screen, because there was no room  |
+|     for more.                          |
+|  •  The document filled the screen,    |
+|     because there was no room for      |
+|     more. The document filled the      |
+|     screen, because there was no room  |
+|     for more.                          |
+|                                        |
+|Wrapped text with styles, hanging inden…|
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 10 Rows, 80 columns
++--------------------------------------------------------------------------------+
+| lay_out and Row                                                          10/19 |  inverse: ['lay_out and Row                                                          10/19']
+|                                                                                |
+|  Newspaper columns were the pride of                                           |
+|  every word processor. Newspaper                                               |
+|  columns were the pride of every word                                          |
+|  processor. Newspaper columns were the                                         |
+|  pride of every word processor.                                                |
+|  Newspaper columns were the pride of                                           |
+|  every word processor. Newspaper                                               |
+|  columns were the pride of every word                                          |
+|  processor. Newspaper columns were the                                         |
+|  pride of every word processor.                                                |
+|  Newspaper columns were the pride of                                           |
+|  every word processor. Newspaper                                               |
+|  columns were the pride of every word                                          |
+|  processor. Newspaper columns were the                                         |
+|  pride of every word processor.                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|For screens that arrange long text themselves: here, two columns                |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 10 Rows, 40 columns
++----------------------------------------+
+| lay_out and Row                  10/19 |  inverse: ['lay_out and Row                  10/19']
+|                                        |
+|  Newspaper columns  processor.         |
+|  were the pride of  Newspaper columns  |
+|  every word         were the pride of  |
+|  processor.         every word         |
+|  Newspaper columns  processor.         |
+|  were the pride of  Newspaper columns  |
+|  every word         were the pride of  |
+|  processor.         every word         |
+|  Newspaper columns  processor.         |
+|  were the pride of  Newspaper columns  |
+|  every word         were the pride of  |
+|  processor.         every word         |
+|  Newspaper columns  processor.         |
+|  were the pride of  Newspaper columns  |
+|  every word         were the pride of  |
+|  processor.         every word         |
+|  Newspaper columns  processor.         |
+|  were the pride of                     |
+|  every word                            |
+|                                        |
+|For screens that arrange long text them…|
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 11 Editing, 80 columns
++--------------------------------------------------------------------------------+
+| EditorScreen                                                             11/19 |  inverse: ['EditorScreen                                                             11/19']
+|Select with SHIFT. !Marks! can be drawn in inverse.                             |  inverse: ['S', '!', '!']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|Wrapping, selection, undo, find and replace come with it                        |
+| F1  Help  ESC  Back  ^N  Next  ^F  Find  ^G  Again  ^R  Replace  ^Z  Undo      |  inverse: ['F1', 'ESC', '^N', '^F', '^G', '^R', '^Z']
++--------------------------------------------------------------------------------+
+
+=== 11 Editing, 40 columns
++----------------------------------------+
+| EditorScreen                     11/19 |  inverse: ['EditorScreen                     11/19']
+|Select with SHIFT. !Marks! can be drawn |  inverse: ['S', '!', '!']
+|in inverse.                             |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|Wrapping, selection, undo, find and rep…|
+| F1  Help  ESC  Back  ^N  Next  ^F  Find|  inverse: ['F1', 'ESC', '^N', '^F']
++----------------------------------------+
+
+=== 12 Fields, 80 columns
++--------------------------------------------------------------------------------+
+| Form: the kinds of field                                                 12/19 |  inverse: ['Form: the kinds of field                                                 12/19']
+|                                                                                |
+|  Typing                                                                        |
+|      Name  Ann Tari                                                            |  inverse: ['(blank)']  underline: ['Ann', 'Tari']
+|  Quantity  3                                                                   |  underline: ['3']
+|     Price  $39.95                                                              |  underline: ['39.95']
+|   Ordered                                                                      |
+|     Phone                                                                      |
+|                                                                                |
+|  Choosing                                                                      |
+|  In stock   Yes                                                                |
+|     Media    Cassette                                                          |
+|     Notes  RETURN opens a page for these                                       |
+|                                                                                |
+|  Worked out                                                                    |
+|     Total  $119.85                                                             |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 12 Fields, 40 columns
++----------------------------------------+
+| Form: the kinds of field         12/19 |  inverse: ['Form: the kinds of field         12/19']
+|                                        |
+|  Typing                                |
+|      Name  Ann Tari                    |  inverse: ['(blank)']  underline: ['Ann', 'Tari']
+|  Quantity  3                           |  underline: ['3']
+|     Price  $39.95                      |  underline: ['39.95']
+|   Ordered                              |
+|     Phone                              |
+|                                        |
+|  Choosing                              |
+|  In stock   Yes                        |
+|     Media    Cassette                  |
+|     Notes  RETURN opens a page for …   |
+|                                        |
+|  Worked out                            |
+|     Total  $119.85                     |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 13 MaskStop, 80 columns
++--------------------------------------------------------------------------------+
+| Form drawn as a mask                                                     13/19 |  inverse: ['Form drawn as a mask                                                     13/19']
+|                                                                                |
+|             NEW CUSTOMER                                                       |
+|                                                                                |
+| Name                                                                           |  inverse: ['(blank)']
+| Street                                                                         |
+| City                    State                                                  |
+| Zip                                                                            |
+|                                                                                |
+| Terms    Cash                                                                  |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|The layout is a picture made of text. ^S checks and saves                       |
+| F1  Help  ESC  Back  ^N  Next  ^S  Save  ^V  Paste  F11  Full screen           |  inverse: ['F1', 'ESC', '^N', '^S', '^V', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 13 MaskStop, 40 columns
++----------------------------------------+
+| Form drawn as a mask             13/19 |  inverse: ['Form drawn as a mask             13/19']
+|                                        |
+|             NEW CUSTOMER               |
+|                                        |
+| Name                                   |  inverse: ['(blank)']
+| Street                                 |
+| City                    State          |
+| Zip                                    |
+|                                        |
+| Terms    Cash                          |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|The layout is a picture made of text. ^…|
+| F1  Help  ESC  Back  ^N  Next  ^S  Save|  inverse: ['F1', 'ESC', '^N', '^S']
++----------------------------------------+
+
+=== 14 Parameters, 80 columns
++--------------------------------------------------------------------------------+
+| Form with letters                                                        14/19 |  inverse: ['Form with letters                                                        14/19']
+|                                                                                |
+|   A. Baud rate   ◄ 300 ►                                                       |  inverse: ['◄ 300 ►']
+|   B. Parity        None                                                        |
+|   C. Duplex        Full                                                        |
+|   D. Echo         No                                                           |
+|   E. Line feeds   Yes                                                          |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|For settings: a letter picks and changes. F2 is made this way                   |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 14 Parameters, 40 columns
++----------------------------------------+
+| Form with letters                14/19 |  inverse: ['Form with letters                14/19']
+|                                        |
+|   A. Baud rate   ◄ 300 ►               |  inverse: ['◄ 300 ►']
+|   B. Parity        None                |
+|   C. Duplex        Full                |
+|   D. Echo         No                   |
+|   E. Line feeds   Yes                  |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|For settings: a letter picks and change…|
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 15 Table, 80 columns
++--------------------------------------------------------------------------------+
+| TableForm                                                                15/19 |  inverse: ['TableForm                                                                15/19']
+|                                                                                |
+|  DATE        FOR                AMOUNT                                         |
+|  2026-12-01  Blank disks        $24.95                                         |  inverse: ['(blank)']  underline: ['2026-12-01', 'Blank', 'disks', '24.95']
+|  2026-12-04  Joystick           $9.99                                          |  underline: ['2026-12-04', 'Joystick', '9.99']
+|  2026-12-11  ANALOG, one year   $28.00                                         |  underline: ['2026-12-11', 'ANALOG,', 'one', 'year', '28.00']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|  TOTAL                          62.94                                          |
+|TAB goes across, RETURN down; the last row makes another                        |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 15 Table, 40 columns
++----------------------------------------+
+| TableForm                        15/19 |  inverse: ['TableForm                        15/19']
+|                                        |
+|  DATE        FOR                AMOU…  |
+|  2026-12-01  Blank disks        $24.…  |  inverse: ['(blank)']  underline: ['2026-12-01', 'Blank', 'disks', '24.…']
+|  2026-12-04  Joystick           $9.99  |  underline: ['2026-12-04', 'Joystick', '9.99']
+|  2026-12-11  ANALOG, one year   $28.…  |  underline: ['2026-12-11', 'ANALOG,', 'one', 'year', '28.…']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|  TOTAL                          62.94  |
+|TAB goes across, RETURN down; the last …|
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 16 Waiting, 80 columns
++--------------------------------------------------------------------------------+
+| Work in the background                                                   16/19 |  inverse: ['Work in the background                                                   16/19']
+|                                                                                |
+|  Jobs finished: 0                                                              |
+|                                                                                |
+|  Nothing to do.                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|W starts a slow job. The screen stays alive: try F10 meanwhile                  |
+| F1  Help  ESC  Back  W  Work  F  Fail  ^N  Next  F11  Full screen              |  inverse: ['F1', 'ESC', 'W', 'F', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 16 Waiting, 40 columns
++----------------------------------------+
+| Work in the background           16/19 |  inverse: ['Work in the background           16/19']
+|                                        |
+|  Jobs finished: 0                      |
+|                                        |
+|  Nothing to do.                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|W starts a slow job. The screen stays a…|
+| F1  Help  ESC  Back  W  Work  F  Fail  |  inverse: ['F1', 'ESC', 'W', 'F']
++----------------------------------------+
+
+=== 17 Pictures, 80 columns
++--------------------------------------------------------------------------------+
+| Picture                                                                  17/19 |  inverse: ['Picture                                                                  17/19']
+|                                                                                |
+|  P shows a picture.                                                            |
+|                                                                                |
+|  Splash screens are made this way.                                             |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|160x96 fat pixels, four colors. P shows one, any key returns                    |
+| F1  Help  ESC  Back  P  Picture  ^N  Next  F11  Full screen                    |  inverse: ['F1', 'ESC', 'P', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 17 Pictures, 40 columns
++----------------------------------------+
+| Picture                          17/19 |  inverse: ['Picture                          17/19']
+|                                        |
+|  P shows a picture.                    |
+|                                        |
+|  Splash screens are made this way.     |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|160x96 fat pixels, four colors. P shows…|
+| F1  Help  ESC  Back  P  Picture        |  inverse: ['F1', 'ESC', 'P']
++----------------------------------------+
+
+=== 18 Sounds, 80 columns
++--------------------------------------------------------------------------------+
+| Sound                                                                    18/19 |  inverse: ['Sound                                                                    18/19']
+|                                                                                |
+|  1 to 8 play a scale.                                                          |
+|                                                                                |
+|  Sounds are off.                                                               |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|Only heard if sounds are on: F2, then F                                         |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 18 Sounds, 40 columns
++----------------------------------------+
+| Sound                            18/19 |  inverse: ['Sound                            18/19']
+|                                        |
+|  1 to 8 play a scale.                  |
+|                                        |
+|  Sounds are off.                       |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|Only heard if sounds are on: F2, then F |
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 19 Documents, 80 columns
++--------------------------------------------------------------------------------+
+| Markdown preview                                                         19/19 |  inverse: ['Markdown preview                                                         19/19']
+|                                                                                |
+|  Markdown                                                                      |  bold: ['Markdown']
+|                                                                                |
+|  Bold, italic and links [1].                                                   |  bold: ['Bold']  underline: ['italic']
+|                                                                                |
+|  1. Numbered                                                                   |
+|  2. Lists                                                                      |
+|                                                                                |
+|      A quote                                                                   |
+|                                                                                |
+|  Year  Machine                                                                 |  bold: ['Year', 'Machine']
+|  1979  Atari 800                                                               |
+|  1983  800XL                                                                   |
+|                                                                                |
+|  [1] https://example.com                                                       |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|preview() makes paragraphs, and html_page() a page to print                     |
+| F1  Help  ESC  Back  ^N  Next  F11  Full screen                                |  inverse: ['F1', 'ESC', '^N', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 19 Documents, 40 columns
++----------------------------------------+
+| Markdown preview                 19/19 |  inverse: ['Markdown preview                 19/19']
+|                                        |
+|  Markdown                              |  bold: ['Markdown']
+|                                        |
+|  Bold, italic and links [1].           |  bold: ['Bold']  underline: ['italic']
+|                                        |
+|  1. Numbered                           |
+|  2. Lists                              |
+|                                        |
+|      A quote                           |
+|                                        |
+|  Year  Machine                         |  bold: ['Year', 'Machine']
+|  1979  Atari 800                       |
+|  1983  800XL                           |
+|                                        |
+|  [1] https://example.com               |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|preview() makes paragraphs, and html_pa…|
+| F1  Help  ESC  Back  ^N  Next          |  inverse: ['F1', 'ESC', '^N']
++----------------------------------------+
+
+=== 20 Painting, 80 columns
+(a picture; use --png to see it)
+
+=== 20 Painting, 40 columns
+(a picture; use --png to see it)
+
+=== 21 _Help, 80 columns
++--------------------------------------------------------------------------------+
+| Help: Widget tour                                                              |  inverse: ['Help: Widget tour']
+|Every widget in the framework. N starts at the first; L lists them all.         |
+|                                                                                |
+|This screen                                                                     |
+|  RETURN     Choose                                                             |
+|                                                                                |
+|Everywhere                                                                      |
+|  F1         Help                                                               |
+|  F2         Options                                                            |
+|  ESC        Go back                                                            |
+|  F9         40 or 80 columns                                                   |
+|  F10        Change colors                                                      |
+|  F11        Full screen                                                        |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| ESC  Back                                                                      |  inverse: ['ESC']
++--------------------------------------------------------------------------------+
+
+=== 21 _Help, 40 columns
++----------------------------------------+
+| Help: Widget tour                      |  inverse: ['Help: Widget tour']
+|Every widget in the framework. N starts |
+|at the first; L lists them all.         |
+|                                        |
+|This screen                             |
+|  RETURN     Choose                     |
+|                                        |
+|Everywhere                              |
+|  F1         Help                       |
+|  F2         Options                    |
+|  ESC        Go back                    |
+|  F9         40 or 80 columns           |
+|  F10        Change colors              |
+|  F11        Full screen                |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| ESC  Back                              |  inverse: ['ESC']
++----------------------------------------+

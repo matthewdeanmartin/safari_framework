@@ -1,0 +1,111 @@
+=== 0 Specimen, 80 columns
++--------------------------------------------------------------------------------+
+| Specimen                                                                  Text |  inverse: ['Specimen                                                                  Text']
+|The quick brown fox jumps over the lazy dog. 0123456789 0O 1lI| 5S 8B           |
+|                                                                                |
+|"Curly" quotes: “Yes,” she said — ‘perhaps’ – and left…                         |
+|Accents: façade, naïve, Zürich, señor, smørrebrød, Łódź, Dvořák                 |
+|Greek: Ελληνικά    Cyrillic: Привет, мир    Money: $ £ € ¥                      |
+|Arrows: ← ↑ → ↓    Math: ± × ÷ ≤ ≥ ≠ ∞    Not in the font: 漢字                   |
+|                                                                                |
+|In 1979 a home computer showed you 24 lines of 40 characters and a cursor. There|
+|was no room for toolbars, so there were none. The document was the screen.      |
+|                                                                                |
+|if (x[i] != y{j}) { return ~a & b | c ^ d; }  # code sample                     |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  P  Page  I  Inverse  F11  Full screen                     |  inverse: ['F1', 'ESC', 'P', 'I', 'F11']
++--------------------------------------------------------------------------------+
+
+=== 0 Specimen, 40 columns
++----------------------------------------+
+| Specimen                          Text |  inverse: ['Specimen                          Text']
+|The quick brown fox jumps over the lazy |
+|dog. 0123456789 0O 1lI| 5S 8B           |
+|                                        |
+|"Curly" quotes: “Yes,” she said —       |
+|‘perhaps’ – and left…                   |
+|Accents: façade, naïve, Zürich, señor,  |
+|smørrebrød, Łódź, Dvořák                |
+|Greek: Ελληνικά    Cyrillic: Привет, мир|
+|   Money: $ £ € ¥                       |
+|Arrows: ← ↑ → ↓    Math: ± × ÷ ≤ ≥ ≠ ∞  |
+| Not in the font: 漢字                    |
+|                                        |
+|In 1979 a home computer showed you 24   |
+|lines of 40 characters and a cursor.    |
+|There was no room for toolbars, so there|
+|were none. The document was the screen. |
+|                                        |
+|if (x[i] != y{j}) { return ~a & b | c ^ |
+|d; }  # code sample                     |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  P  Page           |  inverse: ['F1', 'ESC', 'P']
++----------------------------------------+
+
+=== 1 _Help, 80 columns
++--------------------------------------------------------------------------------+
+| Help: Specimen                                                                 |  inverse: ['Help: Specimen']
+|Press F9 for the 40 column face and F10 for other colors.                       |
+|                                                                                |
+|This screen                                                                     |
+|  P          Page                                                               |
+|  I          Inverse                                                            |
+|                                                                                |
+|Everywhere                                                                      |
+|  F1         Help                                                               |
+|  F2         Options                                                            |
+|  ESC        Go back                                                            |
+|  F9         40 or 80 columns                                                   |
+|  F10        Change colors                                                      |
+|  F11        Full screen                                                        |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| ESC  Back                                                                      |  inverse: ['ESC']
++--------------------------------------------------------------------------------+
+
+=== 1 _Help, 40 columns
++----------------------------------------+
+| Help: Specimen                         |  inverse: ['Help: Specimen']
+|Press F9 for the 40 column face and F10 |
+|for other colors.                       |
+|                                        |
+|This screen                             |
+|  P          Page                       |
+|  I          Inverse                    |
+|                                        |
+|Everywhere                              |
+|  F1         Help                       |
+|  F2         Options                    |
+|  ESC        Go back                    |
+|  F9         40 or 80 columns           |
+|  F10        Change colors              |
+|  F11        Full screen                |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| ESC  Back                              |  inverse: ['ESC']
++----------------------------------------+

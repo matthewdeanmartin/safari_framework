@@ -17,6 +17,7 @@ from safari_ui import plain
         ("안녕 하세요 friend", "[Korean text] friend"),
         ("漢字とカナ", "[Japanese text]"),
         ("a\nb 🎉", "a\nb :party popper:"),
+        ("Vraiment\u202f?\u3000Oui\u2028!", "Vraiment ? Oui\n!"),
         ("", ""),
     ],
 )

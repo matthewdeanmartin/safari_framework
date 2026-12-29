@@ -368,8 +368,10 @@ class MoneyField(TextField):
 
 
 class MaskedField(TextField):
-    """Text of a fixed shape. In ``mask``, # is a digit and @ a letter; the rest is
-    filled in for you: ``(###) ###-####``."""
+    """Text of a fixed shape, such as ``(###) ###-####``.
+
+    In ``mask``, # is a digit and @ a letter. The rest is filled in for you.
+    """
 
     def __init__(self, name: str, label: str = "", *, mask: str, **how: Any) -> None:
         self.mask = mask
@@ -379,13 +381,11 @@ class MaskedField(TextField):
     def _shape(self, text: str) -> str:
         """Put the letters and digits of a text into the mask, as far as they go."""
         left = [char for char in text if char.isalnum()]
-        out = ""
+        out, waiting = "", ""  # signs wait until something follows them
         for mark in self.mask:
             if mark not in "#@":
-                if not left:
-                    break
-                out += mark
-                if left[0] == mark:
+                waiting += mark
+                if left and left[0] == mark:
                     left.pop(0)
                 continue
             while left and not (
@@ -393,9 +393,9 @@ class MaskedField(TextField):
             ):
                 left.pop(0)
             if not left:
-                break
-            out += left.pop(0)
-        return out
+                return out
+            out, waiting = out + waiting + left.pop(0), ""
+        return out + waiting
 
     def on_key(self, key: Key) -> bool:
         used = super().on_key(key)
@@ -412,8 +412,10 @@ class MaskedField(TextField):
 
 
 class ShownField(Field):
-    """An answer the user cannot change. With ``compute``, it is worked out from the
-    others: ``compute(values)``."""
+    """An answer the user cannot change.
+
+    With ``compute``, it is worked out from the others: ``compute(values)``.
+    """
 
     fixed = True
 

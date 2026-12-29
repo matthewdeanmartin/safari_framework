@@ -4,7 +4,7 @@
 
 ##@ Start here
 
-.PHONY: help install run run-writer run-memo run-file run-widgets run-reader run-fed run-specimen new-app guide test lint mypy format changelog check exe
+.PHONY: help install run run-writer run-memo run-file run-widgets run-reader run-fed run-specimen new-app guide test coverage screens monkey deep monkey-short mutants lint mypy format changelog check exe
 help: ## List the jobs (this screen)
 	@echo "Usage: make <job>"
 	@awk 'BEGIN {FS = ":.*## "} /^##@ / {printf "\n%s\n", substr($$0, 5)} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -60,8 +60,29 @@ exe: ## Build the standalone program in dist-exe/Safari, and check it
 
 ##@ Quality
 
-test: ## Run the tests
+test: ## Run the tests, with a short visit from the monkey
 	@uv run pytest -q
+
+coverage: ## Tests with coverage; fails below the floors in scripts/coverage_floor.py
+	@uv run pytest -q --ignore tests/test_monkey.py --cov --cov-report=json:build/coverage.json \
+		--cov-report=html:build/coverage
+	@uv run python scripts/coverage_floor.py build/coverage.json
+
+screens: ## Approve how all screens look now; then read the difference in git
+	@APPROVE_SCREENS=1 uv run pytest -q tests/test_screens.py tests/test_pictures.py
+	@git status --short tests/screens
+
+monkey: ## A long visit from the monkey: make monkey MONKEY_ROUNDS=100
+	@MONKEY_ROUNDS=$(or $(MONKEY_ROUNDS),40) uv run pytest -q tests/test_monkey.py
+
+deep: ## Look much longer for an input that breaks a rule
+	@HYPOTHESIS_PROFILE=deep uv run pytest -q tests/test_properties.py
+
+monkey-short:
+	@uv run pytest -q tests/test_monkey.py
+
+mutants: ## Plant bugs and see whether the tests notice (Linux; some minutes)
+	@bash scripts/mutation.sh
 
 lint: ## Ruff
 	@uv run ruff check --quiet .
@@ -77,4 +98,4 @@ format: ## Fix formatting and simple lint
 changelog: ## Check the changelog's format
 	@uv run kaclm validate >/dev/null
 
-check: test lint mypy changelog ## Everything; run before calling work done
+check: coverage monkey-short lint mypy changelog ## Everything; run before calling work done

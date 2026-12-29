@@ -33,8 +33,15 @@ def plain(text: str) -> str:
         return text
     out: list[str] = []
     for part in re.split(r"(\s+)", text):  # word by word, keeping the spaces
-        out.append(part if part.isspace() or not part else _word(part))
+        out.append(_space(part) if part.isspace() else _word(part))
     return _merge("".join(out))
+
+
+def _space(space: str) -> str:
+    """Thin, wide and unbreakable spaces become ordinary ones."""
+    for line_end in "\u2028\u2029":
+        space = space.replace(line_end, "\n")
+    return "".join(c if c == "\n" or has_glyph(c) else " " for c in space)
 
 
 def _word(word: str) -> str:

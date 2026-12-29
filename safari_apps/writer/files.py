@@ -10,7 +10,7 @@ from pathlib import Path
 
 from safari_ui import write_safely
 
-__all__ = ["Document", "Recovery", "list_documents", "load", "save"]
+__all__ = ["Document", "Recovery", "file_named", "list_documents", "load", "save"]
 
 SUFFIXES = {".txt", ".md"}
 
@@ -28,6 +28,18 @@ class Document:
     def markdown(self) -> bool:
         """Untitled documents are Markdown; other files only if named so."""
         return self.path is None or self.path.suffix.lower() == ".md"
+
+
+def file_named(typed: str, suffix: str, others: tuple[str, ...] = ()) -> Path | None:
+    """The file someone typed, with a suffix if they gave none that will do.
+
+    None if it names no file, such as "" or "." or a folder.
+    """
+    path = Path(typed.strip()).expanduser()
+    if not typed.strip() or path.name in ("", "..") or path.is_dir():
+        return None
+    fits = path.suffix.lower() in (suffix, *others) if others else bool(path.suffix)
+    return path if fits else path.with_name(path.name + suffix)
 
 
 def list_documents(folder: Path) -> list[str]:

@@ -1,0 +1,167 @@
+=== 0 MemoPad, 80 columns
++--------------------------------------------------------------------------------+
+| SAFARI COMPUTER - MEMO PAD                                               saved |  inverse: ['SAFARI COMPUTER - MEMO PAD                                               saved']
+|                                                                                |  inverse: ['(blank)']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^X  Cut  ^C  Copy  ^V  Paste  ^L  Clear  ^Z  Undo         |  inverse: ['F1', 'ESC', '^X', '^C', '^V', '^L', '^Z']
++--------------------------------------------------------------------------------+
+
+=== 0 MemoPad, 40 columns
++----------------------------------------+
+| SAFARI COMPUTER - MEMO PAD       saved |  inverse: ['SAFARI COMPUTER - MEMO PAD       saved']
+|                                        |  inverse: ['(blank)']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^X  Cut  ^C  Copy |  inverse: ['F1', 'ESC', '^X', '^C']
++----------------------------------------+
+
+=== 1 MemoPad, 80 columns
++--------------------------------------------------------------------------------+
+| SAFARI COMPUTER - MEMO PAD                                               saved |  inverse: ['SAFARI COMPUTER - MEMO PAD                                               saved']
+|  Buy joystick.                                                                 |
+|                                                                                |
+|  Call Mom. Tell her the TV is fine.                                            |
+|                                                                                |  inverse: ['(blank)']
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| F1  Help  ESC  Back  ^X  Cut  ^C  Copy  ^V  Paste  ^L  Clear  ^Z  Undo         |  inverse: ['F1', 'ESC', '^X', '^C', '^V', '^L', '^Z']
++--------------------------------------------------------------------------------+
+
+=== 1 MemoPad, 40 columns
++----------------------------------------+
+| SAFARI COMPUTER - MEMO PAD       saved |  inverse: ['SAFARI COMPUTER - MEMO PAD       saved']
+|  Buy joystick.                         |
+|                                        |
+|  Call Mom. Tell her the TV is fine.    |
+|                                        |  inverse: ['(blank)']
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| F1  Help  ESC  Back  ^X  Cut  ^C  Copy |  inverse: ['F1', 'ESC', '^X', '^C']
++----------------------------------------+
+
+=== 2 _Help, 80 columns
++--------------------------------------------------------------------------------+
+| Help: SAFARI COMPUTER - MEMO PAD                                               |  inverse: ['Help: SAFARI COMPUTER - MEMO PAD']
+|Type. There is one memo, and it is saved at every key, so you can switch off    |
+|whenever you like. Hold SHIFT and move to select.                               |
+|                                                                                |
+|This screen                                                                     |
+|  ^X         Cut                                                                |
+|  ^C         Copy                                                               |
+|  ^V         Paste                                                              |
+|  ^L         Clear                                                              |
+|  ^Z         Undo                                                               |
+|  ^A         Select all                                                         |
+|                                                                                |
+|Everywhere                                                                      |
+|  F1         Help                                                               |
+|  F2         Options                                                            |
+|  ESC        Go back                                                            |
+|  F9         40 or 80 columns                                                   |
+|  F10        Change colors                                                      |
+|  F11        Full screen                                                        |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+| ESC  Back                                                                      |  inverse: ['ESC']
++--------------------------------------------------------------------------------+
+
+=== 2 _Help, 40 columns
++----------------------------------------+
+| Help: SAFARI COMPUTER - MEMO PAD       |  inverse: ['Help: SAFARI COMPUTER - MEMO PAD']
+|Type. There is one memo, and it is saved|
+|at every key, so you can switch off     |
+|whenever you like. Hold SHIFT and move  |
+|to select.                              |
+|                                        |
+|This screen                             |
+|  ^X         Cut                        |
+|  ^C         Copy                       |
+|  ^V         Paste                      |
+|  ^L         Clear                      |
+|  ^Z         Undo                       |
+|  ^A         Select all                 |
+|                                        |
+|Everywhere                              |
+|  F1         Help                       |
+|  F2         Options                    |
+|  ESC        Go back                    |
+|  F9         40 or 80 columns           |
+|  F10        Change colors              |
+|  F11        Full screen                |
+|                                        |
+|                                        |
+| ESC  Back                              |  inverse: ['ESC']
++----------------------------------------+

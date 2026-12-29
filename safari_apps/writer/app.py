@@ -11,6 +11,7 @@ from safari_apps.writer import markdown
 from safari_apps.writer.files import (
     Document,
     Recovery,
+    file_named,
     list_documents,
     load,
     save,
@@ -94,12 +95,10 @@ class Writer(EditorScreen):
         self.ask("Save as?", self._save_as, str(self.document.path or ""))
 
     def _save_as(self, name: str) -> None:
-        if not name.strip():
-            self.say("Not saved: no file name")
+        path = file_named(name, ".md")
+        if path is None:
+            self.say("Not saved: that is not a file name")
             return
-        path = Path(name.strip()).expanduser()
-        if not path.suffix:
-            path = path.with_name(path.name + ".md")
         if path != self.document.path and path.exists():
             self.confirm(f"Replace {path.name}?", lambda: self._write(path))
         else:
@@ -152,12 +151,10 @@ class Writer(EditorScreen):
         self.ask("Export as?", self._export, str(path.with_suffix(".html")))
 
     def _export(self, name: str) -> None:
-        if not name.strip():
-            self.say("Not exported: no file name")
+        path = file_named(name, ".html", (".htm",))
+        if path is None:
+            self.say("Not exported: that is not a file name")
             return
-        path = Path(name.strip()).expanduser()
-        if path.suffix.lower() not in (".html", ".htm"):
-            path = path.with_name(path.name + ".html")
         if path.exists():
             self.confirm(f"Replace {path.name}?", partial(self._write_html, path))
         else:

@@ -1,4 +1,6 @@
+import os
 import random
+from pathlib import Path
 
 import pytest
 
@@ -214,3 +216,60 @@ def test_export_asks_before_replacing_and_offers_the_browser(tmp_path, monkeypat
     assert opened == [(tmp_path / "a.html").as_uri()]
     robot.press("ctrl+e", "enter")
     assert robot.lines[22] == "Replace a.html?"
+
+
+@pytest.mark.parametrize("name", ["", " ", ".", "..", "/", "folder"])
+def test_what_is_not_a_file_name_is_refused(tmp_path, name):
+    """Found by the monkey: "." ended the app."""
+    (tmp_path / "folder").mkdir()
+    for key, start in (("ctrl+s", "Not saved"), ("ctrl+e", "Not exported")):
+        robot = write(Robot(build()).press("c"), "words").press(key, "end")
+        robot.press(*["backspace"] * 20).type(name).press("enter")
+        assert robot.lines[22].startswith(start)
+        assert robot.lines[1] == "words"
+
+
+def test_file_names_get_the_suffix_they_need():
+    assert files.file_named("a", ".md").name == "a.md"
+    assert files.file_named("a.txt", ".md").name == "a.txt"
+    assert files.file_named("v1.2", ".html", (".htm",)).name == "v1.2.html"
+    assert files.file_named("a.HTM", ".html", (".htm",)).name == "a.HTM"
+
+
+def test_a_document_without_a_path_cannot_be_saved():
+    with pytest.raises(ValueError, match="no path"):
+        files.save(files.Document(None, "x"))
+
+
+def test_a_recovery_copy_with_odd_contents_is_refused(tmp_path):
+    copy = files.Recovery(tmp_path, "a")
+    for newline, text in (("\\r", "x"), ("\\n", 5)):
+        copy.path.write_text(
+            f'{{"path": null, "text": {text!r}, "newline": "{newline}", "bom": false}}'.replace(
+                "'", '"'
+            )
+        )
+        with pytest.raises(ValueError, match="damaged"):
+            copy.read()
+
+
+def test_recovery_remembers_the_file_and_its_ways(tmp_path):
+    path = tmp_path / "dos.md"
+    path.write_bytes(b"\xef\xbb\xbfone\r\ntwo\r\n")
+    robot = Robot(build(path)).type("x")
+    robot.app.idle()
+    after = Robot(build()).press("r", "enter")
+    assert after.lines[0].startswith(" dos.md")
+    after.press("ctrl+s")
+    assert path.read_bytes() == b"\xef\xbb\xbfxone\r\ntwo\r\n"
+
+
+def test_several_recovery_copies_newest_first(private_home):
+    for age, word in ((100, "older"), (50, "newer")):
+        copy = files.Recovery(private_home / "writer" / "recovery")
+        copy.keep(files.Document(Path(word), word))
+        then = copy.path.stat().st_mtime - age
+        os.utime(copy.path, (then, then))
+    robot = Robot(build()).press("r")
+    assert "newer" in robot.lines[1]
+    assert "older" in robot.lines[2]

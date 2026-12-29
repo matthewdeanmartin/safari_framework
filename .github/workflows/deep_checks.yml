@@ -1,0 +1,54 @@
+# What takes too long for every push: a long visit from the monkey, and mutation testing.
+name: Deep Checks
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deep-checks
+  cancel-in-progress: true
+
+jobs:
+  monkey:
+    name: Monkey
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Set up uv
+        uses: hynek/setup-cached-uv@v2.6.0
+      - name: Let the monkey type
+        run: uv run --locked make monkey MONKEY_ROUNDS=150
+      - name: Look for inputs that break a rule
+        run: uv run --locked make deep
+
+  mutants:
+    name: Mutants
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Set up uv
+        uses: hynek/setup-cached-uv@v2.6.0
+      - name: Plant bugs
+        run: make mutants
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: surviving-mutants
+          path: build/mutants.txt

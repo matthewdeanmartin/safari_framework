@@ -184,9 +184,12 @@ def sort_key(text: str) -> tuple[int, Decimal, str]:
     if not plain:
         return 2, Decimal(0), ""
     try:
-        return 0, Decimal(plain.replace(",", "").lstrip("$€£")), ""
+        number = Decimal(plain.replace(",", "").lstrip("$€£"))
     except InvalidOperation:
         return 1, Decimal(0), _fold(plain)
+    if not number.is_finite():  # Nan is somebody's grandmother, not a number
+        return 1, Decimal(0), _fold(plain)
+    return 0, number, ""
 
 
 _COMPARE = re.compile(r"(<=|>=|<|>|=|!)\s*(.*)", re.DOTALL)

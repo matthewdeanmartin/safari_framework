@@ -546,7 +546,7 @@ class Tour(Menu):
 
 
 def samples() -> list[Screen]:
-    return [make() for make in PAGES]
+    return [*(make() for make in PAGES), Painting()]
 
 
 def build(path: Path | None = None) -> App:

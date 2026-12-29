@@ -82,7 +82,9 @@ class _Html(HTMLParser):
         self._bullet = ""
         self._heading = 0
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+    def handle_starttag(  # noqa: C901 - flat: one case for each kind of tag
+        self, tag: str, attrs: list[tuple[str, str | None]]
+    ) -> None:
         if self._skip or tag in _SKIP:
             if tag not in _VOID:
                 self._skip.append(tag)
@@ -388,7 +390,10 @@ def _read_text(text: str, title: str) -> Book:
     chapter = re.compile(r"(?i)(chapter|book|part)\s+([ivxlc]+|\d+|[a-z]+)\b.{0,60}")
     chapters = [Chapter(title, [])]
     for block in re.split(r"\n[ \t]*\n", text.replace("\r\n", "\n")):
-        lines = [plain(line.expandtabs(4)) for line in block.strip("\n").split("\n")]
+        lines = [
+            plain(line.expandtabs(4)).replace("\n", " ")
+            for line in block.strip("\n").split("\n")
+        ]
         if not any(line.strip() for line in lines):
             continue
         if len(lines) == 1 and chapter.fullmatch(lines[0].strip()):
