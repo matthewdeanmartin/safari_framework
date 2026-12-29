@@ -215,6 +215,8 @@ def test_mistakes_are_found_before_it_starts(source, problem):
         ("X$ = 5", "This needs a string, not a number"),
         ('X = 1 + "A"', "A string and a number: use STR$ or VAL"),
         ('IF 1 < "A" THEN X = 1', "Only two numbers or two strings"),
+        ('IF "A" = 1 THEN X = 1', "Only two numbers or two strings"),
+        ("IF [1] < [2] THEN X = 1", "Only two numbers or two strings"),
         ("X = [1][1]", "No item 1: the list has 0 to 0"),
         ("X = [][0]", "nothing in it yet"),
         ("X = [1][-1]", "No item -1"),
@@ -228,7 +230,7 @@ def test_mistakes_are_found_before_it_starts(source, problem):
         ("X = KEYS([1])", "KEYS needs a dictionary"),
         ("X = MIN([])", "There is nothing in the list"),
         ("FOR EACH X IN 5\nNEXT", "FOR EACH needs"),
-        ("X = 1 MOD 0", "division by zero"),
+        ("X = 1 MOD 0", "Division by zero"),
         ("RETURN 5", "RETURN with a value belongs in a FUNC"),
         ("PROC A()\nA()\nENDPROC\nA()", "A calls itself too often"),
         ("PROC A()\nGOTO 100\nENDPROC\nA()\n100 END", "stay inside their function"),
@@ -334,7 +336,7 @@ TRAP 100
 BAD(0)
 100 LPRINT "TRAPPED"
 """)
-        == "11 Number too large, or division by zero\nOUTER\nFINE\nTRAPPED\n"
+        == "11 Division by zero\nOUTER\nFINE\nTRAPPED\n"
     )
 
 
@@ -470,7 +472,7 @@ def test_the_editor_opens_at_the_mistake(tmp_path):
     path.write_text("OPTION MODERN\nX = 1\nX = X / 0\n")
     robot = Robot(build(path)).play(0.5)
     assert "  ERROR-   11 AT LINE 30" in screen(robot)
-    assert "  Number too large, or division by zero" in screen(robot)
+    assert "  Division by zero" in screen(robot)
     assert robot.press("ctrl+e").lines[0].endswith("3:1")
 
 
@@ -877,3 +879,13 @@ def test_the_examples_in_the_guides_run(name, number, source):
     text = "\n".join("".join(letter(c & 127) for c in row) for row in shown)
     for promise in re.findall(r"REM PRINTS (.*)", source):
         assert promise.strip() in text.upper()
+
+
+def test_the_engine_stands_alone():
+    """Safari Writer has a copy of it, without the framework."""
+    from safari_apps.basic import app
+
+    folder = Path(app.__file__).parent
+    for path in folder.glob("*.py"):
+        if path.stem not in ("app", "demos", "television", "__main__"):
+            assert "safari_ui import" not in path.read_text(encoding="utf-8"), path.name

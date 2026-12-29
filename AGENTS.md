@@ -33,7 +33,8 @@ If an app needs something the framework lacks, do not work around it in the app.
 ## Safari BASIC
 
 Read [ops/basic.md](ops/basic.md) first. An emulated Atari decides what is right, not memory. Never commit
-other people's programs, and do not copy from the old `safari_basic`.
+other people's programs, and do not copy from the old `safari_basic` in Safari Writer's history. The engine
+imports nothing of Safari, because Safari Writer has a copy of it.
 
 ## Changing the framework
 

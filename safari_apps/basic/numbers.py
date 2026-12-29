@@ -9,7 +9,16 @@ import re
 from decimal import ROUND_DOWN, Context, Decimal
 from typing import ClassVar
 
-__all__ = ["ONE", "ZERO", "BasicError", "read_number", "show_number", "to_int", "trim"]
+__all__ = [
+    "ONE",
+    "ZERO",
+    "BasicError",
+    "MixedTypes",
+    "read_number",
+    "show_number",
+    "to_int",
+    "trim",
+]
 
 ZERO, ONE = Decimal(0), Decimal(1)
 HALF = Decimal("0.5")
@@ -52,6 +61,13 @@ class BasicError(Exception):
         self.number = number
         self.detail = detail or self.MEANINGS.get(number, "")
         super().__init__(f"ERROR {number}: {self.detail}")
+
+
+class MixedTypes(BasicError):
+    """A number where a string belongs, and the like."""
+
+    def __init__(self, detail: str) -> None:
+        super().__init__(3, detail)
 
 
 def trim(value: Decimal) -> Decimal:

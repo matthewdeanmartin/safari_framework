@@ -363,7 +363,7 @@ class Parser:
         def divide(m: Machine) -> Decimal:
             top, below = a(m), b(m)
             if not below:
-                raise BasicError(11)
+                raise BasicError(11, "Division by zero")
             return trim(top / below)
 
         return divide

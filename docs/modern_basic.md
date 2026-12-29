@@ -128,7 +128,7 @@ TRY
 CATCH
   PRINT ERR; ": "; ERR$
 ENDTRY
-REM PRINTS 11: NUMBER TOO LARGE
+REM PRINTS 11: DIVISION BY ZERO
 ```
 
 An error in a function goes to the nearest `TRY` around the call. Errors at READY come with an explanation, ^E opens

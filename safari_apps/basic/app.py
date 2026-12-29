@@ -12,7 +12,7 @@ from safari_apps.basic.language import STATEMENTS, shortest
 from safari_apps.basic.machine import Machine, MemoryDisk
 from safari_apps.basic.modern import MODERN_WORDS
 from safari_apps.basic.numbers import BasicError
-from safari_apps.basic.screen import HEIGHT, WIDTH
+from safari_apps.basic.television import HEIGHT, WIDTH, picture
 from safari_apps.basic.values import FUNCTIONS
 from safari_ui import (
     App,
@@ -102,6 +102,10 @@ _SPECIAL = {
 }
 
 
+def _shape(letter: str) -> bytes:
+    return bytes(glyph(letter, 8))
+
+
 class FolderDisk(MemoryDisk):
     """Reads from the program's own folder, but writes only to a disk of our own.
 
@@ -184,7 +188,7 @@ class Console(Screen):
 
     def picture(self) -> Canvas:
         waiting = self.machine.state in ("ready", "line")
-        canvas = self.machine.screen.picture(cursor=waiting)
+        canvas = picture(self.machine.screen, cursor=waiting)
         stopped = self._note == STOPS and self.machine.state in ("ready", "left")
         if self._note_left > 0 and not stopped:
             return _with_note(canvas, self._note)
@@ -511,7 +515,7 @@ class MainMenu(Menu):
         )
 
     def _machine(self, beside: Path | None = None) -> Machine:
-        return Machine(FolderDisk(data_folder("basic") / "disk", beside))
+        return Machine(FolderDisk(data_folder("basic") / "disk", beside), _shape)
 
     def start(self) -> None:
         self.open(Console(self._machine()))
@@ -570,7 +574,7 @@ class MainMenu(Menu):
 
 
 def samples() -> list[Screen]:
-    machine = Machine()
+    machine = Machine(shape=_shape)
     machine.load(DEMOS["hello"].read_bytes())
     machine.run_command()
     machine.run(1)

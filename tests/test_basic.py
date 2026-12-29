@@ -17,8 +17,9 @@ from safari_apps.basic.atascii import from_unicode, read_listing, to_unicode
 from safari_apps.basic.demos import DEMOS
 from safari_apps.basic.language import compile_line
 from safari_apps.basic.machine import Machine
+from safari_apps.basic.television import picture
 from safari_apps.basic.tokens import read_saved
-from safari_ui import Canvas
+from safari_ui import Canvas, glyph, inverse_of
 from safari_ui.testing import Robot
 
 HERE = Path(__file__).parent / "basic"
@@ -121,6 +122,7 @@ def test_letters_go_to_unicode_and_back():
     shown = to_unicode(every)
     assert len(set(shown)) == 255
     assert from_unicode(shown) == every
+    assert to_unicode("\xc1") == inverse_of("A")
 
 
 # -- the language ------------------------------------------------------------
@@ -253,10 +255,10 @@ def test_demos_run(name):
     robot = Robot(build()).press("d", *["down"] * at, "enter").play(3)
     robot.type("5\n").play(3, "right", "space")
     assert not robot.app.screen.machine.message
-    picture = robot.app.render().picture
-    assert isinstance(picture, Canvas)
-    assert len(picture.dots) == picture.width * picture.height
-    assert len(set(picture.dots)) > 1
+    shown = robot.app.render().picture
+    assert isinstance(shown, Canvas)
+    assert len(shown.dots) == shown.width * shown.height
+    assert len(set(shown.dots)) > 1
 
 
 def test_the_joystick_and_the_console_keys():
@@ -387,7 +389,7 @@ def test_players_touch_the_picture_and_each_other():
     machine.run_command()
     machine.run(20)
     assert not machine.message
-    dots = machine.screen.picture().dots
+    dots = picture(machine.screen).dots
     assert {8, 9} <= set(dots)  # both players are in the picture
     assert machine.memory[53252] == 1  # player 0 touches the first color
     assert machine.memory[53260] == 2  # and player 1
@@ -397,15 +399,15 @@ def test_players_touch_the_picture_and_each_other():
 
 @pytest.mark.parametrize("mode", range(16))
 def test_every_mode_can_be_seen(mode):
-    machine = Machine()
+    machine = Machine(shape=lambda letter: bytes(glyph(letter, 8)))
     machine.graphics(mode)
     machine.screen.color = 65 if mode in (0, 1, 2, 12, 13) else 1
     machine.screen.plot(3, 3)
-    before = machine.screen.picture().dots
+    before = picture(machine.screen).dots
     assert len(before) == 352 * 240
     assert len(set(before)) > 1
     machine.memory[559] = 0  # the screen switched off
-    assert set(machine.screen.picture().dots) == {0}
+    assert set(picture(machine.screen).dots) == {0}
 
 
 def test_turbo_is_faster():

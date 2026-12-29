@@ -19,7 +19,8 @@
 |---|---|
 | `language.py`, `statements.py` | from a line of text to functions that do it |
 | `machine.py` | memory, variables, channels, the clock; runs without ever waiting |
-| `screen.py` | the screen in memory, and what the graphics chips made of it |
+| `screen.py` | the screen in memory |
+| `television.py` | what the graphics chips made of it |
 | `cpu.py` | the 6502, for `USR` and routines that run 60 times a second |
 | `modern.py`, `values.py` | what `OPTION MODERN` adds to the language; lists, dictionaries, scopes |
 | `blocks.py` | which ENDIF belongs to which IF; finds mistakes before the program starts |
@@ -28,8 +29,16 @@
 | `tokens.py` | reading files made with SAVE |
 | `numbers.py`, `atascii.py` | ten decimal digits; the Atari's letters |
 
-It was written from the language's rules and the judge's answers. It has nothing of the older
-`safari_basic` in Safari Writer, part of which goes back to a GPL program.
+It was written from the language's rules and the judge's answers. It has nothing of the interpreter that
+Safari Writer had until 2026-12-29, part of which went back to a GPL program. Do not copy from that one's history.
+
+## Safari Writer uses it too
+
+All but `app.py`, `demos.py` and `television.py` is the engine: plain Python that imports nothing of
+Safari. Keep it so. Safari Writer has a copy in `safari_basic/engine/`, made by its
+`scripts/sync_safari_basic.py`; run that after a change here, and then its tests. A host can add words
+(subclass `ModernParser`, set `Machine.parser`), switch the modern part on for good (`always_modern`),
+and override `write`, `open`, `report` and `refuse`.
 
 ## The judge
 

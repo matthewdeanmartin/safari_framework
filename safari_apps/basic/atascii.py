@@ -6,8 +6,6 @@ up are the inverse ones. Here they become Unicode and back.
 
 from __future__ import annotations
 
-from safari_ui import inverse_of
-
 __all__ = [
     "EOL",
     "from_unicode",
@@ -18,6 +16,14 @@ __all__ = [
 ]
 
 EOL = "\x9b"
+# Inverse letters are characters of their own, the same ones as in safari_ui's font.
+_INVERSE = 0xF0000
+
+
+def _inverse(char: str) -> str:
+    return chr(ord(char) + _INVERSE)
+
+
 _GRAPHICS = "♥├🮇┘┤┐╱╲◢▗◣▝▘🮂▂▖♣┌─┼●▄▎┬┴▌└␛↑↓←→"
 _OTHERS = {96: "♦", 123: "♠", 125: "↰", 126: "◀", 127: "▶"}
 
@@ -31,9 +37,9 @@ def unicode_of(code: int) -> str:
 
 
 _FROM = {unicode_of(code): chr(code) for code in range(128)}
-_FROM |= {inverse_of(unicode_of(code)): chr(code + 128) for code in range(128)}
+_FROM |= {_inverse(unicode_of(code)): chr(code + 128) for code in range(128)}
 _SHOWN = [unicode_of(code) for code in range(128)]
-_SHOWN += [inverse_of(shape) for shape in _SHOWN]
+_SHOWN += [_inverse(shape) for shape in _SHOWN]
 _FROM |= {"“": '"', "”": '"', "‘": "'", "’": "'", "\t": " "}
 
 

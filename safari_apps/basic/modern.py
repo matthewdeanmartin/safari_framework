@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from safari_apps.basic.blocks import Outline
 from safari_apps.basic.language import (
@@ -36,6 +36,7 @@ from safari_apps.basic.numbers import (
     ONE,
     ZERO,
     BasicError,
+    MixedTypes,
     read_number,
     show_number,
     to_int,
@@ -61,7 +62,7 @@ from safari_apps.basic.values import (
 if TYPE_CHECKING:
     from safari_apps.basic.machine import Machine
 
-__all__ = ["MODERN_WORDS", "compile_modern"]
+__all__ = ["MODERN_WORDS", "ModernParser", "Reader", "compile_modern"]
 
 Any_ = Callable[["Machine"], Value]
 Put = Callable[["Machine", Value], None]
@@ -78,14 +79,23 @@ _WHOLE = {"NOT", "EACH", "ELSE", "IF", "MODERN"}
 _BUILT_IN |= {"ADR", "USR", "STR$", "CHR$"}
 
 
-def compile_modern(number: int, text: str, names: Outline) -> Line:
+def compile_modern(
+    number: int, text: str, names: Outline, parser: type[ModernParser] | None = None
+) -> Line:
     if number in names.inside:  # assembler, which is read as a whole
         return Line(number, text, [], full=text)
-    return read_line(number, ModernParser(text, names))
+    return read_line(number, (parser or ModernParser)(text, names))
 
 
 class ModernParser(Parser):
-    """Knows what a value is only when it runs, so a list can hold anything."""
+    """Knows what a value is only when it runs, so a list can hold anything.
+
+    A program that has BASIC inside can add words of its own: subclass this, give it other
+    ``words`` and ``functions``, and set ``Machine.parser``.
+    """
+
+    words: ClassVar[dict[str, Reader]] = {}
+    functions: ClassVar[dict[str, tuple[int, int, Callable[..., Value]]]] = FUNCTIONS
 
     def __init__(self, text: str, names: Outline) -> None:
         super().__init__(text)
@@ -202,10 +212,14 @@ class ModernParser(Parser):
 
         def compare(m: Machine) -> Decimal:
             left, right = a(m), b(m)
-            if sign not in ("=", "<>") and (
-                type(left) is not type(right) or not isinstance(left, (Decimal, str))
+            simple = isinstance(left, (Decimal, str))
+            if type(left) is not type(right) and (
+                sign not in ("=", "<>")
+                or (simple and isinstance(right, (Decimal, str)))
             ):
-                raise BasicError(3, "Only two numbers or two strings can be compared")
+                raise MixedTypes("Only two numbers or two strings can be compared")
+            if not simple and sign not in ("=", "<>"):
+                raise MixedTypes("Only two numbers or two strings can be compared")
             return ONE if test(left, right) else ZERO
 
         return compare
@@ -220,7 +234,7 @@ class ModernParser(Parser):
                 m.clock += (len(left) + len(right)) * 1e-5
                 return left + right
             if isinstance(left, str) != isinstance(right, str):
-                raise BasicError(3, "A string and a number: use STR$ or VAL")
+                raise MixedTypes("A string and a number: use STR$ or VAL")
             one, other = as_number(left), as_number(right)
             return trim(one + other if sign == "+" else one - other)
 
@@ -338,8 +352,8 @@ class ModernParser(Parser):
     def _with_brackets(self, name: str, start: int) -> Any_:
         if name in self.names.routines:
             return self._call(name, wants_value=True)
-        if name in FUNCTIONS:
-            least, most, act = FUNCTIONS[name]
+        if name in self.functions:
+            least, most, act = self.functions[name]
             values = self._values()
             if not least <= len(values) <= most:
                 raise self.fail()
@@ -397,7 +411,7 @@ class ModernParser(Parser):
         word, after = self._look()
         furthest = start
         ways: list[Callable[[], list[Statement]]] = []
-        if word in MODERN_WORDS or word in _CLASSIC:
+        if word in self.words or word in _CLASSIC:
             ways.append(lambda: self._keyword_statement(word))
         if after == "(" and word in self.names.routines:
             ways.insert(0, lambda: self._call_statement(word))
@@ -436,14 +450,14 @@ class ModernParser(Parser):
         self.name()
         if word == "END" and not self.done():  # END IF is ENDIF
             word += self.name()
-            if word not in MODERN_WORDS:
+            if word not in self.words:
                 raise self.fail()
         return self._known(word)
 
     def _known(self, word: str) -> list[Statement]:
         if word == "IF":
             return self._if()
-        if reader := MODERN_WORDS.get(word):
+        if reader := self.words.get(word):
             made = reader(self)
             for statement in made:
                 statement.cost += self.cost
@@ -515,7 +529,7 @@ class ModernParser(Parser):
 
             def put(m: Machine, value: Value) -> None:
                 if isinstance(value, str):
-                    raise BasicError(3, f"{name} cannot hold a string, but {name}$ can")
+                    raise MixedTypes(f"{name} cannot hold a string, but {name}$ can")
                 m.numbers[name] = value
 
             return put
@@ -602,7 +616,7 @@ def _multiplied(a: Any_, b: Any_, sign: str) -> Number:
         if sign == "*":
             return trim(left * right)
         if not right:
-            raise BasicError(11)
+            raise BasicError(11, "Division by zero")
         if sign == "/":
             return trim(left / right)
         whole = Decimal(math.floor(left / right))
@@ -748,7 +762,7 @@ def _next(p: ModernParser) -> list[Statement]:
 def _routine(kind: str) -> Reader:
     def read(p: ModernParser) -> list[Statement]:
         name = p.name()
-        if name in _BUILT_IN or name in MODERN_WORDS or name in _CLASSIC:
+        if name in _BUILT_IN or name in p.words or name in _CLASSIC:
             raise p.fail()
         if kind == "PROC" and name.endswith("$"):
             raise p.fail()
@@ -870,3 +884,4 @@ MODERN_WORDS: dict[str, Reader] = {
     "SORT": _changing("SORT", sort_list, 0),
     "PAUSE": _pause,
 }
+ModernParser.words = MODERN_WORDS

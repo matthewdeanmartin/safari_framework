@@ -35,13 +35,13 @@ from safari_apps.basic.language import (
     Text,
     compile_line,
 )
-from safari_apps.basic.modern import compile_modern
-from safari_apps.basic.numbers import ZERO, BasicError, to_int, trim
+from safari_apps.basic.modern import ModernParser, compile_modern
+from safari_apps.basic.numbers import ZERO, BasicError, MixedTypes, to_int, trim
 from safari_apps.basic.screen import Screen
 from safari_apps.basic.tokens import is_saved, read_saved
 from safari_apps.basic.values import FreeText, Scope, as_number, as_text
 
-__all__ = ["Disk", "Machine", "MemoryDisk"]
+__all__ = ["Disk", "Machine", "MemoryDisk", "number_lines"]
 
 VARIABLES, TOP = 0x2000, 0x8000  # where strings live
 JIFFY = 1 / 60
@@ -197,8 +197,13 @@ class Machine:
     """One Atari, with BASIC."""
 
     angle: float
+    parser: type[ModernParser] = ModernParser
+    always_modern = False
+    """Whether programs need no OPTION MODERN. For hosts that never knew the old rules."""
 
-    def __init__(self, disk: Disk | None = None) -> None:
+    def __init__(
+        self, disk: Disk | None = None, shape: Callable[[str], bytes] | None = None
+    ) -> None:
         self.memory = bytearray(65536)
         self.disk = disk or MemoryDisk()
         self.printed: list[str] = []
@@ -242,11 +247,13 @@ class Machine:
         self.error: BasicError | None = None
         self.stopped_line = 0
         """Where the last error was, for the editor."""
+        self.watch: Callable[[int], None] | None = None
+        """Called before each statement, for a trace or a time limit."""
         self._pause: float | None = None
         self._direct_depth = 0
         self.message = ""
         self.running_program = False
-        self.screen = Screen(self.memory)
+        self.screen = Screen(self.memory, shape)
         self._constants_at = 0
         self.clear_variables()
         self.channels: dict[int, Channel] = {0: Channel("E")}
@@ -402,11 +409,11 @@ class Machine:
     def put_constant(self, words: str) -> int:
         """A place in memory for a string constant whose address was asked for."""
         at = self._reserve(max(len(words), 1))
-        self.memory[at : at + len(words)] = words.encode("latin-1")
+        self.memory[at : at + len(words)] = words.encode("latin-1", "replace")
         return at
 
     def holds(self, at: int, words: str) -> bool:
-        data = words.encode("latin-1")
+        data = words.encode("latin-1", "replace")
         return at < self._next_free and self.memory[at : at + len(data)] == data
 
     # -- variables -------------------------------------------------------
@@ -490,7 +497,7 @@ class Machine:
         if name.endswith("$"):
             return as_text(value)
         if isinstance(value, str):
-            raise BasicError(3, f"{name} cannot hold a string, but {name}$ can")
+            raise MixedTypes(f"{name} cannot hold a string, but {name}$ can")
         return value
 
     def put_words(self, put: Callable[[Machine, Any], None], words: str) -> None:
@@ -616,7 +623,8 @@ class Machine:
             return
         texts = [(number, self.lines[number].text) for number in sorted(self.lines)]
         first = next((text for _, text in texts if text.strip(" ")), "")
-        found = outline(texts) if is_modern(first) else NOTHING
+        modern = self.always_modern or is_modern(first)
+        found = outline(texts) if modern else NOTHING
         if found != self.outline:  # it may change how every line is read
             self.outline = found
             for number, text in texts:
@@ -639,7 +647,7 @@ class Machine:
 
     def _keep(self, number: int, text: str, numbered: bool = True) -> Line:
         if self.outline.modern:
-            line = compile_modern(number, text, self.outline)
+            line = compile_modern(number, text, self.outline, self.parser)
         else:
             line = compile_line(number, text)
         line.numbered = numbered
@@ -745,6 +753,8 @@ class Machine:
         while self.state == "run" and self.clock < until:
             at = self.pc
             statement = self.code[at]
+            if self.watch:
+                self.watch(at)
             self.pc = at + 1
             self.clock += statement.cost / 1000
             if (frame := int(self.clock * 60)) != self._frame:
@@ -781,11 +791,15 @@ class Machine:
                 self._pop_frame()
             self.pc = self.starts[trap]
             return
-        where = f" AT LINE {line}" if line < 32768 else ""
         self._note_stop()
         self._halt()
+        self.report(error, line if line < 32768 else 0)
+
+    def report(self, error: BasicError, line: int) -> None:
+        """Say what went wrong, and in which line. 0 is one that was typed at READY."""
+        where = f" AT LINE {line}" if line else ""
+        self.stopped_line = line
         self._say(f"ERROR-   {error.number}{where}")
-        self.stopped_line = line if line < 32768 else 0
         if self.outline.modern:
             self._say(error.detail)
         self.message = f"{error.detail} (error {error.number}{where.lower()})"
@@ -884,10 +898,7 @@ class Machine:
     def explain(self, trouble: Trouble) -> None:
         """Why the program does not start."""
         self._halt()
-        self._say(f"ERROR-   17 AT LINE {trouble.line}")
-        self._say(trouble.detail)
-        self.stopped_line = trouble.line
-        self.message = f"{trouble.detail} (error 17 at line {trouble.line})"
+        self.report(BasicError(17, trouble.detail), trouble.line)
 
     def leave(self) -> None:
         self._halt()
@@ -906,11 +917,11 @@ class Machine:
             return
         self.link()
         if self.outline.modern:
-            line = compile_modern(32769, text, self.outline)
+            line = compile_modern(32769, text, self.outline, self.parser)
         else:
             line = compile_line(32769, text)
         if line.wrong:
-            self._say(f"ERROR-   {text}")
+            self.refuse(text, line.statements[0].label)
             return
         # It goes after the end of the program, and has an end of its own.
         after = self.starts[32768] + 1
@@ -921,11 +932,15 @@ class Machine:
         if self.outline.modern:
             found = resolve(self.code, self.owners, after, self.structure.functions)
             if found.trouble:
-                self._say(f"ERROR-   {found.trouble[0].detail}")
+                self.refuse(found.trouble[0].detail, found.trouble[0].detail)
                 return
         self._direct_depth = len(self.frames)
         self.running_program = False
         self.state = "run"
+
+    def refuse(self, shown: str, detail: str) -> None:
+        """A line typed at READY that makes no sense. ``detail`` says why."""
+        self._say(f"ERROR-   {shown}")
 
     # -- the program -----------------------------------------------------
 
@@ -977,7 +992,7 @@ class Machine:
         """A whole program, in place of the old one."""
         first = next((line for line in lines if line.strip(" ")), "")
         modern = is_modern(_NUMBERED.sub(r"\2", first))
-        found = _numbered(lines) if modern else []  # may fail: the old one stays
+        found = number_lines(lines) if modern else []  # may fail: the old one stays
         self.lines.clear()
         self.outline = NOTHING
         if modern:
@@ -1299,7 +1314,7 @@ class Machine:
         self.voices[voice] = (pitch, shape, volume)
 
 
-def _numbered(lines: Sequence[str]) -> list[tuple[int, str, bool]]:
+def number_lines(lines: Sequence[str]) -> list[tuple[int, str, bool]]:
     """Give the lines of a modern program that have no number one.
 
     10, 20, 30, or closer together where there is less room before the next number.

@@ -164,7 +164,7 @@ How it works and how it is judged: [ops/basic.md](../ops/basic.md).
   and functions with their own variables, lists, dictionaries, TRY.
 - [x] Assembler inside a program, and [a guide to the 6502](../docs/understanding_6502.md).
 - [ ] Watching the 6502 work: registers and memory, one instruction at a time.
-- [ ] Replace the interpreter in Safari Writer, part of which goes back to a GPL program.
+- [x] Replace the interpreter in Safari Writer, part of which went back to a GPL program.
 - [ ] Turbo-BASIC XL. Color changes in the middle of the picture.
 
 ### Safari Slides

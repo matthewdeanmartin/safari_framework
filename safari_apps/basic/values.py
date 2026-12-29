@@ -10,6 +10,7 @@ from safari_apps.basic.numbers import (
     ONE,
     ZERO,
     BasicError,
+    MixedTypes,
     show_number,
     to_int,
 )
@@ -51,13 +52,13 @@ def _kind(value: Value) -> str:
 def as_number(value: Value) -> Decimal:
     if isinstance(value, Decimal):
         return value
-    raise BasicError(3, f"This needs a number, not {_kind(value)}")
+    raise MixedTypes(f"This needs a number, not {_kind(value)}")
 
 
 def as_text(value: Value) -> str:
     if isinstance(value, str):
         return value
-    raise BasicError(3, f"This needs a string, not {_kind(value)}")
+    raise MixedTypes(f"This needs a string, not {_kind(value)}")
 
 
 def truth(value: Value) -> bool:
@@ -67,13 +68,13 @@ def truth(value: Value) -> bool:
 def as_list(value: Value) -> list[Value]:
     if isinstance(value, list):
         return value
-    raise BasicError(3, f"This needs a list, not {_kind(value)}. Begin with A = []")
+    raise MixedTypes(f"This needs a list, not {_kind(value)}. Begin with A = []")
 
 
 def as_items(value: Value) -> list[Value]:
     """What FOR EACH goes through."""
     if isinstance(value, Decimal):
-        raise BasicError(3, "FOR EACH needs a list, a dictionary or a string")
+        raise MixedTypes("FOR EACH needs a list, a dictionary or a string")
     return list(value)
 
 
@@ -109,7 +110,7 @@ def _place(items: list[Value], at: Value, extra: int = 0) -> int:
 def _key(value: Value) -> Decimal | str:
     if isinstance(value, (Decimal, str)):
         return value
-    raise BasicError(3, f"A key is a string or a number, not {_kind(value)}")
+    raise MixedTypes(f"A key is a string or a number, not {_kind(value)}")
 
 
 def get_item(holder: Value, at: Value) -> Value:
@@ -120,8 +121,8 @@ def get_item(holder: Value, at: Value) -> Value:
             raise BasicError(9, f"There is no {show_value(at, 1)} in the dictionary")
         return holder[at]
     if isinstance(holder, str):
-        raise BasicError(3, "Letters of a string are A$(1,1), counted from 1")
-    raise BasicError(3, "[ ] needs a list or a dictionary, and this is a number")
+        raise MixedTypes("Letters of a string are A$(1,1), counted from 1")
+    raise MixedTypes("[ ] needs a list or a dictionary, and this is a number")
 
 
 def put_item(holder: Value, at: Value, value: Value) -> None:
@@ -132,9 +133,7 @@ def put_item(holder: Value, at: Value, value: Value) -> None:
             raise BasicError(2)
         holder[_key(at)] = value
     else:
-        raise BasicError(
-            3, "[ ] needs a list or a dictionary. Begin with A = [] or [:]"
-        )
+        raise MixedTypes("[ ] needs a list or a dictionary. Begin with A = [] or [:]")
 
 
 def add_item(holder: Value, value: Value, at: Value | None = None) -> None:
@@ -199,7 +198,7 @@ def _has(holder: Value, what: Value) -> Decimal:
 
 def _keys(holder: Value) -> list[Value]:
     if not isinstance(holder, dict):
-        raise BasicError(3, f"KEYS needs a dictionary, not {_kind(holder)}")
+        raise MixedTypes(f"KEYS needs a dictionary, not {_kind(holder)}")
     return list(holder)
 
 
