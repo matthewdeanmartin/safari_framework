@@ -264,9 +264,10 @@ class SaveAs(_Folders):
 
 def _other_drives(here: Path) -> list[Path]:
     """On Windows, there is something beside the top folder."""
-    if sys.platform != "win32":
+    if sys.platform == "win32":
+        return [drive for name in os.listdrives() if (drive := Path(name)) != here]
+    else:  # not a plain return: mypy calls that unreachable on one platform or the other
         return []
-    return [drive for name in os.listdrives() if (drive := Path(name)) != here]
 
 
 class EditorScreen(Screen):
