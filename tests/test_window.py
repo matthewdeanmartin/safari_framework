@@ -237,6 +237,8 @@ def test_attract_mode_comes_and_goes(monkeypatch):
     dimmed = paper()
     assert dimmed != usual
     assert max(dimmed) <= 128
+    # From here on only the key may change the colors, however slow this computer is.
+    monkeypatch.setattr(window, "ATTRACT_AFTER", 1000)
     pygame.event.post(pygame.Event(pygame.KEYDOWN, key=pygame.K_LEFT, mod=0))
     session.step()
     assert paper() == usual

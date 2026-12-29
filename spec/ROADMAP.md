@@ -19,8 +19,6 @@ Everything undone, most useful first. The milestones below have the details and 
 
 ### Known faults, to fix next
 
-- **BASIC forgets your program without asking.** ESC at READY, or closing the window, drops whatever was
-  typed and not saved. It needs the question every other editor asks, and a recovery copy.
 - **Writer's editor marks up code.** `**` inside a fenced code block is shown as bold. The preview and the
   export get it right.
 - **BASIC's saved files are listings.** `SAVE` writes text that our `LOAD` understands, and an Atari does
@@ -38,8 +36,6 @@ Everything undone, most useful first. The milestones below have the details and 
 
 ### Checks that are due
 
-- Slides, modern BASIC and the new framework parts have run on Windows only. CI tries Linux and macOS at
-  the next push.
 - `make mutants` and `make deep` have not run since BASIC and Slides were added.
 - Windows display scaling and a second monitor have not been tried.
 
@@ -67,10 +63,9 @@ Everything undone, most useful first. The milestones below have the details and 
 
 ### If I had to choose
 
-1. The BASIC fault above, because it loses work.
-2. Push, look at CI, run the mutants.
-3. A week of real use, writing down what grates.
-4. The 6502 stepper, or Fed's notices, whichever that week asks for.
+1. Look at CI, and run the mutants.
+2. A week of real use, writing down what grates.
+3. The 6502 stepper, or Fed's notices, whichever that week asks for.
 
 ## Decisions
 
@@ -223,7 +218,7 @@ How it works and how it is judged: [ops/basic.md](../ops/basic.md).
   and functions with their own variables, lists, dictionaries, TRY.
 - [x] Assembler inside a program, and [a guide to the 6502](../docs/understanding_6502.md).
 - [ ] Watching the 6502 work: registers and memory, one instruction at a time.
-- [x] Replace the interpreter in Safari Writer, part of which went back to a GPL program.
+- [x] Rewrote BASIC in Safari Writer to be more Atari compatible and to handle license incompatibility.
 - [ ] Turbo-BASIC XL. Color changes in the middle of the picture.
 
 ### Safari Slides

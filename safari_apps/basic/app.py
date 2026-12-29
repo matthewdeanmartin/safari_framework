@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from safari_apps.basic.atascii import EOL, from_unicode, to_unicode
 from safari_apps.basic.blocks import is_modern
@@ -17,17 +19,21 @@ from safari_apps.basic.values import FUNCTIONS
 from safari_ui import (
     App,
     AppInfo,
+    Area,
     Canvas,
     Choice,
     EditorScreen,
     FilePicker,
     Key,
     Menu,
+    Picker,
     Reader,
+    Recovery,
     SaveAs,
     Screen,
     command,
     data_folder,
+    elide,
     glyph,
     run,
     write_safely,
@@ -156,6 +162,10 @@ class FolderDisk(MemoryDisk):
         return sorted(found)
 
 
+def recovery_folder() -> Path:
+    return data_folder("basic") / "recovery"
+
+
 STOPS = "ESC STOPS THE PROGRAM"
 
 
@@ -169,11 +179,20 @@ class Console(Screen):
         'program, or without one to do it now: RUN, LIST, NEW, SAVE "D:NAME", LOAD '
         '"D:NAME". ESC or ^C stops a program, and at READY ESC leaves. The arrow keys are the '
         "joystick, and SPACE or CTRL is its button. F2, then F, turns sounds on. What a "
-        "program writes to disk goes to a folder of its own, never over your files."
+        "program writes to disk goes to a folder of its own, never over your files. ^S "
+        "saves the program itself, wherever you like."
     )
 
-    def __init__(self, machine: Machine, source: Path | None = None) -> None:
+    def __init__(
+        self,
+        machine: Machine,
+        source: Path | None = None,
+        recovery: Recovery | None = None,
+    ) -> None:
         self.machine = machine
+        self.recovery = recovery or Recovery(recovery_folder())
+        self.listing: Listing | None = None
+        """The editor, once it was opened."""
         self.source = source
         """Where the program came from, to save it again from the editor."""
         self.name = source.name if source else "program.lst"
@@ -218,7 +237,11 @@ class Console(Screen):
         machine.run(seconds * (8 if machine.fast else 1))
         self._sound()
         if machine.state == "left":
-            self.close()
+            machine.state = "ready"
+            if self.unsaved():
+                self.confirm("Lose unsaved changes?", self.close)
+            else:
+                self.close()
 
     def _sound(self) -> None:
         for voice, (pitch, shape, volume) in enumerate(self.machine.voices):
@@ -226,16 +249,19 @@ class Console(Screen):
             hertz = 31960 / (pitch + 1) if clear else 6000 / (pitch / 8 + 1)
             self.app.tone(voice, hertz, volume / 30 if shape & 1 == 0 else 0, not clear)
 
-    def closed(self) -> None:
+    def _silence(self) -> None:
         for voice in range(4):
             self.app.tone(voice, 0, 0)
 
+    def draw(self, area: Area) -> None:
+        """Only seen under a question: the program that it is about."""
+        lines = to_unicode(EOL.join(self.machine.listing(bare=False))).split("\n")
+        for y, line in enumerate(lines[: area.height]):
+            area.text(0, y, elide(line, area.width))
+
     def on_key(self, key: Key) -> None:
-        if key.name in (
-            "ctrl+c",
-            "pause",
-            "ctrl+pause",
-        ):  # what people try, and it is what they mean
+        # What people try, and it is what they mean.
+        if key.name in ("ctrl+c", "pause", "ctrl+pause"):
             self.machine.break_key()
             return
         if self.machine.state == "run" and self.machine.running_program:
@@ -252,11 +278,67 @@ class Console(Screen):
                 code, _SCAN.get(low, 33) + (64 if low != key.text else 0)
             )
 
-    def unsaved(self) -> bool:
-        return False
+    # -- keeping the program ---------------------------------------------
 
-    def ready(self) -> bool:
-        return self.machine.state == "ready"
+    def _program(self) -> list[str]:
+        """The program as it is now, also while it is being edited."""
+        listing = self.listing
+        if listing and listing in self.app.screens and listing.editor.modified:
+            return [from_unicode(line) for line in listing.editor.lines]
+        return self.machine.listing()
+
+    def unsaved(self) -> bool:
+        return self._program() != self.machine.saved
+
+    def idle(self) -> None:
+        if not self.unsaved():
+            return
+        path = self.source
+        content = {
+            "path": str(path.absolute()) if path else None,
+            "name": self.name,
+            "text": to_unicode(EOL.join(self._program())),
+        }
+        try:
+            self.recovery.keep(content)
+        except OSError as error:
+            self.note(f"NO RECOVERY COPY: {error.strerror}")
+
+    def closed(self) -> None:
+        """Saved or given up: either way the recovery copy has done its job."""
+        self._silence()
+        self._discard()
+
+    def _discard(self) -> None:
+        try:
+            self.recovery.discard()
+        except OSError as error:
+            self.note(f"RECOVERY COPY REMAINS: {error.strerror}")
+
+    @command("ctrl+s", "Save")
+    def save(self) -> None:
+        self._silence()  # a running program waits meanwhile
+        self.ask_where(self, lambda path: self.note(self.write(path)))
+
+    def ask_where(self, screen: Screen, then: Callable[[Path], None]) -> None:
+        old = self.source
+        name = old.with_suffix(".lst") if old else self.name
+        screen.open(SaveAs(name, ".lst", own=old), then)
+
+    def write(self, path: Path) -> str:
+        """In the Atari's own letters, so that a real one can ENTER it."""
+        lines = self.machine.listing()
+        data = "".join(line + EOL for line in lines).encode("latin-1", "replace")
+        try:
+            write_safely(path, data)
+        except OSError as error:
+            return f"Not saved: {error.strerror}"
+        self.source, self.name = path, path.name
+        self.machine.saved = lines
+        self._discard()
+        return f"Saved {path.name}"
+
+    # -- keys ------------------------------------------------------------
 
     def back(self) -> bool:
         """ESC is the BREAK key while a program runs."""
@@ -291,8 +373,9 @@ class Console(Screen):
     @command("ctrl+e", "Edit listing")
     def edit(self) -> None:
         self.machine.break_key()
-        self.closed()
-        self.open(Listing(self))
+        self._silence()
+        self.listing = Listing(self)
+        self.open(self.listing)
 
     @command("ctrl+o", "Printer")
     def printer(self) -> None:
@@ -317,11 +400,13 @@ class Listing(EditorScreen):
         "If the first line is OPTION MODERN, lines need no numbers."
     )
 
-    def __init__(self, console: Console) -> None:
+    def __init__(self, console: Console, text: str | None = None) -> None:
+        """``text`` is what was being edited when the power went."""
         self.console = console
-        self.refused = ""
+        self.refused = self.wrong = ""
         machine = console.machine
-        super().__init__("Listing", to_unicode(EOL.join(machine.listing())))
+        super().__init__("Listing", text or to_unicode(EOL.join(machine.listing())))
+        self.editor.modified = text is not None
         if machine.stopped_line in machine.lines:
             self._go_to(machine.stopped_line)
 
@@ -333,8 +418,11 @@ class Listing(EditorScreen):
 
     def _take(self) -> str:
         """Give the program to the machine. Returns what it cannot read."""
-        if not self.editor.modified:
-            return ""
+        if self.editor.modified:
+            self.wrong = self._take_text()
+        return self.wrong
+
+    def _take_text(self) -> str:
         machine = self.console.machine
         lines = [from_unicode(line) for line in self.editor.lines]
         if not is_modern(next((line for line in lines if line.strip(" ")), "")):
@@ -355,7 +443,9 @@ class Listing(EditorScreen):
     def _take_old(self, lines: list[str]) -> str:
         machine = self.console.machine
         wrong, last = [], 0
+        saved = machine.saved
         machine.new()
+        machine.saved = saved
         for line in lines:
             words = line.strip(" ")
             if words and not words[0].isdigit():
@@ -400,21 +490,13 @@ class Listing(EditorScreen):
     def save(self) -> None:
         if self._refused():  # other mistakes can be saved
             return
-        old = self.console.source
-        name = old.with_suffix(".lst") if old else self.console.name
-        self.open(SaveAs(name, ".lst", own=old), self._write)
+        self.console.ask_where(self, self._write)
 
     def _write(self, path: Path) -> None:
-        """In the Atari's own letters, so that a real one can ENTER it."""
-        lines = self.console.machine.listing()
-        data = "".join(line + EOL for line in lines).encode("latin-1", "replace")
-        try:
-            write_safely(path, data)
-        except OSError as error:
-            self.say(f"Not saved: {error.strerror}")
-        else:
-            self.console.source = path
-            self.say(f"Saved {path.name}")
+        message = self.console.write(path)
+        if message.startswith("Saved"):
+            self.editor.modified = False
+        self.say(message)
 
 
 class Programs(FilePicker):
@@ -508,6 +590,7 @@ class MainMenu(Menu):
                 Choice("D", "Demos", self.demos),
                 Choice("P", "Programs in your folders", self.pick),
                 Choice("O", "Open by file name", self.ask_name),
+                Choice("R", "Recover unsaved work", self.recover),
                 Choice("W", "Words and abbreviations", self.words),
                 Choice("F11", "Full screen", self.full_screen),
                 Choice("Q", "Quit", self.leave),
@@ -569,8 +652,41 @@ class MainMenu(Menu):
         else:
             machine.run_command()
 
+    def recover(self) -> None:
+        found = Recovery.labeled(recovery_folder(), lambda content: _kept(content)[1])
+        if not found:
+            self.say("No unsaved work to recover")
+            return
+        self.open(
+            Picker("Recover unsaved work", list(found)),
+            lambda label: self._recover(found[label]),
+        )
+
+    def _recover(self, copy: Recovery) -> None:
+        """Into the editor, which can show lines that BASIC would refuse."""
+        try:
+            path, name, text = _kept(copy.read())
+        except (OSError, ValueError) as error:
+            self.say(f"Cannot recover: {error}")
+            return
+        machine = self._machine(path.parent if path else None)
+        console = Console(machine, path, copy)
+        console.name = name
+        self.open(console)
+        console.listing = Listing(console, text)
+        console.open(console.listing)
+        console.listing.say("Recovered. Save it to keep it")
+
     def leave(self) -> None:
         self.app.quit()
+
+
+def _kept(content: dict[str, Any]) -> tuple[Path | None, str, str]:
+    """Path, name and text from a recovery copy. ValueError if it is damaged."""
+    path, name, text = (content.get(key) for key in ("path", "name", "text"))
+    if not isinstance(name, str) or not isinstance(text, str):
+        raise ValueError("damaged recovery copy")  # noqa: TRY004 - the file is wrong
+    return Path(path) if isinstance(path, str) else None, name, text
 
 
 def samples() -> list[Screen]:

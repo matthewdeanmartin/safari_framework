@@ -26,3 +26,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Save as, in Writer and BASIC, can walk through folders.
+
+### Fixed
+- Safari BASIC asks before it forgets a program you have not saved, and brings it back after a crash. ^S saves it from READY.

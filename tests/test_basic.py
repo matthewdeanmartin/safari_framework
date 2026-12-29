@@ -273,7 +273,10 @@ def test_esc_is_break_and_then_leaves():
     robot.press("esc").play(0.1)
     assert "  STOPPED AT LINE 10" in screen(robot)
     robot.press("esc")
-    assert robot.lines[0].startswith(" Safari BASIC")
+    assert robot.lines[22] == "Lose unsaved changes?"
+    assert robot.lines[1] == "10 GOTO 10"  # what it is about
+    robot.press("y")
+    assert "Start at READY" in robot.text
 
 
 def test_edit_run_and_save(tmp_path):
@@ -367,7 +370,11 @@ def test_stop_and_continue():
     assert "  STOPPED AT LINE 20" in text
     assert "  3" in text
     robot.type("BYE\n").play(0.2)
-    assert robot.lines[0].startswith(" Safari BASIC")
+    assert robot.lines[22] == "Lose unsaved changes?"
+    robot.press("n").type("? 5\n").play(0.2)
+    assert "  5" in screen(robot)
+    robot.type("BYE\n").play(0.2).press("y")
+    assert "Start at READY" in robot.text
 
 
 def test_keys_go_to_a_program_that_asks():

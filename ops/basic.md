@@ -29,8 +29,7 @@
 | `tokens.py` | reading files made with SAVE |
 | `numbers.py`, `atascii.py` | ten decimal digits; the Atari's letters |
 
-It was written from the language's rules and the judge's answers. It has nothing of the interpreter that
-Safari Writer had until 2026-12-29, part of which went back to a GPL program. Do not copy from that one's history.
+It was written from the language's rules and the judge's answers.
 
 ## Safari Writer uses it too
 

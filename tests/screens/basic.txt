@@ -9,10 +9,10 @@
 |                         D    Demos                                             |
 |                         P    Programs in your folders                          |
 |                         O    Open by file name                                 |
+|                         R    Recover unsaved work                              |
 |                         W    Words and abbreviations                           |
 |                         F11  Full screen                                       |
 |                         Q    Quit                                              |
-|                                                                                |
 |                                                                                |
 |                                                                                |
 |                                                                                |
@@ -37,10 +37,10 @@
 |     D    Demos                         |
 |     P    Programs in your folders      |
 |     O    Open by file name             |
+|     R    Recover unsaved work          |
 |     W    Words and abbreviations       |
 |     F11  Full screen                   |
 |     Q    Quit                          |
-|                                        |
 |                                        |
 |                                        |
 |                                        |

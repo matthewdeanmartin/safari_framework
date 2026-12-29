@@ -209,6 +209,8 @@ class Machine:
         self.printed: list[str] = []
         """What went to the printer."""
         self.lines: dict[int, Line] = {}
+        self.saved: list[str] = []
+        """The program as it was last loaded or saved, to tell whether it has changed."""
         self.code: list[Statement] = []
         self.owners: list[int] = []
         """The line number of each statement."""
@@ -959,6 +961,7 @@ class Machine:
 
     def new(self) -> None:
         self.lines.clear()
+        self.saved = []
         self._changed = True
         self._stopped_at = None
         self.link()
@@ -986,6 +989,7 @@ class Machine:
         except ValueError as error:
             raise BasicError(21, str(error)) from error
         self.take(lines)
+        self.saved = self.listing()
         return [line for line in self.lines.values() if line.wrong]
 
     def take(self, lines: Sequence[str]) -> None:
@@ -1027,6 +1031,8 @@ class Machine:
         else:
             data = "".join(line + EOL for line in lines).encode("latin-1", "replace")
             self.disk.write(self._file_name(name), data)
+            if lines == self.listing():
+                self.saved = lines
 
     def save_program(self, name: str) -> None:
         """Kept as a listing, which our LOAD understands as well."""
