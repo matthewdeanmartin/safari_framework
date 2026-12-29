@@ -24,6 +24,11 @@ dependencies = [
     "send2trash>=2.1.0",  # Safari DOS: delete means the recycle bin
 ]
 
+[project.urls]
+Source = "https://github.com/matthewdeanmartin/safari_framework"
+"Bug Tracker" = "https://github.com/matthewdeanmartin/safari_framework/issues"
+"Change Log" = "https://github.com/matthewdeanmartin/safari_framework/blob/main/CHANGELOG.md"
+
 [project.scripts]
 safari-ui = "safari_ui.cli:main"
 safari = "safari_apps.dos.app:main"
@@ -53,10 +58,11 @@ build-backend = "hatchling.build"
 packages = ["safari_ui", "safari_apps"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/safari_ui", "/safari_apps", "/tests", "/README.md", "/LICENSE"]
+include = ["/safari_ui", "/safari_apps", "/tests", "/README.md", "/CHANGELOG.md", "/LICENSE"]
 
 [dependency-groups]
 dev = [
+    "keepachangelog-manager-fork>=6.13.0",
     "mastodon-mock[test]>=0.9.0",
     "mypy>=1.19.0",
     "pytest>=8.0.0",
@@ -65,6 +71,25 @@ dev = [
     "types-Send2Trash",
     "types-requests",
 ]
+
+exe = ["pyinstaller>=6.22.3"]
+
+[tool.changelogmanager.versioning]
+scheme = "semver"
+
+[tool.changelogmanager.validation]
+enforce_preamble = true
+format = "auto"
+
+[tool.changelogmanager.defaults]
+skip_ci = true
+error_format = "github"
+commit_schema = "keepachangelog"
+schema_version = "current"
+
+[[tool.changelogmanager.components]]
+name = "default"
+changelog = "CHANGELOG.md"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

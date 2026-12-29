@@ -128,7 +128,9 @@ For long reading, in the manner of a Kindle: one page at a time, and it remember
   for PyPI: `safari-app-NAME`. Proven with a package outside this repository.
 - [ ] The framework published separately from the apps; a standard way to install someone's app.
   Installing one runs its code, so say so plainly.
-- [ ] Single-file executables.
+- [x] A Windows program that needs no Python: a folder in a zip. It starts in under a second; a single
+  file took three and a half.
+- [ ] The same for macOS and Linux, if anyone asks. A signed program, so that Windows does not warn.
 
 ### 9. Forms, options, pictures and sound (built 2026-12-28)
 
@@ -147,7 +149,8 @@ Cards in plain CSV files, after Synfile+ and the Home Filing Manager.
   comparisons, wildcards and either-or.
 - [x] Mail merge: a letter from Safari Writer, a card for each reader, a preview of every letter, and one
   page for the browser to print. Empty address lines close up, and `{{title|Friend}}` has a fallback.
-- [ ] Labels and envelopes. Totals and reports. Fields worked out from others.
+- [x] Address labels, US and A4, skipping those already used, and envelopes.
+- [ ] Totals and reports. Fields worked out from others.
 
 ### Later
 
@@ -170,7 +173,9 @@ same keep/change/drop review before any code moves.
 
 ## Before the first push
 
-- [ ] GitHub Actions, and a changelog kept with `kaclm`. Not before the local work has run out.
+- [x] GitHub Actions (tests on Linux, Windows and macOS; releases), all locked, and a changelog kept
+  with `kaclm`.
+- [ ] The one-time steps in [ops/changelog_and_release.md](../ops/changelog_and_release.md).
 
 ## How we work
 

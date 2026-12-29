@@ -14,6 +14,14 @@ from pathlib import Path
 from typing import Any
 
 from safari_apps.cards.cards import KINDS, Card, CardFile, CardProblem, Column, sort_key
+from safari_apps.cards.labels import (
+    FORMATS,
+    Envelope,
+    Sheet,
+    address,
+    guess_template,
+    labels_page,
+)
 from safari_apps.cards.merge import fill, unknown_names
 from safari_ui import (
     App,
@@ -343,6 +351,24 @@ class CardIndex(Screen):
             return
         self.open(Letters(path, letter, list(self.list.items)))
 
+    @command("p", "Print labels")
+    def labels(self) -> None:
+        if not self.list.items:
+            self.say("There are no cards to make labels for")
+            return
+        names = [c.name for c in self.file.columns]
+        self.open(LabelForm(names), self._labels)
+
+    def _labels(self, values: dict[str, Any]) -> None:
+        addresses = [address(values["lines"], card) for card in self.list.items]
+        full = [words for words in addresses if words]
+        if not full:
+            self.say("None of these cards has an address")
+            return
+        self.open(Addresses(self.file.path, full, values))
+        if missing := len(addresses) - len(full):
+            self.say(f"Left out {missing} without an address")
+
     @command("s", "Sort")
     def sort(self) -> None:
         names = [c.name for c in self.file.columns]
@@ -382,6 +408,67 @@ class CardIndex(Screen):
     def layout(self) -> None:
         """Change which fields a card has."""
         self.open(Layout(self.file), lambda _: self.refresh())
+
+
+def _label_memory() -> Path:
+    return data_folder("cards") / "labels.json"
+
+
+class LabelForm(FormScreen):
+    help_text = (
+        "Choose the paper and check the address lines, then press ^S to see the "
+        "addresses. Names in double braces are fields of the card. The paper and your "
+        "own address are remembered."
+    )
+
+    def __init__(self, names: list[str]) -> None:
+        self.names = names
+
+        def known(template: str) -> str:
+            missing = unknown_names(template, names)
+            return f"No card has: {', '.join(missing)}" if missing else ""
+
+        super().__init__(
+            "Labels and envelopes",
+            [
+                ChoiceField("paper", choices=list(FORMATS)),
+                MemoField(
+                    "lines",
+                    "Address lines",
+                    value=guess_template(names),
+                    required=True,
+                    check=known,
+                ),
+                NumberField(
+                    "used",
+                    "Labels used",
+                    value=0,
+                    least=0,
+                    most=29,
+                    help="How many labels of the first sheet are gone already",
+                ),
+                MemoField(
+                    "sender", "Your address", help="For envelopes, at the top left"
+                ),
+            ],
+        )
+        try:
+            kept = json.loads(_label_memory().read_text(encoding="utf-8"))
+            self.form.fill({name: kept[name] for name in ("paper", "sender")})
+        except OSError, ValueError, KeyError, TypeError:
+            pass
+
+    def unsaved(self) -> bool:
+        return False
+
+    def save(self, values: dict[str, Any]) -> str:
+        kept = json.dumps({name: values[name] for name in ("paper", "sender")})
+        try:
+            _label_memory().parent.mkdir(parents=True, exist_ok=True)
+            write_safely(_label_memory(), kept.encode("utf-8"))
+        except OSError as error:
+            return f"Your address was not kept: {error.strerror}"
+        return ""
 
 
 class Letters(Screen):
@@ -456,6 +543,50 @@ class Letters(Screen):
     def _browse(self, path: Path) -> None:
         if not webbrowser.open(path.resolve().as_uri()):
             self.say("No browser could be started")
+
+
+class Addresses(Letters):
+    help_text = (
+        "The addresses, one at a time. ^E makes a page for your browser to print. Print "
+        "it at 100% with no margins, on plain paper first, and hold that against the "
+        "labels."
+    )
+
+    def __init__(
+        self, path: Path, addresses: list[str], values: dict[str, Any]
+    ) -> None:
+        self.addresses = addresses
+        self.values = values
+        cards = [{"address": words} for words in addresses]
+        super().__init__(path, "", cards)
+        self.title = str(values["paper"])
+
+    def filled(self, card: Card) -> str:
+        return card["address"]
+
+    @command("ctrl+e", "Export HTML")
+    def export(self) -> None:
+        form = FORMATS[self.values["paper"]]
+        kind = "envelopes" if isinstance(form, Envelope) else "labels"
+        path = self.path.with_name(f"{self.path.stem} {kind}.html")
+        if path.exists():
+            self.confirm(f"Replace {path.name}?", partial(self._export, path))
+        else:
+            self._export(path)
+
+    def _export(self, path: Path) -> None:
+        form = FORMATS[self.values["paper"]]
+        used = (self.values["used"] or 0) if isinstance(form, Sheet) else 0
+        page = labels_page(self.addresses, form, path.stem, used, self.values["sender"])
+        try:
+            write_safely(path, page.encode("utf-8"))
+        except OSError as error:
+            self.say(f"Not exported: {error.strerror}")
+            return
+        self.confirm(
+            "Open in the browser? Print at 100%, no margins",
+            partial(self._browse, path),
+        )
 
 
 class FieldForm(FormScreen):
@@ -701,6 +832,10 @@ def samples() -> list[Screen]:
         Query(file.columns, {"State": "NV"}),
         Letters(Path("Holiday letter.md"), SAMPLE_LETTER, file.cards),
         Layout(file),
+        LabelForm([c.name for c in SAMPLE_COLUMNS]),
+        Addresses(
+            file.path, ["Mary Johnson\n456 West Avenue"], {"paper": "Envelope, DL"}
+        ),
         FieldForm(SAMPLE_COLUMNS[7], []),
     ]
 

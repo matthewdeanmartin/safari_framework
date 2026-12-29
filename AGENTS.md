@@ -42,6 +42,8 @@ tokens. Tests use a fake credential store and `mastodon_mock`, never a real acco
 
 ## Workflow
 
+- User-visible changes get a changelog entry: [ops/changelog_and_release.md](ops/changelog_and_release.md).
+- After changing a workflow: `gh actions-lock --no-interactive`, then `actionlint`.
 - `make check` before calling work done. `make` lists the jobs.
 - Always `uv run ...`, never bare `python`. Git Bash syntax.
 - Commit once per sprint (one conversational round), after `make check` passes. This is a standing

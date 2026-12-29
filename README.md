@@ -4,7 +4,12 @@ A UI framework for making apps that feel like pre-GEM Atari software: 24 rows, 4
 two colors, inverse video and a keyboard, with a modern computer underneath. It opens its own
 window, so there is no terminal involved.
 
-This is a proof of concept.
+This is young software. Safari DOS is the front door; from there you start Writer, Memo Pad, Reader,
+Fed (Mastodon), and File (cards and mail merge).
+
+## Try it
+
+From a checkout, with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 make install
