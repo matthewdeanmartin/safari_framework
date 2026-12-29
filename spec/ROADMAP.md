@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated 2026-12-28. Living document: reorder it whenever use teaches us something._
+_Last updated 2026-12-29. Living document: reorder it whenever use teaches us something._
 
 ## Vision
 
@@ -12,6 +12,65 @@ Atari. Two things are built side by side:
 
 - **The framework and its design system**, so that a capable LLM can make an app that belongs.
 - **The Safari suite**, Writer first, then Fed, then a book reader. Real apps decide what the framework needs.
+
+## What is left
+
+Everything undone, most useful first. The milestones below have the details and what was built.
+
+### Known faults, to fix next
+
+- **BASIC forgets your program without asking.** ESC at READY, or closing the window, drops whatever was
+  typed and not saved. It needs the question every other editor asks, and a recovery copy.
+- **Writer's editor marks up code.** `**` inside a fenced code block is shown as bold. The preview and the
+  export get it right.
+- **BASIC's saved files are listings.** `SAVE` writes text that our `LOAD` understands, and an Atari does
+  not. `ENTER` on an Atari reads what the editor's `^S` writes.
+
+### Only the maintainer can do
+
+- **Use the things.** Nobody has yet written something real in Writer, read a real Mastodon account in Fed,
+  given a talk with Slides, or played a BASIC game with real keys and sound. All testing so far presses
+  pretend keys. This will change the list more than anything else on it.
+- **Settle the open questions** in [DESIGN.md](DESIGN.md): where the hub's menu stands, and whether the key
+  bar hides while writing.
+- **The first release:** the one-time steps in
+  [changelog_and_release.md](../ops/changelog_and_release.md), then version `0.1.0`.
+
+### Checks that are due
+
+- Slides, modern BASIC and the new framework parts have run on Windows only. CI tries Linux and macOS at
+  the next push.
+- `make mutants` and `make deep` have not run since BASIC and Slides were added.
+- Windows display scaling and a second monitor have not been tried.
+
+### Unfinished in the apps
+
+| App | Missing |
+|---|---|
+| Fed | notices; mute and block; delete and edit your own posts; quiet rules and a session budget |
+| Reader | links and footnotes in a book; looking up a word; perhaps PDF |
+| BASIC | watching the 6502 work, one instruction at a time; Turbo-BASIC XL; color changes in the middle of the picture; editing a listed line with the cursor |
+| File | totals and reports; fields worked out from others |
+| Slides | a second window for the speaker; pictures |
+| DOS | several files at once; find a file; other drives; recent files. Nine apps have a number, and the tenth goes under More |
+| Writer | dictionaries other than English; dated copies |
+
+### Unfinished in the framework
+
+- **Highlighting** in the editor, for BASIC, Markdown and code. See the wish list.
+- **`SaveAs` and `FilePicker` everywhere.** Writer, Reader and File still open by typing a name or from one
+  folder.
+- **Installing someone else's app** without a command line, with a plain warning that it runs their code.
+- **The framework as a package without the apps.**
+- **A signed Windows program,** and one for macOS and Linux if anyone asks.
+- **One small game,** to find out what games need. BASIC has shown that moving pictures and sound work.
+
+### If I had to choose
+
+1. The BASIC fault above, because it loses work.
+2. Push, look at CI, run the mutants.
+3. A week of real use, writing down what grates.
+4. The 6502 stepper, or Fed's notices, whichever that week asks for.
 
 ## Decisions
 
@@ -185,7 +244,7 @@ How it works and how it is judged: [ops/basic.md](../ops/basic.md).
 
 - The design questions at the end of [DESIGN.md](DESIGN.md) and [WRITER.md](WRITER.md).
 
-## Before the first push
+## Before the first release
 
 - [x] GitHub Actions (tests on Linux, Windows and macOS; releases), all locked, and a changelog kept
   with `kaclm`.
